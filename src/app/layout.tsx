@@ -5,6 +5,7 @@ import SmoothScrollProvider from "@/components/smooth-scroll-provider";
 import ServiceWorkerRegister from "@/components/pwa/service-worker-register";
 import "./globals.css";
 import "./brand.css";
+import "./neon.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

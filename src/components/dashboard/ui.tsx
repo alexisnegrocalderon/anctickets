@@ -38,8 +38,8 @@ export function PageHeader({
 }
 
 const buttonVariants = {
-  primary:
-    "bg-[var(--anc-accent)] text-[var(--anc-ink)] hover:bg-[var(--anc-accent-light)]",
+  // Cristal teñido de neón (ver neon.css): el tamaño lo sigue dando buttonBase (44 px de alto mínimo).
+  primary: "neon",
   outline:
     "border border-white/20 text-white hover:border-[var(--anc-accent-light)] hover:text-[var(--anc-accent-light)]",
   danger:

@@ -1,0 +1,152 @@
+/* =====================================================================
+   Botones importantes: cristal con borde neón que recorre el contorno (naranja de marca).
+   Un solo estilo para la compra, la Cartelera y la página del evento, las puertas de
+   la raíz y el panel de la productora. Se carga DESPUÉS de brand.css.
+
+   Contraste: el texto blanco se lee a 5,7:1 en el peor caso (afiche amarillo o blanco
+   detrás del botón), porque el cristal oscurece lo que tiene detrás (brightness .6) y
+   lleva una capa oscura neutra: solo el BORDE lleva el neón, el interior no se tiñe.
+   El borde da la vuelta despacio (7 s) y se detiene con "reducir movimiento".
+   Tamaños: .neon--lg (56 px, compra), --md (48 px) y --sm (44 px, mínimo táctil).
+   ===================================================================== */
+
+:root {
+  --neon-edge: #ff8a5c; /* borde sólido de respaldo, si el navegador no sabe dibujar el anillo */
+  --neon-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.08)),
+    rgba(18, 10, 8, 0.45);
+  --neon-backdrop: blur(16px) saturate(1.6) brightness(0.6);
+  --neon-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 26px -4px rgba(252, 76, 19, 0.6),
+    0 12px 30px -14px rgba(252, 76, 19, 0.7);
+  --neon-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 0 34px -2px rgba(252, 76, 19, 0.85),
+    0 14px 34px -12px rgba(252, 76, 19, 0.9);
+  --neon-ring: conic-gradient(
+    from var(--ga),
+    #fc4c13 0%,
+    rgba(255, 255, 255, 0.95) 14%,
+    #fc4c13 28%,
+    rgba(252, 76, 19, 0.18) 52%,
+    #fc4c13 74%,
+    rgba(255, 255, 255, 0.85) 88%,
+    #fc4c13 100%
+  );
+}
+
+/* Sin soporte de cristal (backdrop-filter): fondo sólido oscuro con el mismo borde. */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :root { --neon-bg: linear-gradient(180deg, #2a1a14, #1a110d); }
+}
+
+/* La apariencia: la comparten el botón, las puertas, "crear mi evento en 2 minutos" y los botones de cristal primarios. */
+.neon,
+.door,
+.path--fast {
+  position: relative;
+  isolation: isolate;
+  border: 1.5px solid var(--neon-edge);
+  background: var(--neon-bg);
+  -webkit-backdrop-filter: var(--neon-backdrop);
+  backdrop-filter: var(--neon-backdrop);
+  box-shadow: var(--neon-shadow);
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+/* El anillo neón: un degradado cónico recortado a 2 px de grosor. */
+.neon::before,
+.door::before,
+.path--fast::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 2px;
+  background: var(--neon-ring);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  display: none;
+}
+/* Solo si el navegador sabe recortar el anillo: se quita el borde sólido y aparece el anillo. */
+@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
+  .neon,
+  .door,
+  .path--fast { border-width: 0; }
+  .neon::before,
+  .door::before,
+  .path--fast::before { display: block; }
+}
+/* Los botones lo recorren despacio; las tarjetas grandes (puertas) lo dejan quieto. */
+.neon::before { animation: gbtn-run 7s linear infinite; }
+
+.neon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.18s var(--ease-out), filter 0.2s, box-shadow 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.neon:hover:not(:disabled),
+.door:hover,
+.path--fast:hover {
+  filter: brightness(1.08);
+  background: var(--neon-bg);
+  box-shadow: var(--neon-shadow-hover);
+}
+.neon:active:not(:disabled) { transform: scale(0.98); filter: brightness(0.95); }
+.neon:focus-visible,
+.door:focus-visible,
+.path--fast:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* No disponible o enviando: más tenue, sin brillo y con el borde quieto. */
+.neon:disabled,
+.neon[disabled] { cursor: not-allowed; opacity: 0.55; box-shadow: none; filter: none; }
+.neon:disabled::before,
+.neon[disabled]::before { animation: none; }
+
+/* Tamaños (solo donde se pide uno; el botón del panel conserva el suyo). */
+.neon--lg { min-height: 56px; padding: 0 1.75rem; font-size: 1.0625rem; font-weight: 800; }
+.neon--md { min-height: 48px; padding: 0 1.4rem; font-size: 0.95rem; font-weight: 800; }
+.neon--sm { min-height: 44px; padding: 0 1.1rem; font-size: 0.875rem; font-weight: 800; }
+
+/* Botón primario de cristal de la portada de productores: mismo cristal oscuro y el anillo de siempre, ahora neón. */
+.gbtn--primary {
+  background: var(--neon-bg);
+  -webkit-backdrop-filter: var(--neon-backdrop);
+  backdrop-filter: var(--neon-backdrop);
+  box-shadow: var(--neon-shadow);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+.gbtn--primary::before {
+  padding: 2px;
+  background: var(--neon-ring);
+}
+.gbtn--primary:hover { box-shadow: var(--neon-shadow-hover); }
+
+/* Puertas de la raíz: las dos en naranja de marca; se distinguen por su ícono y su texto. */
+.door--events .door-foot,
+.door--producer .door-foot { color: #fff; }
+.door--events .door-arrow { background: var(--anc-vermilion); color: #fff; }
+
+/* Cartelera: el compartir queda redondo, a juego con el botón principal. */
+.cw-sq { border-radius: 9999px; }
+/* "Agotado": gris, no naranja tenue. */
+.cw-btn:disabled { filter: grayscale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .neon { transition: none; }
+  .neon::before,
+  .gbtn--primary::before { animation: none; }
+  .neon:active:not(:disabled) { transform: none; }
+}

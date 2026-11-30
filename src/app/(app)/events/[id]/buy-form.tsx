@@ -538,13 +538,13 @@ export default function BuyForm({
       {error ? <p className="text-sm text-red-400">{error}</p> : null}
 
       {/* Botón principal: grande, de ancho completo y pegado abajo mientras se llena el formulario. */}
-      <div className="sticky bottom-0 z-20 -mx-1 bg-gradient-to-t from-[#161616] via-[#161616]/95 to-transparent px-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4">
+      <div className="sticky bottom-0 z-20 -mx-1 px-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         <button
           type="button"
           onClick={handleCheckout}
           disabled={totalQty === 0 || loading || !anyOnSale}
           data-cursor-hover
-          className="min-h-14 w-full rounded-full bg-[var(--anc-accent)] px-6 py-4 text-base font-black tracking-[.02em] text-[var(--anc-ink)] shadow-[0_10px_30px_-8px_rgba(0,0,0,.7)] transition hover:bg-[var(--anc-accent-light)] active:scale-[.98] disabled:opacity-40"
+          className="neon neon--lg w-full"
         >
           {payButtonLabel({
             loading,

@@ -547,15 +547,15 @@ export default function CarteleraWall({
 
               <div className="cw-cta">
                 {cta.action === "buy" ? (
-                  <button type="button" className="cw-btn" onClick={() => openBuy(ev)}>
+                  <button type="button" className="cw-btn neon neon--lg" onClick={() => openBuy(ev)}>
                     {cta.label}
                   </button>
                 ) : cta.action === "page" ? (
-                  <Link href={`/${ev.slug}`} className="cw-btn">
+                  <Link href={`/${ev.slug}`} className="cw-btn neon neon--lg">
                     {cta.label}
                   </Link>
                 ) : (
-                  <button type="button" className="cw-btn" disabled>
+                  <button type="button" className="cw-btn neon neon--lg" disabled>
                     {cta.label}
                   </button>
                 )}

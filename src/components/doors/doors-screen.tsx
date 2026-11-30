@@ -65,7 +65,7 @@ export default function DoorsScreen() {
           </Link>
           <button
             type="button"
-            className="doors-create"
+            className="neon neon--sm whitespace-nowrap"
             onClick={() => createEvent("encabezado")}
             disabled={loading}
           >
