@@ -243,3 +243,38 @@ export function validateAttendees(input: unknown, expected: EntryKey[]): Attende
   }
   return { ok: true, value: result };
 }
+
+/* ---------------- Una sola casilla: "Nombre y apellido" ---------------- */
+
+/**
+ * Parte "María José Pérez Soto" en nombre ("María") y apellido ("José Pérez Soto"). No hay forma
+ * confiable de saber dónde termina el nombre, y no hace falta: se muestra siempre unido, igual
+ * que se escribió. Lo importante es que haya AL MENOS DOS palabras (nombre y apellido).
+ */
+export function splitFullName(raw: string): { firstName: string; lastName: string } | null {
+  const words = raw.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  if (words.length < 2) return null;
+  const firstName = cleanPersonName(words[0]);
+  const lastName = cleanPersonName(words.slice(1).join(" "));
+  return firstName && lastName ? { firstName, lastName } : null;
+}
+
+export const FULL_NAME_ERROR = "Escribe nombre y apellido.";
+
+export type FullIdentityInput = { fullName: string; documentType: DocumentType; document: string };
+export type FullIdentityResult =
+  | { ok: true; value: Identity }
+  | { ok: false; field: "fullName" | "document"; error: string };
+
+/** Valida lo que la persona escribe en pantalla (nombre y apellido en una sola casilla + documento). */
+export function validateFullIdentity(input: FullIdentityInput): FullIdentityResult {
+  const parts = splitFullName(input.fullName);
+  if (!parts) return { ok: false, field: "fullName", error: FULL_NAME_ERROR };
+  const r = validateIdentity({ ...parts, documentType: input.documentType, document: input.document });
+  if (!r.ok) {
+    return r.field === "document"
+      ? { ok: false, field: "document", error: r.error }
+      : { ok: false, field: "fullName", error: FULL_NAME_ERROR };
+  }
+  return { ok: true, value: r.value };
+}

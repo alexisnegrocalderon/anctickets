@@ -1,44 +1,46 @@
 "use client";
 
 /**
- * Nombre, apellido y documento (RUT con puntos y guion automáticos y dígito
- * verificador, o pasaporte). Se usa para quien compra y para cada asistente: en
- * la puerta ese documento se compara con el carné.
+ * Nombre y apellido (una sola casilla) y documento: RUT con puntos y guion
+ * automáticos y dígito verificador, o pasaporte (un enlace chico lo activa).
+ * Se usa para quien compra y para cada asistente: en la puerta ese documento se
+ * compara con el carné.
  */
-import { useId } from "react";
 import { formatRut, isValidRut, normalizePassport, type DocumentType } from "@/lib/guest-buyer";
 
 export type IdentityValues = {
-  firstName: string;
-  lastName: string;
+  /** "Nombre y apellido" en una sola casilla (al menos dos palabras). */
+  fullName: string;
   documentType: DocumentType;
   document: string;
 };
 
-export type IdentityField = "firstName" | "lastName" | "document";
+export type IdentityField = "fullName" | "document";
 export type IdentityErrors = Partial<Record<IdentityField, string>>;
 
-export const EMPTY_IDENTITY: IdentityValues = { firstName: "", lastName: "", documentType: "rut", document: "" };
+export const EMPTY_IDENTITY: IdentityValues = { fullName: "", documentType: "rut", document: "" };
 
 export const inputClass =
-  "w-full min-w-0 rounded-lg border bg-transparent px-3 py-2.5 text-sm text-[#f5f4f1] placeholder:text-neutral-600 focus:border-[var(--anc-accent)] focus:outline-none";
+  "w-full min-w-0 rounded-lg border bg-transparent px-3 py-3 text-base text-[#f5f4f1] placeholder:text-neutral-600 focus:border-[var(--anc-accent)] focus:outline-none sm:text-sm";
 export const labelClass = "font-mono text-[10px] font-bold uppercase tracking-[.18em] text-neutral-500";
+export const linkButtonClass =
+  "inline-flex min-h-11 items-center text-xs font-semibold text-[var(--anc-accent-light)] underline underline-offset-2";
 
 export default function IdentityFields({
   values,
   errors,
   onChange,
   idPrefix,
-  hint = true,
+  nameAutoComplete = "off",
 }: {
   values: IdentityValues;
   errors: IdentityErrors;
   onChange: (next: IdentityValues) => void;
   /** Prefijo de los id de los campos (único por bloque, también sirve para llevar el foco al error). */
   idPrefix: string;
-  hint?: boolean;
+  /** "name" para quien compra (el celular lo autocompleta); "off" para otra persona. */
+  nameAutoComplete?: "name" | "off";
 }) {
-  const uid = useId();
   const id = (name: string) => `${idPrefix}-${name}`;
   const set = (patch: Partial<IdentityValues>) => onChange({ ...values, ...patch });
   const border = (f: IdentityField) => (errors[f] ? "border-red-400" : "border-white/15");
@@ -54,56 +56,24 @@ export default function IdentityFields({
     ) : null;
 
   return (
-    <div data-uid={uid}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
-          <label htmlFor={id("firstName")} className={labelClass}>Nombre</label>
-          <input
-            id={id("firstName")}
-            autoComplete="off"
-            value={values.firstName}
-            onChange={(e) => set({ firstName: e.target.value })}
-            aria-invalid={!!errors.firstName}
-            aria-describedby={errors.firstName ? id("firstName-err") : undefined}
-            className={`mt-1.5 ${inputClass} ${border("firstName")}`}
-          />
-          {err("firstName")}
-        </div>
-        <div>
-          <label htmlFor={id("lastName")} className={labelClass}>Apellido</label>
-          <input
-            id={id("lastName")}
-            autoComplete="off"
-            value={values.lastName}
-            onChange={(e) => set({ lastName: e.target.value })}
-            aria-invalid={!!errors.lastName}
-            aria-describedby={errors.lastName ? id("lastName-err") : undefined}
-            className={`mt-1.5 ${inputClass} ${border("lastName")}`}
-          />
-          {err("lastName")}
-        </div>
+    <div>
+      <div>
+        <label htmlFor={id("fullName")} className={labelClass}>Nombre y apellido</label>
+        <input
+          id={id("fullName")}
+          autoComplete={nameAutoComplete}
+          autoCapitalize="words"
+          value={values.fullName}
+          onChange={(e) => set({ fullName: e.target.value })}
+          aria-invalid={!!errors.fullName}
+          aria-describedby={errors.fullName ? id("fullName-err") : undefined}
+          className={`mt-1.5 ${inputClass} ${border("fullName")}`}
+        />
+        {err("fullName")}
       </div>
 
       <div className="mt-3">
-        <div className="flex items-center justify-between gap-2">
-          <label htmlFor={id("document")} className={labelClass}>{isRut ? "RUT" : "Pasaporte"}</label>
-          <div role="radiogroup" aria-label="Tipo de documento" className="flex rounded-full border border-white/15 p-0.5 text-xs font-bold">
-            {(["rut", "passport"] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="radio"
-                aria-checked={values.documentType === t}
-                onClick={() => set({ documentType: t, document: "" })}
-                className={`min-h-9 rounded-full px-3 transition ${
-                  values.documentType === t ? "bg-[var(--anc-yellow)] text-[#1d1d1d]" : "text-neutral-300"
-                }`}
-              >
-                {t === "rut" ? "RUT" : "Pasaporte"}
-              </button>
-            ))}
-          </div>
-        </div>
+        <label htmlFor={id("document")} className={labelClass}>{isRut ? "RUT" : "Pasaporte"}</label>
         <div className="relative mt-1.5">
           <input
             id={id("document")}
@@ -128,11 +98,13 @@ export default function IdentityFields({
           ) : null}
         </div>
         {err("document")}
-        {hint && !errors.document ? (
-          <p className="mt-1 text-xs text-neutral-500">
-            {isRut ? "Lo escribes sin puntos ni guion y se ordena solo." : "Solo si no tiene RUT chileno."}
-          </p>
-        ) : null}
+        <button
+          type="button"
+          onClick={() => set({ documentType: isRut ? "passport" : "rut", document: "" })}
+          className={linkButtonClass}
+        >
+          {isRut ? "¿No tienes RUT? Usa pasaporte" : "Usar RUT"}
+        </button>
       </div>
     </div>
   );

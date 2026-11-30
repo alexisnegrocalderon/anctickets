@@ -16,7 +16,8 @@ import {
 import { TierCountdown, TierStatusBadge, useTierClock } from "@/components/tier-status";
 import CheckoutIdentityForm, { EMPTY_BUYER, type BuyerErrors, type BuyerValues } from "@/components/checkout-identity-form";
 import { EMPTY_IDENTITY, type IdentityErrors, type IdentityValues } from "@/components/identity-fields";
-import { entryId, expectedEntries, validateAttendees, validateBuyer } from "@/lib/guest-buyer";
+import { entryId, expectedEntries, FULL_NAME_ERROR, splitFullName, validateAttendees, validateBuyer } from "@/lib/guest-buyer";
+import { payButtonLabel } from "@/lib/pay-button";
 
 /** Cada tipo de entrada toma un color del sistema "Retro Future", en orden de aparición. */
 const TIER_ACCENTS = [
@@ -109,6 +110,7 @@ export default function BuyForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [codeInput, setCodeInput] = useState("");
+  const [codeOpen, setCodeOpen] = useState(false);
   const [appliedCode, setAppliedCode] = useState<string | null>(null);
   const [codeMessage, setCodeMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [codeChecking, setCodeChecking] = useState(false);
@@ -238,22 +240,33 @@ export default function BuyForm({
     }
 
     // Los datos se piden a todos. Se revisan aquí para avisar al tiro; el servidor vuelve a revisarlos.
+    // Nombre y apellido se escriben en una sola casilla; al servidor viajan separados.
     const lines = cartItems.map((i) => ({ ticketTypeId: i.ticketTypeId, quantity: i.quantity }));
-    const checkedBuyer = validateBuyer(buyer, isLoggedIn ? "sesion@ok.cl" : null);
-    if (!checkedBuyer.ok) {
-      setBuyerErrors({ [checkedBuyer.field]: checkedBuyer.error });
+    const buyerName = splitFullName(buyer.fullName);
+    if (!buyerName) {
+      setBuyerErrors({ fullName: FULL_NAME_ERROR });
       setEntryErrors({});
       setError(null);
-      document.getElementById(checkedBuyer.field === "email" ? "buyer-email" : checkedBuyer.field === "phone" ? "buyer-phone" : `buyer-${checkedBuyer.field}`)?.focus();
+      document.getElementById("buyer-fullName")?.focus();
+      return;
+    }
+    const checkedBuyer = validateBuyer({ ...buyer, ...buyerName }, isLoggedIn ? "sesion@ok.cl" : null);
+    if (!checkedBuyer.ok) {
+      const field = checkedBuyer.field === "firstName" || checkedBuyer.field === "lastName" ? "fullName" : checkedBuyer.field;
+      setBuyerErrors({ [field]: field === "fullName" ? FULL_NAME_ERROR : checkedBuyer.error });
+      setEntryErrors({});
+      setError(null);
+      document.getElementById(field === "email" ? "buyer-email" : field === "phone" ? "buyer-phone" : `buyer-${field}`)?.focus();
       return;
     }
     const attendeeInputs = entryRows.map((e, i) => {
       const identity: IdentityValues = i === 0 && firstIsMe ? buyer : (entryValues[entryId(e)] ?? EMPTY_IDENTITY);
+      const name = splitFullName(identity.fullName);
       return {
         ticketTypeId: e.ticketTypeId,
         seq: e.seq,
-        firstName: identity.firstName,
-        lastName: identity.lastName,
+        firstName: name?.firstName ?? identity.fullName,
+        lastName: name?.lastName ?? "",
         documentType: identity.documentType,
         document: identity.document,
       };
@@ -262,9 +275,11 @@ export default function BuyForm({
     if (!checkedAttendees.ok) {
       setBuyerErrors({});
       if (checkedAttendees.entry && checkedAttendees.field) {
-        setEntryErrors({ [checkedAttendees.entry]: { [checkedAttendees.field]: checkedAttendees.error } });
+        const field = checkedAttendees.field === "document" ? "document" : "fullName";
+        const text = field === "fullName" ? FULL_NAME_ERROR : checkedAttendees.error;
+        setEntryErrors({ [checkedAttendees.entry]: { [field]: text } });
         const idx = entryRows.findIndex((e) => entryId(e) === checkedAttendees.entry);
-        document.getElementById(`entry-${idx}-${checkedAttendees.field}`)?.focus();
+        document.getElementById(`entry-${idx}-${field}`)?.focus();
       } else {
         setEntryErrors({});
         setError(checkedAttendees.error);
@@ -286,8 +301,8 @@ export default function BuyForm({
           items: cartItems,
           discountCode: appliedCode,
           buyer: {
-            firstName: buyer.firstName,
-            lastName: buyer.lastName,
+            firstName: buyerName.firstName,
+            lastName: buyerName.lastName,
             documentType: buyer.documentType,
             document: buyer.document,
             phone: buyer.phone,
@@ -303,13 +318,16 @@ export default function BuyForm({
       if (!res.ok) {
         // Un dato mal escrito que solo el servidor detectó: se marca en su campo.
         if (data.scope === "buyer" && typeof data.field === "string") {
-          setBuyerErrors({ [data.field]: data.error });
+          const field = data.field === "firstName" || data.field === "lastName" ? "fullName" : data.field;
+          setBuyerErrors({ [field]: field === "fullName" ? FULL_NAME_ERROR : data.error });
           setLoading(false);
           return;
         }
         if (data.scope === "attendee") {
-          if (typeof data.entry === "string" && typeof data.field === "string") setEntryErrors({ [data.entry]: { [data.field]: data.error } });
-          else setError(String(data.error ?? "Revisa los datos de las entradas."));
+          if (typeof data.entry === "string" && typeof data.field === "string") {
+            const field = data.field === "document" ? "document" : "fullName";
+            setEntryErrors({ [data.entry]: { [field]: field === "fullName" ? FULL_NAME_ERROR : data.error } });
+          } else setError(String(data.error ?? "Revisa los datos de las entradas."));
           setLoading(false);
           return;
         }
@@ -422,10 +440,21 @@ export default function BuyForm({
         );
       })}
 
-      {(isLoggedIn || guestMode) && totalQty > 0 ? (
+      {(isLoggedIn || guestMode) && totalQty > 0 && !(codeOpen || appliedCode || codeInput.trim() || codeMessage) ? (
+        // Escondido para no distraer: casi nadie lo usa. Un toque abre la casilla.
+        <button
+          type="button"
+          onClick={() => setCodeOpen(true)}
+          className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-[var(--anc-accent-light)] underline underline-offset-2"
+        >
+          ¿Tienes un código de descuento?
+        </button>
+      ) : null}
+
+      {(isLoggedIn || guestMode) && totalQty > 0 && (codeOpen || appliedCode || codeInput.trim() || codeMessage) ? (
         <div className="rounded-xl border border-white/10 bg-[#0d0d0d] p-4">
           <label htmlFor="discount-code" className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-neutral-500">
-            ¿Tienes un código de descuento?
+            Código de descuento
           </label>
           <div className="mt-2 flex gap-2">
             <input
@@ -508,31 +537,25 @@ export default function BuyForm({
 
       {error ? <p className="text-sm text-red-400">{error}</p> : null}
 
-      <button
-        type="button"
-        onClick={handleCheckout}
-        disabled={totalQty === 0 || loading || !anyOnSale}
-        data-cursor-hover
-        className="rounded-full bg-[var(--anc-accent)] px-6 py-3.5 text-sm font-black uppercase tracking-[.05em] text-[var(--anc-ink)] transition hover:bg-[var(--anc-accent-light)] active:scale-[.98] disabled:opacity-40"
-      >
-        {loading
-          ? isFree
-            ? "Reservando tus entradas..."
-            : "Redirigiendo a Mercado Pago..."
-          : !anyOnSale
-            ? "Venta no disponible"
-            : isLoggedIn || (guestMode && !isFree)
-            ? totalQty > 0
-              ? isFree
-                ? "Reservar gratis →"
-                : guestMode
-                  ? "Pagar con Mercado Pago →"
-                  : "Comprar ahora →"
-              : "Elige tus entradas"
-            : guestMode && isFree
-              ? "Inicia sesión para reservar gratis"
-              : "Inicia sesión para comprar"}
-      </button>
+      {/* Botón principal: grande, de ancho completo y pegado abajo mientras se llena el formulario. */}
+      <div className="sticky bottom-0 z-20 -mx-1 bg-gradient-to-t from-[#161616] via-[#161616]/95 to-transparent px-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4">
+        <button
+          type="button"
+          onClick={handleCheckout}
+          disabled={totalQty === 0 || loading || !anyOnSale}
+          data-cursor-hover
+          className="min-h-14 w-full rounded-full bg-[var(--anc-accent)] px-6 py-4 text-base font-black tracking-[.02em] text-[var(--anc-ink)] shadow-[0_10px_30px_-8px_rgba(0,0,0,.7)] transition hover:bg-[var(--anc-accent-light)] active:scale-[.98] disabled:opacity-40"
+        >
+          {payButtonLabel({
+            loading,
+            isFree,
+            anyOnSale,
+            totalQty,
+            canProceed: isLoggedIn || (guestMode && !isFree),
+            totalAmount: totals.totalAmount,
+          })}
+        </button>
+      </div>
     </div>
   );
 }
