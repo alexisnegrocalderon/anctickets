@@ -2,9 +2,13 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { csvRow } from "@/lib/csv";
+import { readAttendeesByEvent } from "@/lib/attendees";
+import { attendeeKey } from "@/lib/identity";
 import type { Event } from "@/lib/database.types";
 
 interface TicketRow {
+  ticket_type_id: string;
+  seq: number;
   qr_code: string;
   status: string;
   used_at: string | null;
@@ -90,7 +94,7 @@ export async function GET(
     const { data, error } = await supabase
       .from("tickets")
       .select(
-        "qr_code, status, used_at, holder_name, holder_email, ticket_types(name), orders!inner(id, status, kind, buyer_email, created_at, discount_codes(code), ambassadors(name))"
+        "ticket_type_id, seq, qr_code, status, used_at, holder_name, holder_email, ticket_types(name), orders!inner(id, status, kind, buyer_email, created_at, discount_codes(code), ambassadors(name))"
       )
       .eq("event_id", eventId)
       .in("orders.status", ["approved", "refunded", "charged_back"])
@@ -106,11 +110,14 @@ export async function GET(
     if (!data || data.length < PAGE_SIZE) break;
   }
 
+  // Quién usa cada entrada y con qué documento (si no se puede leer, el CSV sale igual con lo de antes).
+  const attendees = (await readAttendeesByEvent(createAdminClient(), eventId)) ?? new Map();
   const buyerDetails = await readBuyerDetails([...new Set(rows.map((t) => t.orders?.id).filter((v): v is string => !!v))]);
 
   const header = csvRow([
     "Entrada",
     "Titular",
+    "Documento del titular",
     "Correo titular",
     "Documento del comprador",
     "WhatsApp del comprador",
@@ -125,10 +132,12 @@ export async function GET(
     "Código QR",
   ]);
 
-  const lines = rows.map((t) =>
-    csvRow([
+  const lines = rows.map((t) => {
+    const who = attendees.get(attendeeKey(t.orders?.id ?? "", t.ticket_type_id, t.seq));
+    return csvRow([
       t.ticket_types?.name ?? "",
-      t.holder_name,
+      who?.name ?? t.holder_name,
+      who?.document,
       t.holder_email,
       buyerDetails.get(t.orders?.id ?? "")?.document,
       buyerDetails.get(t.orders?.id ?? "")?.phone,
@@ -141,8 +150,8 @@ export async function GET(
       santiago(t.used_at),
       santiago(t.orders?.created_at ?? null),
       t.qr_code,
-    ])
-  );
+    ]);
+  });
 
   // BOM para que Excel abra bien las tildes.
   const csv = "﻿" + [header, ...lines].join("\n");

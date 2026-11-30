@@ -1,7 +1,8 @@
 import type { TicketType } from "@/lib/database.types";
-import { Card, Field, Input } from "@/components/dashboard/ui";
+import { Card, Field } from "@/components/dashboard/ui";
 import ActionForm from "@/components/dashboard/action-form";
 import { issueCourtesy } from "../../actions";
+import CourtesyFields from "./courtesy-fields";
 
 export default function CourtesySection({
   eventId,
@@ -14,8 +15,9 @@ export default function CourtesySection({
     <Card className="mb-6">
       <h2 className="mb-1 text-2xl uppercase text-white">Cortesías</h2>
       <p className="mb-4 text-sm text-neutral-400">
-        Emite entradas gratis a nombre de una persona (invitados, prensa, artistas). Descuentan del cupo y le llegan
-        por correo con su QR.
+        Emite una entrada gratis a una persona (invitados, prensa, artistas). Descuenta del cupo y le llega por correo
+        con su QR. Se piden su nombre y RUT o pasaporte porque en la puerta se compara con el carné; para varios
+        invitados, emite una cortesía por persona.
       </p>
 
       {ticketTypes.length === 0 ? (
@@ -36,16 +38,8 @@ export default function CourtesySection({
                 ))}
               </select>
             </Field>
-            <Field label="Cantidad">
-              <Input name="quantity" type="number" min="1" max="20" step="1" defaultValue={1} required />
-            </Field>
-            <Field label="Nombre de quien recibe">
-              <Input name="name" required placeholder="Nombre y apellido" />
-            </Field>
-            <Field label="Correo">
-              <Input name="email" type="email" required placeholder="invitado@correo.com" />
-            </Field>
           </div>
+          <CourtesyFields />
         </ActionForm>
       )}
     </Card>

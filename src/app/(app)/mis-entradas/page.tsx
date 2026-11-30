@@ -7,6 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { Badge, Card } from "@/components/dashboard/ui";
 import type { OrderStatus, TicketStatus } from "@/lib/database.types";
 import OrderPoller from "./order-poller";
+import { readAttendeesForOrders } from "@/lib/attendees";
+import { attendeeKey, type AttendeeInfo } from "@/lib/identity";
 import ResendEmailButton from "./resend-button";
 
 export const metadata: Metadata = { title: "Mis entradas — ANC Tickets" };
@@ -27,12 +29,13 @@ interface OrderRow {
     status: TicketStatus;
     holder_name: string | null;
     seq: number;
+    ticket_type_id: string;
     ticket_types: { name: string } | null;
   }[];
 }
 
 const SELECT =
-  "id, status, kind, buyer_id, buyer_email, total_amount, created_at, reserved_until, events(title, slug, event_date, venue), tickets(id, qr_code, status, holder_name, seq, ticket_types(name))";
+  "id, status, kind, buyer_id, buyer_email, total_amount, created_at, reserved_until, events(title, slug, event_date, venue), tickets(id, qr_code, status, holder_name, seq, ticket_type_id, ticket_types(name))";
 
 /** Fuera del render para no marcar el componente como impuro. */
 function nowMs() {
@@ -87,6 +90,8 @@ export default async function MyTicketsPage({
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   const hasPendingHighlighted = orders.some((o) => o.id === highlighted && o.status === "pending");
+  // Quién usa cada entrada y con qué documento debe presentarse en la puerta.
+  const attendees = await readAttendeesForOrders(admin, orders.map((o) => o.id));
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 text-[#f5f4f1] sm:py-14">
@@ -108,7 +113,7 @@ export default async function MyTicketsPage({
       ) : (
         <div className="mt-8 flex flex-col gap-6">
           {orders.map((order) => (
-            <OrderCard key={order.id} order={order} highlighted={order.id === highlighted} />
+            <OrderCard key={order.id} order={order} highlighted={order.id === highlighted} attendees={attendees} />
           ))}
         </div>
       )}
@@ -116,7 +121,7 @@ export default async function MyTicketsPage({
   );
 }
 
-function OrderCard({ order, highlighted }: { order: OrderRow; highlighted: boolean }) {
+function OrderCard({ order, highlighted, attendees }: { order: OrderRow; highlighted: boolean; attendees: Map<string, AttendeeInfo> }) {
   const event = order.events;
   const tickets = [...order.tickets].sort((a, b) => a.seq - b.seq);
 
@@ -156,7 +161,15 @@ function OrderCard({ order, highlighted }: { order: OrderRow; highlighted: boole
           {tickets.map((ticket) => (
             <div key={ticket.id} className="rounded-xl border border-white/10 bg-[#0d0d0d] p-4 text-center">
               <p className="text-sm font-semibold text-[var(--anc-accent-light)]">{ticket.ticket_types?.name}</p>
-              {ticket.holder_name ? <p className="text-xs text-neutral-400">{ticket.holder_name}</p> : null}
+              {(() => {
+                const who = attendees.get(attendeeKey(order.id, ticket.ticket_type_id, ticket.seq));
+                return (
+                  <>
+                    {who?.name || ticket.holder_name ? <p className="text-xs text-neutral-400">{who?.name ?? ticket.holder_name}</p> : null}
+                    {who ? <p className="font-mono text-xs font-bold text-neutral-300">{who.document}</p> : null}
+                  </>
+                );
+              })()}
               <div className="mx-auto mt-3 w-fit rounded-lg bg-white p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

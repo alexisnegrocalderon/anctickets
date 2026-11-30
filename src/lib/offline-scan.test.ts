@@ -98,3 +98,23 @@ describe("classifySync", () => {
     );
   });
 });
+
+describe("el documento viaja con la fila de la lista sin conexión", () => {
+  const entry = { h: "abc", s: "valid", n: "Ana Pérez", t: "General", u: null, d: "RUT 12.345.678-5" };
+
+  it("al validar o marcar usada una entrada se conserva su documento", async () => {
+    const { applyLocalScan, buildIndex, markUsed } = await import("./offline-scan");
+    const index = buildIndex([entry]);
+    expect(applyLocalScan(index, "abc", "2026-12-05T01:00:00Z").entry).toMatchObject({ s: "used", d: "RUT 12.345.678-5" });
+    const index2 = buildIndex([{ ...entry, h: "def" }]);
+    expect(markUsed(index2, "def", "2026-12-05T01:00:00Z")).toMatchObject({ d: "RUT 12.345.678-5", n: "Ana Pérez" });
+  });
+
+  it("una lista descargada antes de esta versión (sin la clave d) sigue funcionando igual", async () => {
+    const { applyLocalScan, buildIndex } = await import("./offline-scan");
+    const old = { h: "old", s: "valid", n: "Luis", t: "General", u: null };
+    const r = applyLocalScan(buildIndex([old]), "old", "2026-12-05T01:00:00Z");
+    expect(r.verdict).toBe("ok");
+    expect("d" in (r.entry ?? {})).toBe(false);
+  });
+});

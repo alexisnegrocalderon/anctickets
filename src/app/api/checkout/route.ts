@@ -16,7 +16,7 @@ import { deliverOrderEmail } from "@/lib/orders";
 import { AMBASSADOR_COOKIE, siteUrl } from "@/lib/site";
 import { readCheckoutMode } from "@/lib/checkout-mode";
 import { LOGIN_REQUIRED, decideBuyerAccess } from "@/lib/guest-checkout";
-import { validateGuestBuyer, type GuestBuyer } from "@/lib/guest-buyer";
+import { expectedEntries, validateAttendees, validateBuyer, type GuestBuyer } from "@/lib/guest-buyer";
 import { orderLinkPath, signOrderLink } from "@/lib/order-link";
 
 export async function POST(request: Request) {
@@ -36,13 +36,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Solicitud inválida" }, { status: 400 });
   }
 
-  // Compra directa: sin sesión, el navegador manda los datos de quien compra en `guest`.
-  const guestRaw = body.guest && typeof body.guest === "object" ? (body.guest as Record<string, unknown>) : null;
-  if (!loggedIn && !guestRaw) {
+  // Los datos de quien compra (identidad, WhatsApp y, sin sesión, el correo) vienen en `buyer`,
+  // y los de cada entrada en `attendees`. Se piden SIEMPRE: con o sin cuenta de Google, de pago o gratis.
+  const buyerRaw = body.buyer && typeof body.buyer === "object" ? (body.buyer as Record<string, unknown>) : null;
+  if (!loggedIn && !buyerRaw) {
     return NextResponse.json({ error: LOGIN_REQUIRED }, { status: 401 });
   }
   // Campo trampa que una persona nunca ve ni llena: si viene con algo, es un bot.
-  if (guestRaw && typeof guestRaw.website === "string" && guestRaw.website.trim() !== "") {
+  if (buyerRaw && typeof buyerRaw.website === "string" && buyerRaw.website.trim() !== "") {
     return NextResponse.json({ error: "Solicitud inválida" }, { status: 400 });
   }
 
@@ -68,17 +69,24 @@ export async function POST(request: Request) {
 
     // ¿Con quién se compra? Con sesión, como siempre. Sin sesión solo si la
     // productora activó la compra directa y la compra no es gratis.
-    let buyer: { id: string | null; email: string };
-    let guest: GuestBuyer | null = null;
+    let buyerAccount: { id: string | null; email: string };
+    let identity: GuestBuyer;
+    let isGuest = false;
     if (loggedIn) {
-      buyer = { id: user!.id, email: user!.email! };
+      const checked = validateBuyer(buyerRaw, user!.email);
+      if (!checked.ok) {
+        return NextResponse.json({ error: checked.error, field: checked.field, scope: "buyer" }, { status: 400 });
+      }
+      identity = checked.value;
+      buyerAccount = { id: user!.id, email: user!.email! };
     } else {
+      isGuest = true;
       const mode = await readCheckoutMode(admin, event.organizer_id);
       const first = decideBuyerAccess({ loggedIn: false, hasGuestPayload: true, mode, isFree: priced.isFree, pendingForEmail: 0 });
       if (!first.ok) return NextResponse.json({ error: first.error }, { status: first.status });
 
-      const parsed = validateGuestBuyer(guestRaw);
-      if (!parsed.ok) return NextResponse.json({ error: parsed.error, field: parsed.field }, { status: 400 });
+      const parsed = validateBuyer(buyerRaw, null);
+      if (!parsed.ok) return NextResponse.json({ error: parsed.error, field: parsed.field, scope: "buyer" }, { status: 400 });
 
       // Falla cerrado ANTES de reservar nada: sin el secreto no se puede firmar el enlace de la compra.
       try {
@@ -97,9 +105,19 @@ export async function POST(request: Request) {
       const access = decideBuyerAccess({ loggedIn: false, hasGuestPayload: true, mode, isFree: priced.isFree, pendingForEmail: count ?? 0 });
       if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status });
 
-      guest = parsed.value;
-      buyer = { id: null, email: guest.email };
+      identity = parsed.value;
+      buyerAccount = { id: null, email: identity.email };
     }
+
+    // Identidad de CADA entrada: en la puerta el documento se compara con el carné.
+    const attendeesChecked = validateAttendees(body.attendees, expectedEntries(priced.lines));
+    if (!attendeesChecked.ok) {
+      return NextResponse.json(
+        { error: attendeesChecked.error, entry: attendeesChecked.entry, field: attendeesChecked.field, scope: "attendee" },
+        { status: 400 }
+      );
+    }
+    const attendees = attendeesChecked.value;
 
     // Para cobrar necesitamos el token del vendedor ANTES de reservar stock.
     let sellerToken: string | null = null;
@@ -119,7 +137,7 @@ export async function POST(request: Request) {
     const kind = priced.isFree ? "free" : "sale";
     const { data: orderId, error: rpcError } = await admin.rpc(
       "create_pending_order",
-      orderRpcArgs(quote, buyer, kind, guest ? { holderName: `${guest.firstName} ${guest.lastName}` } : {})
+      orderRpcArgs(quote, buyerAccount, kind, { holderName: `${identity.firstName} ${identity.lastName}` })
     );
 
     if (rpcError || !orderId) {
@@ -129,22 +147,37 @@ export async function POST(request: Request) {
       throw new CheckoutError("No se pudo crear la orden", 500);
     }
 
-    // Compra directa: se guardan los datos de quien compra (tabla solo del servidor).
-    // Si no se pueden guardar, se cancela la orden y se libera el cupo.
-    if (guest) {
-      const { error: detailsError } = await admin.from("order_buyer_details").insert({
+    // Se guardan los datos de quien compra y de cada entrada (tablas solo del servidor) ANTES de
+    // aprobar la orden, así existen cuando se emiten las entradas. Si no se pueden guardar,
+    // se borran los datos a medias, se cancela la orden y se libera el cupo.
+    const { error: attendeesError } = await admin.from("order_attendees").insert(
+      attendees.map((a) => ({
         order_id: orderId,
-        first_name: guest.firstName,
-        last_name: guest.lastName,
-        document_type: guest.documentType,
-        document: guest.document,
-        phone: guest.phone,
-      });
-      if (detailsError) {
-        console.error("No se pudieron guardar los datos del comprador:", detailsError);
-        await admin.rpc("fail_order", { p_order_id: orderId, p_new_status: "cancelled" });
-        throw new CheckoutError("No pudimos registrar tus datos. Intenta de nuevo.", 500);
-      }
+        ticket_type_id: a.ticketTypeId,
+        seq: a.seq,
+        event_id: event.id,
+        first_name: a.firstName,
+        last_name: a.lastName,
+        document_type: a.documentType,
+        document: a.document,
+      }))
+    );
+    const { error: detailsError } = attendeesError
+      ? { error: null }
+      : await admin.from("order_buyer_details").insert({
+          order_id: orderId,
+          first_name: identity.firstName,
+          last_name: identity.lastName,
+          document_type: identity.documentType,
+          document: identity.document,
+          phone: identity.phone,
+        });
+    if (attendeesError || detailsError) {
+      console.error("No se pudieron guardar los datos de identidad:", attendeesError ?? detailsError);
+      await admin.from("order_attendees").delete().eq("order_id", orderId);
+      await admin.from("order_buyer_details").delete().eq("order_id", orderId);
+      await admin.rpc("fail_order", { p_order_id: orderId, p_new_status: "cancelled" });
+      throw new CheckoutError("No pudimos registrar tus datos. Intenta de nuevo.", 500);
     }
 
     // Camino gratis: sin Mercado Pago, se aprueba y se emiten las entradas de inmediato.
@@ -178,11 +211,11 @@ export async function POST(request: Request) {
           })),
         marketplaceFee: priced.ancFeeAmount,
         externalReference: orderId,
-        payerEmail: buyer.email,
+        payerEmail: buyerAccount.email,
         // Con cuenta: "Mis entradas". Compra directa: página segura con el enlace firmado.
-        successUrl: guest ? `${site}${orderLinkPath(orderId)}` : `${site}/mis-entradas?order=${orderId}`,
+        successUrl: isGuest ? `${site}${orderLinkPath(orderId)}` : `${site}/mis-entradas?order=${orderId}`,
         failureUrl: `${site}/${event.slug}?checkout=failed`,
-        pendingUrl: guest ? `${site}${orderLinkPath(orderId)}` : `${site}/mis-entradas?order=${orderId}`,
+        pendingUrl: isGuest ? `${site}${orderLinkPath(orderId)}` : `${site}/mis-entradas?order=${orderId}`,
         notificationUrl: `${site}/api/webhooks/mercadopago`,
         expirationDateTo: orderRow?.reserved_until ?? undefined,
       });

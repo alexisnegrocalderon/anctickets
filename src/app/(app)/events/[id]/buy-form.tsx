@@ -14,8 +14,9 @@ import {
   type TierStatus,
 } from "@/lib/tiers";
 import { TierCountdown, TierStatusBadge, useTierClock } from "@/components/tier-status";
-import GuestBuyerFields, { EMPTY_GUEST, type GuestErrors, type GuestValues } from "@/components/guest-buyer-fields";
-import { validateGuestBuyer, type GuestField } from "@/lib/guest-buyer";
+import CheckoutIdentityForm, { EMPTY_BUYER, type BuyerErrors, type BuyerValues } from "@/components/checkout-identity-form";
+import { EMPTY_IDENTITY, type IdentityErrors, type IdentityValues } from "@/components/identity-fields";
+import { entryId, expectedEntries, validateAttendees, validateBuyer } from "@/lib/guest-buyer";
 
 /** Cada tipo de entrada toma un color del sistema "Retro Future", en orden de aparición. */
 const TIER_ACCENTS = [
@@ -112,9 +113,14 @@ export default function BuyForm({
   const [codeMessage, setCodeMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [codeChecking, setCodeChecking] = useState(false);
   const [discounted, setDiscounted] = useState<PreviewTotals | null>(null);
-  // Compra directa: datos de quien compra sin cuenta.
-  const [guest, setGuest] = useState<GuestValues>(EMPTY_GUEST);
-  const [guestErrors, setGuestErrors] = useState<GuestErrors>({});
+  // Datos que se piden a TODOS al comprar (con o sin cuenta, de pago o gratis): los de quien compra y los de
+  // quien usa cada entrada (en la puerta el documento se compara con el carné).
+  const [buyer, setBuyer] = useState<BuyerValues>(EMPTY_BUYER);
+  const [buyerErrors, setBuyerErrors] = useState<BuyerErrors>({});
+  const [firstIsMe, setFirstIsMe] = useState(true);
+  const [entryValues, setEntryValues] = useState<Record<string, IdentityValues>>({});
+  const [entryErrors, setEntryErrors] = useState<Record<string, IdentityErrors>>({});
+  // Compra directa: sin sesión, la productora permite pagar poniendo los datos.
   const guestMode = guestCheckout && !isLoggedIn;
 
   // Si una tanda con cantidades elegidas deja de estar en venta mientras la página
@@ -134,12 +140,21 @@ export default function BuyForm({
     ]);
   }
 
+  // En el orden de las tandas en pantalla: así la entrada "n" del formulario es la misma que ve el servidor.
   const cartItems = useMemo(
     () =>
-      Object.entries(quantities)
-        .filter(([, qty]) => qty > 0)
-        .map(([ticketTypeId, quantity]) => ({ ticketTypeId, quantity })),
-    [quantities]
+      ticketTypes
+        .filter((tt) => (quantities[tt.id] ?? 0) > 0)
+        .map((tt) => ({ ticketTypeId: tt.id, quantity: quantities[tt.id] })),
+    [quantities, ticketTypes]
+  );
+  const entryRows = useMemo(
+    () =>
+      expectedEntries(cartItems).map((e) => ({
+        ...e,
+        tierName: ticketTypes.find((t) => t.id === e.ticketTypeId)?.name ?? "Entrada",
+      })),
+    [cartItems, ticketTypes]
   );
 
   // Sin código: precio calculado en el navegador con la misma función que usa el servidor.
@@ -222,18 +237,42 @@ export default function BuyForm({
       return;
     }
 
-    let guestPayload: GuestValues | null = null;
-    if (!isLoggedIn) {
-      const checked = validateGuestBuyer(guest);
-      if (!checked.ok) {
-        setGuestErrors({ [checked.field]: checked.error });
-        setError(null);
-        document.getElementsByName(checked.field)[0]?.focus();
-        return;
-      }
-      setGuestErrors({});
-      guestPayload = guest;
+    // Los datos se piden a todos. Se revisan aquí para avisar al tiro; el servidor vuelve a revisarlos.
+    const lines = cartItems.map((i) => ({ ticketTypeId: i.ticketTypeId, quantity: i.quantity }));
+    const checkedBuyer = validateBuyer(buyer, isLoggedIn ? "sesion@ok.cl" : null);
+    if (!checkedBuyer.ok) {
+      setBuyerErrors({ [checkedBuyer.field]: checkedBuyer.error });
+      setEntryErrors({});
+      setError(null);
+      document.getElementById(checkedBuyer.field === "email" ? "buyer-email" : checkedBuyer.field === "phone" ? "buyer-phone" : `buyer-${checkedBuyer.field}`)?.focus();
+      return;
     }
+    const attendeeInputs = entryRows.map((e, i) => {
+      const identity: IdentityValues = i === 0 && firstIsMe ? buyer : (entryValues[entryId(e)] ?? EMPTY_IDENTITY);
+      return {
+        ticketTypeId: e.ticketTypeId,
+        seq: e.seq,
+        firstName: identity.firstName,
+        lastName: identity.lastName,
+        documentType: identity.documentType,
+        document: identity.document,
+      };
+    });
+    const checkedAttendees = validateAttendees(attendeeInputs, expectedEntries(lines));
+    if (!checkedAttendees.ok) {
+      setBuyerErrors({});
+      if (checkedAttendees.entry && checkedAttendees.field) {
+        setEntryErrors({ [checkedAttendees.entry]: { [checkedAttendees.field]: checkedAttendees.error } });
+        const idx = entryRows.findIndex((e) => entryId(e) === checkedAttendees.entry);
+        document.getElementById(`entry-${idx}-${checkedAttendees.field}`)?.focus();
+      } else {
+        setEntryErrors({});
+        setError(checkedAttendees.error);
+      }
+      return;
+    }
+    setBuyerErrors({});
+    setEntryErrors({});
 
     setLoading(true);
     setError(null);
@@ -246,7 +285,16 @@ export default function BuyForm({
           eventId,
           items: cartItems,
           discountCode: appliedCode,
-          ...(guestPayload ? { guest: guestPayload } : {}),
+          buyer: {
+            firstName: buyer.firstName,
+            lastName: buyer.lastName,
+            documentType: buyer.documentType,
+            document: buyer.document,
+            phone: buyer.phone,
+            // Sin cuenta de Google el correo se escribe; con cuenta sale de la sesión.
+            ...(isLoggedIn ? {} : { email: buyer.email, website: buyer.website }),
+          },
+          attendees: attendeeInputs,
         }),
       });
 
@@ -254,8 +302,14 @@ export default function BuyForm({
 
       if (!res.ok) {
         // Un dato mal escrito que solo el servidor detectó: se marca en su campo.
-        if (guestPayload && typeof data.field === "string") {
-          setGuestErrors({ [data.field as GuestField]: data.error });
+        if (data.scope === "buyer" && typeof data.field === "string") {
+          setBuyerErrors({ [data.field]: data.error });
+          setLoading(false);
+          return;
+        }
+        if (data.scope === "attendee") {
+          if (typeof data.entry === "string" && typeof data.field === "string") setEntryErrors({ [data.entry]: { [data.field]: data.error } });
+          else setError(String(data.error ?? "Revisa los datos de las entradas."));
           setLoading(false);
           return;
         }
@@ -423,18 +477,32 @@ export default function BuyForm({
         </div>
       ) : null}
 
-      {guestMode && totalQty > 0 && !isFree ? (
+      {totalQty > 0 && (isLoggedIn || (guestMode && !isFree)) ? (
         <>
-          <GuestBuyerFields values={guest} errors={guestErrors} onChange={setGuest} disabled={loading} />
-          <p className="text-center text-xs text-neutral-400">
-            ¿Prefieres entrar con Google?{" "}
-            <a
-              href={`/login?next=${encodeURIComponent(`/${eventSlug}`)}`}
-              className="font-semibold text-[var(--anc-accent-light)] underline underline-offset-2"
-            >
-              Inicia sesión
-            </a>
-          </p>
+          <CheckoutIdentityForm
+            buyer={buyer}
+            buyerErrors={buyerErrors}
+            onBuyer={setBuyer}
+            showEmail={!isLoggedIn}
+            entries={entryRows}
+            firstIsMe={firstIsMe}
+            onFirstIsMe={setFirstIsMe}
+            entryValues={entryValues}
+            entryErrors={entryErrors}
+            onEntry={(key, v) => setEntryValues((prev) => ({ ...prev, [key]: v }))}
+            disabled={loading}
+          />
+          {guestMode ? (
+            <p className="text-center text-xs text-neutral-400">
+              ¿Prefieres entrar con Google?{" "}
+              <a
+                href={`/login?next=${encodeURIComponent(`/${eventSlug}`)}`}
+                className="font-semibold text-[var(--anc-accent-light)] underline underline-offset-2"
+              >
+                Inicia sesión
+              </a>
+            </p>
+          ) : null}
         </>
       ) : null}
 

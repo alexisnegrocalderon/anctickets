@@ -74,7 +74,6 @@ export const CHECKOUT_MODE_INFO: Record<
     pros: [
       "Menos pasos: más compras sobre todo a último minuto y desde el celular.",
       "No necesita cuenta de Google.",
-      "Te quedan nombre, apellido y RUT o pasaporte de cada comprador.",
       "Ve sus entradas apenas paga, en una página segura, y le llegan por correo.",
     ],
     cons: [
@@ -82,7 +81,7 @@ export const CHECKOUT_MODE_INFO: Record<
       "“Mis entradas” solo aparece si después entra con Google con ese mismo correo.",
       "Hay más riesgo de reservas basura. Para frenarlo, cada correo puede tener hasta 3 compras sin terminar, y cada reserva vence a los 20 minutos.",
       "Las entradas gratis siguen pidiendo Google, para evitar inscripciones falsas.",
-      "Se guardan datos personales (RUT o pasaporte): son tu responsabilidad y la de ANC. Úsalos solo para identificar a quien llega al acceso.",
+      "Su correo y su WhatsApp los escribe él mismo, sin verificar.",
     ],
   },
 };

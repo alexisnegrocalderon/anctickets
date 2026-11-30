@@ -12,6 +12,7 @@ import { validateTierDates } from "@/lib/tiers";
 import { normalizeCode } from "@/lib/discount";
 import { deliverOrderEmail } from "@/lib/orders";
 import { buildQuote, CheckoutError, friendlyRpcError, orderRpcArgs } from "@/lib/checkout";
+import { validateIdentity } from "@/lib/guest-buyer";
 import type { EventTheme } from "@/lib/database.types";
 import { suspendedActionError } from "@/lib/suspension";
 import { parseTicketNote } from "@/lib/email/form";
@@ -732,19 +733,29 @@ export async function removeEventStaff(eventId: string, staffId: string, _prev: 
 // Cortesías
 // ---------------------------------------------------------------------------
 
-/** Emite N entradas gratis a nombre de una persona; descuentan del cupo y le llegan por correo. */
+/**
+ * Emite UNA entrada gratis a una persona; descuenta del cupo y le llega por correo. Lleva su
+ * identidad (nombre, apellido y RUT o pasaporte) como cualquier entrada: en la puerta el
+ * escáner muestra el documento para compararlo con el carné.
+ */
 export async function issueCourtesy(eventId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   try {
     const { supabase, user } = await requireUser();
 
     const ticketTypeId = String(formData.get("ticket_type_id") ?? "");
-    const quantity = Number(formData.get("quantity"));
-    const name = String(formData.get("name") ?? "").trim();
+    const quantity = 1;
     const email = String(formData.get("email") ?? "").trim().toLowerCase();
 
     if (!ticketTypeId) return { error: "Elige el tipo de entrada" };
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) return { error: "La cantidad debe estar entre 1 y 20" };
-    if (!name) return { error: "Escribe el nombre de quien recibe las entradas" };
+    const identityChecked = validateIdentity({
+      firstName: String(formData.get("first_name") ?? ""),
+      lastName: String(formData.get("last_name") ?? ""),
+      documentType: String(formData.get("document_type") ?? ""),
+      document: String(formData.get("document") ?? ""),
+    });
+    if (!identityChecked.ok) return { error: identityChecked.error };
+    const identity = identityChecked.value;
+    const name = `${identity.firstName} ${identity.lastName}`;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Escribe un correo válido" };
 
     // El evento tiene que ser del productor (RLS lo garantiza en la lectura).
@@ -772,6 +783,36 @@ export async function issueCourtesy(eventId: string, _prev: ActionState, formDat
     if (rpcError || !orderId) {
       const friendly = rpcError ? friendlyRpcError(rpcError.message, quote.ticketTypes) : null;
       return { error: friendly?.message ?? "No se pudo crear la cortesía" };
+    }
+
+    // La identidad se guarda ANTES de aprobar, así existe cuando la entrada se emite. Si no se
+    // puede guardar, se cancela la orden y se libera el cupo.
+    const { error: attendeeError } = await admin.from("order_attendees").insert({
+      order_id: orderId,
+      ticket_type_id: ticketTypeId,
+      seq: 1,
+      event_id: eventId,
+      first_name: identity.firstName,
+      last_name: identity.lastName,
+      document_type: identity.documentType,
+      document: identity.document,
+    });
+    const { error: detailsError } = attendeeError
+      ? { error: null }
+      : await admin.from("order_buyer_details").insert({
+          order_id: orderId,
+          first_name: identity.firstName,
+          last_name: identity.lastName,
+          document_type: identity.documentType,
+          document: identity.document,
+          phone: null,
+        });
+    if (attendeeError || detailsError) {
+      console.error("No se pudo guardar la identidad de la cortesía:", attendeeError ?? detailsError);
+      await admin.from("order_attendees").delete().eq("order_id", orderId);
+      await admin.from("order_buyer_details").delete().eq("order_id", orderId);
+      await admin.rpc("fail_order", { p_order_id: orderId, p_new_status: "cancelled" });
+      return { error: "No pudimos registrar los datos de la persona. Intenta de nuevo." };
     }
 
     const { error: approveError } = await admin.rpc("approve_order", { p_order_id: orderId, p_payment_id: null });

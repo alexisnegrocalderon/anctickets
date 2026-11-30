@@ -30,12 +30,16 @@ import {
   putTicket,
   saveManifest,
 } from "@/lib/offline-store";
+import { identityDisplay, identityStateFromEntry, type IdentityState } from "@/lib/identity";
 
 type Verdict = "ok" | "already_used" | "wrong_event" | "cancelled" | "not_found" | "error" | "forbidden";
 
 interface ScanResponse {
   result?: Verdict;
   holder_name?: string | null;
+  /** Documento de quien usa la entrada ("RUT 12.345.678-5"), para compararlo con el carné. */
+  holder_document?: string | null;
+  identity?: "ok" | "missing" | "error";
   holder_email?: string | null;
   ticket_type?: string | null;
   used_at?: string | null;
@@ -49,6 +53,10 @@ interface Banner {
   title: string;
   lines: string[];
   offline?: boolean;
+  /** Documento a comparar con el carné (solo entradas válidas o ya usadas). */
+  document?: string | null;
+  /** Aviso cuando no hay documento para comparar. */
+  warning?: string | null;
 }
 
 interface SearchResult {
@@ -57,10 +65,13 @@ interface SearchResult {
   usedAt: string | null;
   holderName: string | null;
   holderEmail: string | null;
+  holderDocument?: string | null;
   ticketType: string | null;
 }
 
 const RESET_MS = 2500;
+/** Con documento (o aviso) en pantalla el staff necesita tiempo para compararlo con el carné; tocar la pantalla sigue cerrándola antes. */
+const RESET_ID_MS = 7000;
 const ONLINE_TIMEOUT_MS = 6000;
 const SYNC_TIMEOUT_MS = 10000;
 const SYNC_INTERVAL_MS = 20000;
@@ -114,18 +125,22 @@ function hhmm(iso: string | null | undefined) {
 }
 
 function toBanner(r: ScanResponse): Banner {
+  // Sin el campo (servidor antiguo) no se inventan avisos.
+  const id = identityDisplay((r.identity ?? "unknown") as IdentityState, r.holder_document);
   switch (r.result) {
     case "ok":
       return {
         verdict: "ok",
         title: "VÁLIDA",
         lines: [r.holder_name || r.holder_email || "", r.ticket_type || ""].filter(Boolean),
+        ...id,
       };
     case "already_used":
       return {
         verdict: "already_used",
         title: `YA USADA${r.used_at ? ` a las ${hhmm(r.used_at)}` : ""}`,
         lines: [r.holder_name || "", r.ticket_type || ""].filter(Boolean),
+        ...id,
       };
     case "wrong_event":
       return {
@@ -211,7 +226,7 @@ export default function ScannerClient({
       resetTimer.current = setTimeout(() => {
         setBanner(null);
         busyRef.current = false;
-      }, RESET_MS);
+      }, b.document || b.warning ? RESET_ID_MS : RESET_MS);
     },
     [beep]
   );
@@ -348,6 +363,7 @@ export default function ScannerClient({
       const hash = await hashQr(qr);
       const { verdict, entry } = applyLocalScan(index, hash, scannedAt);
       const who = [entry?.n ?? "", entry?.t ?? ""].filter(Boolean);
+      const id = identityDisplay(identityStateFromEntry(entry?.d), entry?.d);
 
       if (verdict === "ok" && entry) {
         let op = createOp(qr, eventId, scannedAt, newOpId());
@@ -356,7 +372,7 @@ export default function ScannerClient({
         void putOp(op);
         void putTicket(eventId, entry);
         setCounts((c) => ({ ...c, checkedIn: c.checkedIn + 1 }));
-        return { verdict: "ok", title: "VÁLIDA", lines: who, offline: true };
+        return { verdict: "ok", title: "VÁLIDA", lines: who, offline: true, ...id };
       }
       if (verdict === "already_used") {
         return {
@@ -364,6 +380,7 @@ export default function ScannerClient({
           title: `YA USADA${entry?.u ? ` a las ${hhmm(entry.u)}` : ""}`,
           lines: who,
           offline: true,
+          ...id,
         };
       }
       if (verdict === "cancelled") {
@@ -702,6 +719,17 @@ export default function ScannerClient({
               {line}
             </span>
           ))}
+          {banner.document ? (
+            <span className="rounded-2xl bg-black/35 px-5 py-3 font-mono text-3xl font-black tracking-wide sm:text-5xl" aria-label={`Documento: ${banner.document}`}>
+              {banner.document}
+            </span>
+          ) : null}
+          {banner.warning ? (
+            <span className="rounded-2xl bg-amber-400 px-5 py-3 text-xl font-black uppercase text-black sm:text-3xl">{banner.warning}</span>
+          ) : null}
+          {banner.document ? (
+            <span className="text-sm font-semibold opacity-80">Compara con el carné o pasaporte</span>
+          ) : null}
           <span className="mt-6 text-sm font-medium opacity-70">Toca para seguir escaneando</span>
         </button>
       ) : null}
@@ -753,7 +781,7 @@ function ManualSearch({
   return (
     <section className="rounded-2xl border border-white/10 bg-[#101010] p-4">
       <h2 className="text-sm font-bold">Búsqueda manual</h2>
-      <p className="mb-3 text-xs text-neutral-500">Por nombre, correo o código de la entrada.</p>
+      <p className="mb-3 text-xs text-neutral-500">Por nombre, RUT o pasaporte, correo o código de la entrada.</p>
       <input
         type="search"
         value={query}
@@ -777,6 +805,11 @@ function ManualSearch({
               <li key={r.qrCode} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{r.holderName || r.holderEmail || "Sin nombre"}</p>
+                  {r.holderDocument ? (
+                    <p className="truncate font-mono text-sm font-bold text-emerald-300">{r.holderDocument}</p>
+                  ) : (
+                    <p className="text-xs font-semibold text-amber-300">Sin documento registrado</p>
+                  )}
                   <p className="truncate text-xs text-neutral-500">
                     {[r.ticketType, r.holderName ? r.holderEmail : null].filter(Boolean).join(" · ")}
                   </p>

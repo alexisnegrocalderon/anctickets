@@ -292,6 +292,19 @@ export type OrderBuyerDetails = {
   created_at: string;
 };
 
+/** Migración 0017: identidad de cada entrada (solo service_role). Se une al ticket por (order_id, ticket_type_id, seq). */
+export type OrderAttendee = {
+  order_id: string;
+  ticket_type_id: string;
+  seq: number;
+  event_id: string;
+  first_name: string;
+  last_name: string;
+  document_type: "rut" | "passport";
+  document: string;
+  created_at: string;
+};
+
 /** Migración 0015: reacción con emoji en la Cartelera (cada persona ve solo las suyas). */
 export type EventReaction = {
   event_id: string;
@@ -328,6 +341,7 @@ export type Database = {
       email_test_log: Table<EmailTestLog>;
       event_reactions: Table<EventReaction, Pick<EventReaction, "event_id" | "user_id" | "emoji">>;
       order_buyer_details: Table<OrderBuyerDetails>;
+      order_attendees: Table<OrderAttendee>;
     };
     Views: Record<string, never>;
     Functions: {

@@ -133,3 +133,103 @@ describe("validateGuestBuyer", () => {
     }
   });
 });
+
+import { entryId, expectedEntries, validateAttendees, validateBuyer, validateIdentity } from "./guest-buyer";
+
+describe("validateIdentity", () => {
+  it("normaliza RUT y pasaporte", () => {
+    expect(validateIdentity({ firstName: " ana ", lastName: "Pérez", documentType: "rut", document: "123456785" })).toEqual({
+      ok: true,
+      value: { firstName: "ana", lastName: "Pérez", documentType: "rut", document: "12.345.678-5" },
+    });
+    expect(validateIdentity({ firstName: "Eva", lastName: "Mora", documentType: "passport", document: "ab 123456" })).toMatchObject({
+      ok: true,
+      value: { documentType: "passport", document: "AB123456" },
+    });
+  });
+
+  it("indica el campo que falla", () => {
+    expect(validateIdentity({ firstName: "", lastName: "X" })).toMatchObject({ ok: false, field: "firstName" });
+    expect(validateIdentity({ firstName: "Ana", lastName: "1" })).toMatchObject({ ok: false, field: "lastName" });
+    expect(validateIdentity({ firstName: "Ana", lastName: "Pérez", documentType: "rut", document: "11.111.111-2" })).toMatchObject({ ok: false, field: "document" });
+  });
+});
+
+describe("validateBuyer: con sesión no se pide correo", () => {
+  const ident = { firstName: "Ana", lastName: "Pérez", documentType: "rut", document: "12.345.678-5" };
+
+  it("toma el correo de la cuenta y exige la identidad igual que sin cuenta", () => {
+    expect(validateBuyer({ ...ident }, "Yo@Gmail.com")).toMatchObject({ ok: true, value: { email: "yo@gmail.com", phone: null } });
+    expect(validateBuyer({ ...ident, document: "12.345.678-9" }, "yo@gmail.com")).toMatchObject({ ok: false, field: "document" });
+    expect(validateBuyer({ ...ident, firstName: "" }, "yo@gmail.com")).toMatchObject({ ok: false, field: "firstName" });
+  });
+
+  it("ignora un correo distinto que mande el navegador cuando hay sesión", () => {
+    expect(validateBuyer({ ...ident, email: "otro@correo.cl" }, "yo@gmail.com")).toMatchObject({ ok: true, value: { email: "yo@gmail.com" } });
+  });
+
+  it("sin sesión sigue pidiendo un correo válido", () => {
+    expect(validateBuyer({ ...ident }, null)).toMatchObject({ ok: false, field: "email" });
+  });
+});
+
+describe("una identidad por entrada", () => {
+  const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const lines = [
+    { ticketTypeId: A, quantity: 2 },
+    { ticketTypeId: B, quantity: 1 },
+  ];
+  const mk = (ticketTypeId: string, seq: number, firstName: string, document: string) => ({
+    ticketTypeId, seq, firstName, lastName: "Soto", documentType: "rut", document,
+  });
+  const ok3 = [mk(A, 1, "Ana", "12.345.678-5"), mk(A, 2, "Luis", "11.111.111-1"), mk(B, 1, "Eva", "22.222.222-2")];
+
+  it("las entradas esperadas reinician el número en cada tipo", () => {
+    expect(expectedEntries(lines).map(entryId)).toEqual([`${A}:1`, `${A}:2`, `${B}:1`]);
+  });
+
+  it("acepta una identidad válida para cada entrada, en cualquier orden", () => {
+    const r = validateAttendees([...ok3].reverse(), expectedEntries(lines));
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.value.map((a) => a.firstName)).toEqual(["Ana", "Luis", "Eva"]); // sale en el orden de las entradas
+  });
+
+  it("rechaza si falta una entrada o sobra una", () => {
+    expect(validateAttendees(ok3.slice(0, 2), expectedEntries(lines))).toMatchObject({ ok: false });
+    expect(validateAttendees([...ok3, mk(B, 2, "Extra", "9.999.999-3")], expectedEntries(lines))).toMatchObject({ ok: false });
+    expect(validateAttendees("nada", expectedEntries(lines))).toMatchObject({ ok: false });
+  });
+
+  it("rechaza datos de una entrada que no es de la compra", () => {
+    const r = validateAttendees([ok3[0], ok3[1], mk(B, 2, "Eva", "22.222.222-2")], expectedEntries(lines));
+    expect(r).toMatchObject({ ok: false, entry: `${B}:1` });
+  });
+
+  it("rechaza la misma entrada dos veces", () => {
+    expect(validateAttendees([ok3[0], ok3[0], ok3[2]], expectedEntries(lines))).toMatchObject({ ok: false });
+  });
+
+  it("dice en qué entrada está el error y qué campo", () => {
+    const r = validateAttendees([ok3[0], { ...ok3[1], document: "11.111.111-9" }, ok3[2]], expectedEntries(lines));
+    expect(r).toMatchObject({ ok: false, entry: `${A}:2`, field: "document" });
+    expect(!r.ok && r.error).toMatch(/Entrada 2/);
+  });
+
+  it("no deja el mismo documento en dos entradas (cada persona entra una vez)", () => {
+    const r = validateAttendees([ok3[0], mk(A, 2, "Luis", "12.345.678-5"), ok3[2]], expectedEntries(lines));
+    expect(r).toMatchObject({ ok: false, entry: `${A}:2`, field: "document" });
+    expect(!r.ok && r.error).toMatch(/entrada 1/);
+  });
+
+  it("un pasaporte con el mismo número que otro pasaporte también cuenta como repetido", () => {
+    const pass = (seq: number, doc: string) => ({ ticketTypeId: A, seq, firstName: "Pablo", lastName: "Quiroz", documentType: "passport", document: doc });
+    const r = validateAttendees([pass(1, "ab 123456"), pass(2, "AB-123456")], expectedEntries([{ ticketTypeId: A, quantity: 2 }]));
+    expect(r).toMatchObject({ ok: false, field: "document" });
+  });
+
+  it("no revienta con basura", () => {
+    expect(validateAttendees([null, 5, "x"], expectedEntries(lines))).toMatchObject({ ok: false });
+    expect(validateAttendees([{ seq: "1", ticketTypeId: A }, {}, {}], expectedEntries(lines))).toMatchObject({ ok: false });
+  });
+});

@@ -89,6 +89,11 @@ export default async function DashboardAccountPage() {
             Elige si quienes compran entradas de tus eventos deben entrar con Google o pueden comprar directo. Vale para todos tus eventos y
             puedes cambiarlo cuando quieras.
           </p>
+          <p className="mt-2 rounded-lg bg-white/5 px-3 py-2 text-xs leading-5 text-neutral-300">
+            <strong className="text-white">En las dos opciones</strong> se pide, por cada entrada, el nombre, apellido y RUT o pasaporte de
+            quien la usa. En la puerta, el escáner los muestra para compararlos con el carné. Son datos personales: úsalos solo para
+            identificar a quien llega al acceso.
+          </p>
           <CheckoutModeForm initial={checkoutMode} />
         </Card>
 

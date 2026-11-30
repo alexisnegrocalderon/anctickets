@@ -3,6 +3,8 @@ import type { Database, Event, Order } from "@/lib/database.types";
 import { sendTicketConfirmationEmail } from "@/lib/email/send";
 import { eventToEmailData, notifyProducerOfSale, readProducerName, readTicketNotes, toEmailTickets } from "@/lib/email/deliver";
 import { siteUrl } from "@/lib/site";
+import { readAttendeesForOrders } from "@/lib/attendees";
+import { attendeeKey } from "@/lib/identity";
 
 type Admin = SupabaseClient<Database>;
 
@@ -41,15 +43,22 @@ export async function deliverOrderEmail(
 
     const { data: tickets } = await admin
       .from("tickets")
-      .select("qr_code, holder_name, ticket_type_id, ticket_types(name)")
+      .select("qr_code, holder_name, ticket_type_id, seq, ticket_types(name)")
       .eq("order_id", orderId)
       .neq("status", "cancelled")
       .order("created_at", { ascending: true })
       .returns<
-        { qr_code: string; holder_name: string | null; ticket_type_id: string; ticket_types: { name: string } | null }[]
+        { qr_code: string; holder_name: string | null; ticket_type_id: string; seq: number; ticket_types: { name: string } | null }[]
       >();
 
     if (!tickets || tickets.length === 0) throw new Error("La orden no tiene tickets para enviar");
+
+    // Cada entrada sale a nombre de quien la usa (no del comprador). Si no se puede leer, queda como antes.
+    const attendees = await readAttendeesForOrders(admin, [orderId]);
+    const ticketsForEmail = tickets.map((t) => ({
+      ...t,
+      holder_name: attendees.get(attendeeKey(orderId, t.ticket_type_id, t.seq))?.name ?? t.holder_name,
+    }));
 
     // Datos opcionales de marca: si fallan o la migración 0011 no está aplicada,
     // el correo sale igual con la plantilla base. Nunca impiden la entrega.
@@ -65,7 +74,7 @@ export async function deliverOrderEmail(
         kind: order.kind,
         producerName,
         event: eventToEmailData(event),
-        tickets: toEmailTickets(tickets, notes),
+        tickets: toEmailTickets(ticketsForEmail, notes),
         greetingName: order.holder_name,
       },
     });

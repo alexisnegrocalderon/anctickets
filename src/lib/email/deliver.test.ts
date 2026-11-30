@@ -1,6 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+// `server-only` lo provee Next al compilar; en las pruebas se simula (igual que en otras pruebas del proyecto).
+vi.mock("server-only", () => ({}));
+
 const sent: any[] = [];
 const batches: any[][] = [];
 let failSingle = false;
@@ -349,5 +352,45 @@ describe("formulario del correo", () => {
     expect(parseTicketNote(fd({ email_note: "a".repeat(300) })).error).toBeUndefined();
     expect(parseTicketNote(fd({ email_note: "a".repeat(301) })).error).toMatch(/300/);
     expect(parseTicketNote(fd({ email_note: "  " })).value).toBeNull();
+  });
+});
+
+describe("deliverOrderEmail: cada entrada sale a nombre de quien la usa", () => {
+  function worldWithAttendees(attendees: Record<string, unknown>[]) {
+    const db = world();
+    db.tables.tickets[0].seq = 1;
+    db.tables.tickets[1].seq = 2;
+    db.tables.order_attendees = attendees as never;
+    return db;
+  }
+
+  it("el correo muestra el nombre del asistente de cada entrada, no el del comprador", async () => {
+    const db = worldWithAttendees([
+      { order_id: "o1", ticket_type_id: "t2", seq: 1, first_name: "Camila", last_name: "Rojas", document_type: "rut", document: "12.345.678-5" },
+      { order_id: "o1", ticket_type_id: "t2", seq: 2, first_name: "Luis", last_name: "Soto", document_type: "rut", document: "11.111.111-1" },
+    ]);
+    await deliverOrderEmail(db.client, "o1");
+    const buyerMail = sent.find((m) => m.to === "camila@demo.cl");
+    expect(buyerMail.html).toContain("A nombre de Luis Soto");
+    expect(buyerMail.html).toContain("A nombre de Camila Rojas");
+    // el documento nunca viaja por correo
+    expect(buyerMail.html).not.toContain("11.111.111-1");
+    expect(buyerMail.text).not.toContain("11.111.111-1");
+  });
+
+  it("si una entrada no tiene identidad registrada, queda como antes (nombre de la compra)", async () => {
+    const db = worldWithAttendees([{ order_id: "o1", ticket_type_id: "t2", seq: 2, first_name: "Luis", last_name: "Soto", document_type: "rut", document: "11.111.111-1" }]);
+    await deliverOrderEmail(db.client, "o1");
+    const buyerMail = sent.find((m) => m.to === "camila@demo.cl");
+    expect(buyerMail.html).toContain("A nombre de Camila Rojas");
+    expect(buyerMail.html).toContain("A nombre de Luis Soto");
+  });
+
+  it("si la tabla de identidades no existe, el correo sale igual", async () => {
+    const db = makeFakeDb(
+      { ...world().tables },
+      { missing: { order_attendees: ["order_id"] }, rels: { ...rels, orders: { order_items: { fk: "order_id", table: "order_items", many: true } } } }
+    );
+    expect(await deliverOrderEmail(db.client, "o1")).toBe(true);
   });
 });

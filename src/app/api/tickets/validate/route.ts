@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { readTicketIdentity } from "@/lib/attendees";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -50,6 +51,20 @@ export async function POST(request: Request) {
 
   if (data.result === "forbidden") {
     return NextResponse.json({ error: "No tienes acceso a este evento" }, { status: 403 });
+  }
+
+  // Quién usa la entrada: nombre y documento, para compararlos con el carné en la puerta.
+  // Se lee DESPUÉS de que check_in_ticket registró (o rechazó) el ingreso y nunca puede romperlo:
+  // si no se puede consultar, el ingreso queda igual y la puerta avisa "no se pudo cargar".
+  // Solo para entradas de este evento (ok / ya usada): otras respuestas no llevan datos personales.
+  if ((data.result === "ok" || data.result === "already_used") && data.ticket_id) {
+    const identity = await readTicketIdentity(admin, data.ticket_id);
+    return NextResponse.json({
+      ...data,
+      holder_name: identity.state === "ok" ? identity.name : data.holder_name,
+      holder_document: identity.state === "ok" ? identity.document : null,
+      identity: identity.state,
+    });
   }
 
   return NextResponse.json(data);

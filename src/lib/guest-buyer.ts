@@ -1,18 +1,26 @@
 /**
- * Datos de quien compra SIN cuenta: nombre, apellido, RUT (con formato y
- * dígito verificador) o pasaporte, correo y WhatsApp (opcional). Lógica pura,
- * la usan el formulario (para dar formato y avisar al tiro) y el servidor (que
- * vuelve a validar todo: nunca se confía en lo que manda el navegador).
+ * Identidad de quien compra y de cada asistente: nombre, apellido y RUT (con
+ * formato y dígito verificador) o pasaporte. En la puerta ese documento se
+ * compara con el carné, así que se pide a TODOS (con o sin cuenta de Google,
+ * de pago o gratis) y por CADA entrada. Quien compra además deja su correo (de
+ * su cuenta, o escrito si compra sin cuenta) y un WhatsApp opcional.
+ * Lógica pura: la usan el formulario (formato y avisos al tiro) y el servidor
+ * (que vuelve a validar todo: nunca se confía en lo que manda el navegador).
  */
 
 export type DocumentType = "rut" | "passport";
 
-export type GuestBuyer = {
+/** Quién es: lo que se compara con el carné en la puerta. */
+export type Identity = {
   firstName: string;
   lastName: string;
   documentType: DocumentType;
   /** RUT con puntos y guion ("12.345.678-5") o pasaporte en mayúsculas. */
   document: string;
+};
+
+/** Quien compra: su identidad más el correo y un WhatsApp opcional. */
+export type GuestBuyer = Identity & {
   /** Correo en minúsculas. */
   email: string;
   /** WhatsApp con "+" y código de país, o null si no lo puso. */
@@ -107,31 +115,52 @@ export function cleanEmail(raw: string): string | null {
 /* ---------------- Validación completa ---------------- */
 
 const fail = (field: GuestField, error: string): GuestResult => ({ ok: false, field, error });
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+const asRecord = (input: unknown) => (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
 
-/** Valida y normaliza todos los datos. Los mensajes están pensados para mostrarse tal cual. */
-export function validateGuestBuyer(input: unknown): GuestResult {
-  const i = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
-  const str = (v: unknown) => (typeof v === "string" ? v : "");
+export type IdentityResult = { ok: true; value: Identity } | { ok: false; error: string; field: "firstName" | "lastName" | "document" };
+
+/** Valida y normaliza nombre, apellido y documento. Los mensajes se muestran tal cual. */
+export function validateIdentity(input: unknown): IdentityResult {
+  const i = asRecord(input);
 
   const firstName = cleanPersonName(str(i.firstName));
-  if (!firstName) return fail("firstName", "Escribe tu nombre (solo letras).");
+  if (!firstName) return { ok: false, field: "firstName", error: "Escribe el nombre (solo letras)." };
 
   const lastName = cleanPersonName(str(i.lastName));
-  if (!lastName) return fail("lastName", "Escribe tu apellido (solo letras).");
+  if (!lastName) return { ok: false, field: "lastName", error: "Escribe el apellido (solo letras)." };
 
   const documentType: DocumentType = i.documentType === "passport" ? "passport" : "rut";
   let document: string;
   if (documentType === "rut") {
-    if (!isValidRut(str(i.document))) return fail("document", "Revisa tu RUT: no es válido.");
+    if (!isValidRut(str(i.document))) return { ok: false, field: "document", error: "Revisa el RUT: no es válido." };
     document = formatRut(str(i.document));
   } else {
     const p = normalizePassport(str(i.document));
-    if (!p) return fail("document", "Revisa tu pasaporte: usa de 5 a 20 letras o números.");
+    if (!p) return { ok: false, field: "document", error: "Revisa el pasaporte: usa de 5 a 20 letras o números." };
     document = p;
   }
 
-  const email = cleanEmail(str(i.email));
-  if (!email) return fail("email", "Escribe un correo válido: ahí enviamos tus entradas.");
+  return { ok: true, value: { firstName, lastName, documentType, document } };
+}
+
+/**
+ * Valida a quien compra. Con sesión, el correo es el de su cuenta (`sessionEmail`)
+ * y no se pide; sin sesión debe escribirlo.
+ */
+export function validateBuyer(input: unknown, sessionEmail?: string | null): GuestResult {
+  const i = asRecord(input);
+
+  const identity = validateIdentity(i);
+  if (!identity.ok) return fail(identity.field, identity.error);
+
+  let email: string | null;
+  if (sessionEmail) {
+    email = cleanEmail(sessionEmail) ?? sessionEmail.trim().toLowerCase();
+  } else {
+    email = cleanEmail(str(i.email));
+    if (!email) return fail("email", "Escribe un correo válido: ahí enviamos tus entradas.");
+  }
 
   const phoneRaw = str(i.phone).trim();
   let phone: string | null = null;
@@ -140,5 +169,77 @@ export function validateGuestBuyer(input: unknown): GuestResult {
     if (!phone) return fail("phone", "Revisa tu WhatsApp: si no es de Chile, empieza con + y el código de tu país.");
   }
 
-  return { ok: true, value: { firstName, lastName, documentType, document, email, phone } };
+  return { ok: true, value: { ...identity.value, email, phone } };
+}
+
+/** Compra sin cuenta: el correo hay que escribirlo. */
+export function validateGuestBuyer(input: unknown): GuestResult {
+  return validateBuyer(input, null);
+}
+
+/* ---------------- Una identidad por entrada ---------------- */
+
+/** Una entrada de la compra: el tipo y su número dentro de ese tipo (igual que al emitirla). */
+export type EntryKey = { ticketTypeId: string; seq: number };
+export type Attendee = Identity & EntryKey;
+
+export const entryId = (e: EntryKey) => `${e.ticketTypeId}:${e.seq}`;
+
+/** Todas las entradas que emite una compra, en el orden de sus líneas: 1..cantidad por cada tipo. */
+export function expectedEntries(lines: { ticketTypeId: string; quantity: number }[]): EntryKey[] {
+  const out: EntryKey[] = [];
+  for (const l of lines) for (let seq = 1; seq <= l.quantity; seq++) out.push({ ticketTypeId: l.ticketTypeId, seq });
+  return out;
+}
+
+export type AttendeesResult =
+  | { ok: true; value: Attendee[] }
+  | { ok: false; error: string; /** Entrada con el problema (ver `entryId`), si es de una en particular. */ entry?: string; field?: "firstName" | "lastName" | "document" };
+
+/**
+ * Valida los datos de CADA entrada de la compra: ni una de menos ni una de más, cada
+ * una con identidad válida, y ningún documento repetido (cada persona entra una vez).
+ */
+export function validateAttendees(input: unknown, expected: EntryKey[]): AttendeesResult {
+  if (!Array.isArray(input)) return { ok: false, error: "Faltan los datos de las entradas." };
+  if (input.length !== expected.length) {
+    return { ok: false, error: `Completa los datos de las ${expected.length} entradas.` };
+  }
+
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const raw of input) {
+    const r = asRecord(raw);
+    const seq = typeof r.seq === "number" && Number.isInteger(r.seq) ? r.seq : NaN;
+    const id = `${str(r.ticketTypeId)}:${seq}`;
+    if (byId.has(id)) return { ok: false, error: "Hay datos de una entrada repetidos. Recarga la página e inténtalo de nuevo." };
+    byId.set(id, r);
+  }
+
+  const result: Attendee[] = [];
+  const seenDocs = new Map<string, number>();
+  for (let n = 0; n < expected.length; n++) {
+    const e = expected[n];
+    const id = entryId(e);
+    const raw = byId.get(id);
+    if (!raw) return { ok: false, entry: id, error: `Faltan los datos de la entrada ${n + 1}.` };
+
+    const identity = validateIdentity(raw);
+    if (!identity.ok) {
+      return { ok: false, entry: id, field: identity.field, error: `Entrada ${n + 1}: ${identity.error.charAt(0).toLowerCase()}${identity.error.slice(1)}` };
+    }
+
+    const docKey = identity.value.document;
+    const previous = seenDocs.get(docKey);
+    if (previous !== undefined) {
+      return {
+        ok: false,
+        entry: id,
+        field: "document",
+        error: `El documento de la entrada ${n + 1} es el mismo que el de la entrada ${previous + 1}. Cada persona necesita su entrada con su propio documento.`,
+      };
+    }
+    seenDocs.set(docKey, n);
+    result.push({ ...identity.value, ticketTypeId: e.ticketTypeId, seq: e.seq });
+  }
+  return { ok: true, value: result };
 }

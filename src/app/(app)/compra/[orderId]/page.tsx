@@ -11,6 +11,8 @@ import Tico from "@/components/tico";
 import { Badge, Card } from "@/components/dashboard/ui";
 import type { OrderStatus, TicketStatus } from "@/lib/database.types";
 import { verifyOrderLink } from "@/lib/order-link";
+import { readAttendeesForOrders } from "@/lib/attendees";
+import { attendeeKey } from "@/lib/identity";
 import { createAdminClient } from "@/lib/supabase/admin";
 import OrderPoller from "../../mis-entradas/order-poller";
 import GuestResendButton from "../resend-button";
@@ -35,12 +37,13 @@ interface OrderRow {
     status: TicketStatus;
     holder_name: string | null;
     seq: number;
+    ticket_type_id: string;
     ticket_types: { name: string } | null;
   }[];
 }
 
 const SELECT =
-  "id, status, buyer_email, total_amount, holder_name, events(title, slug, event_date, venue), tickets(id, qr_code, status, holder_name, seq, ticket_types(name))";
+  "id, status, buyer_email, total_amount, holder_name, events(title, slug, event_date, venue), tickets(id, qr_code, status, holder_name, seq, ticket_type_id, ticket_types(name))";
 
 export default async function CompraPage({
   params,
@@ -57,6 +60,8 @@ export default async function CompraPage({
 
   const event = order.events;
   const tickets = [...order.tickets].sort((a, b) => a.seq - b.seq);
+  // Quién usa cada entrada y con qué documento debe presentarse en la puerta.
+  const attendees = await readAttendeesForOrders(createAdminClient(), [order.id]);
   const showTickets = order.status === "approved" || order.status === "refunded" || order.status === "charged_back";
 
   return (
@@ -115,7 +120,15 @@ export default async function CompraPage({
             {tickets.map((ticket) => (
               <div key={ticket.id} className="rounded-xl border border-white/10 bg-[#0d0d0d] p-4 text-center">
                 <p className="text-sm font-semibold text-[var(--anc-accent-light)]">{ticket.ticket_types?.name}</p>
-                {ticket.holder_name ? <p className="text-xs text-neutral-400">{ticket.holder_name}</p> : null}
+                {(() => {
+                  const who = attendees.get(attendeeKey(order.id, ticket.ticket_type_id, ticket.seq));
+                  return (
+                    <>
+                      {who?.name || ticket.holder_name ? <p className="text-xs text-neutral-400">{who?.name ?? ticket.holder_name}</p> : null}
+                      {who ? <p className="font-mono text-xs font-bold text-neutral-300">{who.document}</p> : null}
+                    </>
+                  );
+                })()}
                 <div className="mx-auto mt-3 w-fit rounded-lg bg-white p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/api/qr/${ticket.qr_code}`} alt={`Código QR de la entrada ${ticket.ticket_types?.name ?? ""}`} width={180} height={180} />
@@ -134,6 +147,9 @@ export default async function CompraPage({
 
         {order.status === "approved" ? (
           <div className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-4">
+            <p className="text-sm text-neutral-300">
+              En la puerta, cada persona debe llevar su carné o pasaporte: el documento que aparece en su entrada.
+            </p>
             <p className="text-sm text-neutral-300">
               También las enviamos a <strong className="text-white">{order.buyer_email}</strong>. Si ese correo está mal escrito, guarda
               esta página: es tu respaldo para ver y mostrar tus entradas.

@@ -40,11 +40,13 @@ export default function PrivacyPage() {
               código QR.
             </li>
             <li>
-              <span className="text-[#f5f4f1]">Compra directa (sin cuenta):</span> si
-              compras sin iniciar sesión, te pedimos nombre, apellido, RUT o
-              pasaporte y correo, y opcionalmente tu WhatsApp. Los usamos para
-              emitir tu entrada y para que el productor de ese evento pueda
-              identificarte en el acceso.
+              <span className="text-[#f5f4f1]">Identidad de las entradas:</span> al
+              comprar, o al recibir una cortesía, se pide el nombre, apellido y RUT o
+              pasaporte de quien compra y de quien usará cada entrada, y el correo de
+              quien compra; el WhatsApp es opcional. Quien compra sin iniciar sesión
+              con Google también deja su correo. Los usamos para emitir las entradas y
+              para que el productor del evento y su equipo de puerta puedan comparar el
+              documento con el carné de cada persona al ingresar.
             </li>
             <li>
               <span className="text-[#f5f4f1]">Pagos:</span> el pago lo procesa

@@ -8,13 +8,18 @@
 
 export type TicketStatus = "valid" | "used" | "cancelled" | string;
 
-/** Fila del manifiesto: h = hash del QR, s = estado, n = titular, t = tipo, u = hora de uso. */
+/**
+ * Fila del manifiesto: h = hash del QR, s = estado, n = titular, t = tipo, u = hora de uso,
+ * d = documento de quien usa la entrada con su etiqueta ("RUT 12.345.678-5"). d = null significa
+ * "sin documento registrado"; sin la clave (listas descargadas antes de esta versión) no se sabe.
+ */
 export interface ManifestEntry {
   h: string;
   s: TicketStatus;
   n: string | null;
   t: string | null;
   u: string | null;
+  d?: string | null;
 }
 
 export type ManifestIndex = Map<string, ManifestEntry>;
@@ -124,6 +129,8 @@ export function overlayPending(index: ManifestIndex, ops: PendingOp[], hashes: M
 export interface ValidateResponse {
   result?: string;
   holder_name?: string | null;
+  holder_document?: string | null;
+  identity?: "ok" | "missing" | "error";
   ticket_type?: string | null;
   used_at?: string | null;
 }

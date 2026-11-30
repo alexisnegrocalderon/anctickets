@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendDailySummaries } from "@/lib/email/deliver";
+import { purgeAbandonedIdentity } from "@/lib/identity-purge";
 
 /**
  * Cron diario (ver vercel.json). Vercel lo llama con
@@ -48,5 +49,8 @@ export async function GET(request: Request) {
     console.error("Resumen diario falló:", err instanceof Error ? err.message : "error");
   }
 
-  return NextResponse.json({ ok: true, expired, summaries });
+  // Borra los datos personales de compras que nunca se concretaron. Aislado: nunca rompe el cron.
+  const purged = await purgeAbandonedIdentity(admin);
+
+  return NextResponse.json({ ok: true, expired, summaries, purged });
 }
