@@ -6,6 +6,7 @@ import type { Event, Profile, TicketType } from "@/lib/database.types";
 import EventPublicView from "@/components/event-public-view";
 import { serverClock } from "@/lib/tiers";
 import { readSuspendedAt } from "@/lib/suspension";
+import { readCheckoutMode } from "@/lib/checkout-mode";
 
 async function getEvent(slug: string) {
   const supabase = await createClient();
@@ -80,6 +81,9 @@ export default async function EventPublicPage({
   // Productora suspendida por ANC: la página se ve, pero no se puede comprar.
   const salesSuspended = !!(await readSuspendedAt(admin, event.organizer_id));
 
+  // Compra directa (sin cuenta) si la productora la activó; si no se puede leer, "con cuenta".
+  const guestCheckout = (await readCheckoutMode(admin, event.organizer_id)) === "guest";
+
   return (
     <EventPublicView
       event={event}
@@ -88,6 +92,7 @@ export default async function EventPublicPage({
       organizerName={organizerProfile?.organizer_name ?? null}
       serverNow={serverClock()}
       salesSuspended={salesSuspended}
+      guestCheckout={guestCheckout}
     />
   );
 }

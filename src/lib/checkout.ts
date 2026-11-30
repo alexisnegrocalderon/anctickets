@@ -180,7 +180,7 @@ export async function buildQuote(
 /** Argumentos de `create_pending_order` a partir de una cotización. */
 export function orderRpcArgs(
   quote: Quote,
-  buyer: { id: string; email: string },
+  buyer: { id: string | null; email: string },
   kind: "sale" | "free" | "courtesy",
   extra: { ttlMinutes?: number; holderName?: string | null } = {}
 ) {

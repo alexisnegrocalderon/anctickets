@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { NotifySales } from "@/lib/database.types";
+import type { CheckoutMode } from "@/lib/guest-checkout";
 import { getSupabase } from "@/lib/auth";
 import { getSessionAssurance, isAdminUser } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -33,6 +34,42 @@ export async function saveNotifySales(_prev: NotifyState, formData: FormData): P
   }
   revalidatePath("/dashboard/account");
   return { ok: true, message: "Preferencia guardada" };
+}
+
+const CHECKOUT_MODES: CheckoutMode[] = ["login", "guest"];
+
+/**
+ * Guarda cómo compra el público de esta productora: con cuenta de Google o
+ * directo (sin cuenta). La productora solo cambia el suyo (RLS del perfil).
+ * Si la columna aún no existe (migración 0016 sin aplicar), avisa en vez de fallar.
+ */
+export async function saveCheckoutMode(_prev: NotifyState, formData: FormData): Promise<NotifyState> {
+  const value = String(formData.get("checkout_mode") ?? "");
+  if (!(CHECKOUT_MODES as string[]).includes(value)) return { error: "Elige una de las opciones." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Inicia sesión de nuevo." };
+
+  const { error } = await supabase.from("profiles").update({ checkout_mode: value as CheckoutMode }).eq("id", user.id);
+  if (error) {
+    return {
+      error:
+        error.code === "42703" || /checkout_mode|schema cache/i.test(error.message)
+          ? "Esta opción se activa con la próxima actualización. Avísale a ANC."
+          : "No pudimos guardar tu elección. Intenta de nuevo.",
+    };
+  }
+  revalidatePath("/dashboard/account");
+  return {
+    ok: true,
+    message:
+      value === "guest"
+        ? "Listo: tu público ya puede comprar sin cuenta."
+        : "Listo: tu público volverá a entrar con Google para comprar.",
+  };
 }
 
 export type ResetMfaState = { ok?: boolean; error?: string; message?: string } | null;

@@ -13,6 +13,7 @@ import { resolveEventTheme } from "@/lib/event-themes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { serverClock } from "@/lib/tiers";
+import { readCheckoutModes } from "@/lib/checkout-mode";
 
 export const metadata: Metadata = {
   title: "Próximos eventos — ANC Tickets",
@@ -51,7 +52,7 @@ export default async function EventosPage({
 
   // Tandas, conteos de reacciones, las mías y suspensiones, en paralelo. Cada
   // lectura es tolerante: si falla (p. ej. migración sin aplicar) la pared igual se ve.
-  const [tiersRes, countsRes, mineRes, suspendedRes] = ids.length
+  const [tiersRes, countsRes, mineRes, suspendedRes, modes] = ids.length
     ? await Promise.all([
         supabase.from("ticket_types").select("*").in("event_id", ids).returns<TicketType[]>(),
         supabase.rpc("event_reaction_counts", { p_event_ids: ids }),
@@ -73,8 +74,9 @@ export default async function EventosPage({
             return new Set<string>();
           }
         })(),
+        readCheckoutModes(createAdminClient(), [...new Set(events.map((e) => e.organizer_id))]),
       ])
-    : [{ data: [] as TicketType[] }, { data: [] }, { data: [] }, new Set<string>()];
+    : [{ data: [] as TicketType[] }, { data: [] }, { data: [] }, new Set<string>(), new Map<string, "login" | "guest">()];
 
   const tiersByEvent = new Map<string, TicketType[]>();
   for (const t of tiersRes.data ?? []) {
@@ -109,6 +111,7 @@ export default async function EventosPage({
     counts: counts.get(e.id) ?? {},
     mine: mine.get(e.id) ?? [],
     salesSuspended: suspendedRes.has(e.organizer_id),
+    guestCheckout: modes.get(e.organizer_id) === "guest",
   }));
 
   const ref = first(params.ref);

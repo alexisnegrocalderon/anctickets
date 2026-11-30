@@ -6,6 +6,8 @@ import TeamAccessSection from "@/components/dashboard/team-access-section";
 import { InstallAppButton } from "@/components/pwa/install-app-button";
 import { Badge, Button, Card, LinkButton, PageHeader } from "@/components/dashboard/ui";
 import NotifySalesForm from "./notify-sales-form";
+import CheckoutModeForm from "./checkout-mode-form";
+import { parseCheckoutMode } from "@/lib/guest-checkout";
 import type { NotifySales } from "@/lib/database.types";
 
 export default async function DashboardAccountPage() {
@@ -37,6 +39,10 @@ export default async function DashboardAccountPage() {
   const supabase = await getSupabase();
   const { data: prefRow } = await supabase.from("profiles").select("notify_sales").eq("id", user.id).maybeSingle();
   const notifySales = ((prefRow as { notify_sales?: NotifySales } | null)?.notify_sales ?? "each") as NotifySales;
+
+  // Cómo compra su público (migración 0016). Si la columna aún no existe, queda "con cuenta de Google".
+  const { data: modeRow } = await supabase.from("profiles").select("checkout_mode").eq("id", user.id).maybeSingle();
+  const checkoutMode = parseCheckoutMode((modeRow as { checkout_mode?: unknown } | null)?.checkout_mode);
 
   return (
     <div className="max-w-2xl">
@@ -75,6 +81,15 @@ export default async function DashboardAccountPage() {
               </LinkButton>
             </div>
           ) : null}
+        </Card>
+
+        <Card>
+          <h2 className="text-2xl uppercase text-white">Cómo compra tu público</h2>
+          <p className="mt-1 text-sm text-[var(--anc-muted-text)]">
+            Elige si quienes compran entradas de tus eventos deben entrar con Google o pueden comprar directo. Vale para todos tus eventos y
+            puedes cambiarlo cuando quieras.
+          </p>
+          <CheckoutModeForm initial={checkoutMode} />
         </Card>
 
         <Card>

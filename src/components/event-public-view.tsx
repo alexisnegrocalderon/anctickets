@@ -14,6 +14,7 @@ export default function EventPublicView({
   organizerName,
   serverNow,
   salesSuspended = false,
+  guestCheckout = false,
 }: {
   event: Event;
   ticketTypes: TicketType[] | null;
@@ -22,6 +23,8 @@ export default function EventPublicView({
   serverNow: number;
   /** La productora está suspendida: se muestra el aviso y se deshabilita la compra. */
   salesSuspended?: boolean;
+  /** La productora permite comprar sin cuenta (compra directa). */
+  guestCheckout?: boolean;
 }) {
   const { weekday, day, month, time } = eventDateParts(event.event_date);
   const hasTickets = !!ticketTypes && ticketTypes.length > 0;
@@ -168,6 +171,7 @@ export default function EventPublicView({
                 isLoggedIn={isLoggedIn}
                 serverNow={serverNow}
                 salesSuspended={salesSuspended}
+                guestCheckout={guestCheckout}
               />
             )}
           </div>

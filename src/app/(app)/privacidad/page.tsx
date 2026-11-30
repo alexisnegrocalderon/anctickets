@@ -40,6 +40,13 @@ export default function PrivacyPage() {
               código QR.
             </li>
             <li>
+              <span className="text-[#f5f4f1]">Compra directa (sin cuenta):</span> si
+              compras sin iniciar sesión, te pedimos nombre, apellido, RUT o
+              pasaporte y correo, y opcionalmente tu WhatsApp. Los usamos para
+              emitir tu entrada y para que el productor de ese evento pueda
+              identificarte en el acceso.
+            </li>
+            <li>
               <span className="text-[#f5f4f1]">Pagos:</span> el pago lo procesa
               directamente Mercado Pago. ANC no recibe ni almacena datos de tu
               tarjeta — solo el resultado de la transacción (aprobado, rechazado,

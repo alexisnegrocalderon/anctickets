@@ -14,6 +14,8 @@ import {
   type TierStatus,
 } from "@/lib/tiers";
 import { TierCountdown, TierStatusBadge, useTierClock } from "@/components/tier-status";
+import GuestBuyerFields, { EMPTY_GUEST, type GuestErrors, type GuestValues } from "@/components/guest-buyer-fields";
+import { validateGuestBuyer, type GuestField } from "@/lib/guest-buyer";
 
 /** Cada tipo de entrada toma un color del sistema "Retro Future", en orden de aparición. */
 const TIER_ACCENTS = [
@@ -79,6 +81,7 @@ export default function BuyForm({
   isLoggedIn,
   serverNow,
   salesSuspended = false,
+  guestCheckout = false,
 }: {
   eventId: string;
   eventSlug: string;
@@ -88,6 +91,8 @@ export default function BuyForm({
   serverNow: number;
   /** La productora está suspendida: no se puede comprar nada. */
   salesSuspended?: boolean;
+  /** La productora activó la compra directa: quien no tiene sesión paga poniendo sus datos (las gratis piden Google). */
+  guestCheckout?: boolean;
 }) {
   const ticketTypes = useMemo(() => sortTiers(rawTicketTypes), [rawTicketTypes]);
   const now = useTierClock(serverNow, ticketTypes);
@@ -107,6 +112,10 @@ export default function BuyForm({
   const [codeMessage, setCodeMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [codeChecking, setCodeChecking] = useState(false);
   const [discounted, setDiscounted] = useState<PreviewTotals | null>(null);
+  // Compra directa: datos de quien compra sin cuenta.
+  const [guest, setGuest] = useState<GuestValues>(EMPTY_GUEST);
+  const [guestErrors, setGuestErrors] = useState<GuestErrors>({});
+  const guestMode = guestCheckout && !isLoggedIn;
 
   // Si una tanda con cantidades elegidas deja de estar en venta mientras la página
   // está abierta, se limpia la selección y se avisa (ajuste de estado durante el render).
@@ -207,9 +216,23 @@ export default function BuyForm({
   }
 
   async function handleCheckout() {
-    if (!isLoggedIn) {
+    // Sin sesión: o paga como invitado (si la productora lo permite y no es gratis) o inicia sesión.
+    if (!isLoggedIn && (!guestMode || isFree)) {
       router.push(`/login?next=${encodeURIComponent(`/${eventSlug}`)}`);
       return;
+    }
+
+    let guestPayload: GuestValues | null = null;
+    if (!isLoggedIn) {
+      const checked = validateGuestBuyer(guest);
+      if (!checked.ok) {
+        setGuestErrors({ [checked.field]: checked.error });
+        setError(null);
+        document.getElementsByName(checked.field)[0]?.focus();
+        return;
+      }
+      setGuestErrors({});
+      guestPayload = guest;
     }
 
     setLoading(true);
@@ -219,12 +242,23 @@ export default function BuyForm({
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ eventId, items: cartItems, discountCode: appliedCode }),
+        body: JSON.stringify({
+          eventId,
+          items: cartItems,
+          discountCode: appliedCode,
+          ...(guestPayload ? { guest: guestPayload } : {}),
+        }),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
+        // Un dato mal escrito que solo el servidor detectó: se marca en su campo.
+        if (guestPayload && typeof data.field === "string") {
+          setGuestErrors({ [data.field as GuestField]: data.error });
+          setLoading(false);
+          return;
+        }
         throw new Error(data.error ?? "No se pudo iniciar el pago");
       }
 
@@ -334,7 +368,7 @@ export default function BuyForm({
         );
       })}
 
-      {isLoggedIn && totalQty > 0 ? (
+      {(isLoggedIn || guestMode) && totalQty > 0 ? (
         <div className="rounded-xl border border-white/10 bg-[#0d0d0d] p-4">
           <label htmlFor="discount-code" className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-neutral-500">
             ¿Tienes un código de descuento?
@@ -389,6 +423,21 @@ export default function BuyForm({
         </div>
       ) : null}
 
+      {guestMode && totalQty > 0 && !isFree ? (
+        <>
+          <GuestBuyerFields values={guest} errors={guestErrors} onChange={setGuest} disabled={loading} />
+          <p className="text-center text-xs text-neutral-400">
+            ¿Prefieres entrar con Google?{" "}
+            <a
+              href={`/login?next=${encodeURIComponent(`/${eventSlug}`)}`}
+              className="font-semibold text-[var(--anc-accent-light)] underline underline-offset-2"
+            >
+              Inicia sesión
+            </a>
+          </p>
+        </>
+      ) : null}
+
       {error ? <p className="text-sm text-red-400">{error}</p> : null}
 
       <button
@@ -404,13 +453,17 @@ export default function BuyForm({
             : "Redirigiendo a Mercado Pago..."
           : !anyOnSale
             ? "Venta no disponible"
-            : isLoggedIn
+            : isLoggedIn || (guestMode && !isFree)
             ? totalQty > 0
               ? isFree
                 ? "Reservar gratis →"
-                : "Comprar ahora →"
+                : guestMode
+                  ? "Pagar con Mercado Pago →"
+                  : "Comprar ahora →"
               : "Elige tus entradas"
-            : "Inicia sesión para comprar"}
+            : guestMode && isFree
+              ? "Inicia sesión para reservar gratis"
+              : "Inicia sesión para comprar"}
       </button>
     </div>
   );

@@ -44,6 +44,8 @@ export type WallEvent = {
   counts: Partial<Record<ReactionKey, number>>;
   mine: ReactionKey[];
   salesSuspended: boolean;
+  /** La productora permite comprar sin cuenta (compra directa). */
+  guestCheckout: boolean;
 };
 
 const SWIPED_KEY = "anc-swiped";
@@ -673,6 +675,7 @@ export default function CarteleraWall({
                 isLoggedIn={isLoggedIn}
                 serverNow={serverNow}
                 salesSuspended={buying.salesSuspended}
+                guestCheckout={buying.guestCheckout}
               />
             </div>
             <Link href={`/${buying.slug}`} className="mt-4 block text-center text-sm text-[var(--cw-mut)] underline underline-offset-4">

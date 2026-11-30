@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildQuote, CheckoutError, type CheckoutItemInput } from "@/lib/checkout";
+import { readCheckoutMode } from "@/lib/checkout-mode";
 
 /** Vista previa de un código de descuento en el formulario de compra. No reserva nada. */
 export async function POST(request: Request) {
@@ -9,9 +10,6 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) {
-    return NextResponse.json({ valid: false, message: "Inicia sesión para usar un código" }, { status: 401 });
-  }
 
   let body: Record<string, unknown>;
   try {
@@ -25,9 +23,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ valid: false, message: "Escribe un código" }, { status: 400 });
   }
 
+  const admin = createAdminClient();
+  const eventId = String(body.eventId ?? "");
+
+  // Sin sesión solo se puede probar un código si la productora permite la compra
+  // directa. Se decide ANTES de revisar el código, para que nadie sin sesión pueda
+  // adivinar códigos de descuento mirando si la respuesta cambia.
+  if (!user) {
+    const { data: ev } = await admin.from("events").select("organizer_id").eq("id", eventId).maybeSingle<{ organizer_id: string }>();
+    const mode = ev ? await readCheckoutMode(admin, ev.organizer_id) : "login";
+    if (mode !== "guest") {
+      return NextResponse.json({ valid: false, message: "Inicia sesión para usar un código" }, { status: 401 });
+    }
+  }
+
   try {
-    const quote = await buildQuote(createAdminClient(), {
-      eventId: String(body.eventId ?? ""),
+    const quote = await buildQuote(admin, {
+      eventId,
       items: Array.isArray(body.items) ? (body.items as CheckoutItemInput[]) : [],
       discountCode: code,
     });

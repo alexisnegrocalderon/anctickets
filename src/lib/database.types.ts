@@ -27,6 +27,8 @@ export type Profile = {
   notify_sales: NotifySales;
   /** Migración 0011: último día (Chile) cuyo resumen diario ya se envió. Solo lo escribe el servidor. */
   sales_summary_on: string | null;
+  /** Migración 0016: cómo compra su público ('login' = con cuenta de Google, 'guest' = directo). */
+  checkout_mode: "login" | "guest";
   created_at: string;
 };
 
@@ -89,7 +91,8 @@ export type TicketType = {
 
 export type Order = {
   id: string;
-  buyer_id: string;
+  /** Migración 0016: vacío en una compra directa (sin cuenta). */
+  buyer_id: string | null;
   event_id: string;
   total_amount: number;
   service_fee_amount: number;
@@ -278,6 +281,17 @@ export type AdminSalesDayRow = {
 /** Fila de admin_health() (migración 0010). */
 export type AdminHealthRow = { clave: string; cantidad: number; detalle: string | null };
 
+/** Migración 0016: datos de quien compra sin cuenta (solo service_role: ni la productora los lee por la API). */
+export type OrderBuyerDetails = {
+  order_id: string;
+  first_name: string;
+  last_name: string;
+  document_type: "rut" | "passport";
+  document: string;
+  phone: string | null;
+  created_at: string;
+};
+
 /** Migración 0015: reacción con emoji en la Cartelera (cada persona ve solo las suyas). */
 export type EventReaction = {
   event_id: string;
@@ -313,6 +327,7 @@ export type Database = {
       event_notices: Table<EventNotice>;
       email_test_log: Table<EmailTestLog>;
       event_reactions: Table<EventReaction, Pick<EventReaction, "event_id" | "user_id" | "emoji">>;
+      order_buyer_details: Table<OrderBuyerDetails>;
     };
     Views: Record<string, never>;
     Functions: {
@@ -328,7 +343,7 @@ export type Database = {
       };
       create_pending_order: {
         Args: {
-          p_buyer_id: string;
+          p_buyer_id: string | null;
           p_event_id: string;
           p_buyer_email: string;
           p_items: {

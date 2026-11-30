@@ -1,0 +1,144 @@
+/**
+ * Datos de quien compra SIN cuenta: nombre, apellido, RUT (con formato y
+ * dígito verificador) o pasaporte, correo y WhatsApp (opcional). Lógica pura,
+ * la usan el formulario (para dar formato y avisar al tiro) y el servidor (que
+ * vuelve a validar todo: nunca se confía en lo que manda el navegador).
+ */
+
+export type DocumentType = "rut" | "passport";
+
+export type GuestBuyer = {
+  firstName: string;
+  lastName: string;
+  documentType: DocumentType;
+  /** RUT con puntos y guion ("12.345.678-5") o pasaporte en mayúsculas. */
+  document: string;
+  /** Correo en minúsculas. */
+  email: string;
+  /** WhatsApp con "+" y código de país, o null si no lo puso. */
+  phone: string | null;
+};
+
+export type GuestField = "firstName" | "lastName" | "document" | "email" | "phone";
+export type GuestResult = { ok: true; value: GuestBuyer } | { ok: false; error: string; field: GuestField };
+
+/* ---------------- RUT ---------------- */
+
+/** Deja solo dígitos y la K final (sin puntos, guion ni espacios). */
+export function cleanRut(raw: string): string {
+  const c = raw.replace(/[^0-9kK]/g, "").toUpperCase();
+  if (c.length <= 1) return c.replace(/K/g, "");
+  return c.slice(0, -1).replace(/\D/g, "") + c.slice(-1);
+}
+
+/** Da formato mientras se escribe: "123456785" -> "12.345.678-5". */
+export function formatRut(raw: string): string {
+  const c = cleanRut(raw).slice(0, 9);
+  if (c.length <= 1) return c;
+  const body = c.slice(0, -1);
+  const dv = c.slice(-1);
+  return `${body.replace(/\B(?=(\d{3})+(?!\d))/g, ".")}-${dv}`;
+}
+
+/** Dígito verificador (módulo 11) de la parte numérica del RUT. */
+export function rutCheckDigit(body: string): string {
+  let sum = 0;
+  let mul = 2;
+  for (let i = body.length - 1; i >= 0; i--) {
+    sum += Number(body[i]) * mul;
+    mul = mul === 7 ? 2 : mul + 1;
+  }
+  const dv = 11 - (sum % 11);
+  return dv === 11 ? "0" : dv === 10 ? "K" : String(dv);
+}
+
+/** RUT chileno válido: 7 u 8 dígitos y dígito verificador correcto. */
+export function isValidRut(raw: string): boolean {
+  const c = cleanRut(raw);
+  if (c.length < 8 || c.length > 9) return false;
+  const body = c.slice(0, -1);
+  if (!/^\d{7,8}$/.test(body)) return false;
+  return rutCheckDigit(body) === c.slice(-1);
+}
+
+/* ---------------- Pasaporte ---------------- */
+
+/** Pasaporte: 5 a 20 letras o números, en mayúsculas y sin espacios ni guiones. */
+export function normalizePassport(raw: string): string | null {
+  const c = raw.replace(/[\s.-]/g, "").toUpperCase();
+  return /^[A-Z0-9]{5,20}$/.test(c) ? c : null;
+}
+
+/* ---------------- WhatsApp ---------------- */
+
+/**
+ * Normaliza un teléfono a "+<código><número>". Un número chileno de celular
+ * (9 dígitos que parten en 9) recibe el +56. Cualquier otro debe traer su código
+ * de país. Devuelve null si no parece un teléfono (8 a 15 dígitos).
+ */
+export function normalizePhone(raw: string): string | null {
+  const t = raw.trim();
+  const digits = t.replace(/\D/g, "");
+  if (digits.length === 0) return null;
+  if (/^9\d{8}$/.test(digits)) return `+56${digits}`;
+  if (/^569\d{8}$/.test(digits)) return `+${digits}`;
+  if (t.startsWith("+") || t.startsWith("00")) {
+    const d = t.startsWith("00") ? digits.slice(2) : digits;
+    return d.length >= 8 && d.length <= 15 ? `+${d}` : null;
+  }
+  return null;
+}
+
+/* ---------------- Nombre y correo ---------------- */
+
+/** Nombre o apellido: letras (con tildes), espacios, guion, apóstrofe y punto; 2 a 60 caracteres. */
+export function cleanPersonName(raw: string): string | null {
+  const v = raw.replace(/\s+/g, " ").trim();
+  if (v.length < 2 || v.length > 60) return null;
+  return /^[\p{L}][\p{L}\p{M}' .-]*$/u.test(v) ? v : null;
+}
+
+export function cleanEmail(raw: string): string | null {
+  const v = raw.trim().toLowerCase();
+  if (v.length > 254) return null;
+  return /^[^\s@<>"',;:\\()[\]]+@[^\s@<>"',;:\\()[\]]+\.[^\s@<>"',;:\\()[\]]{2,}$/.test(v) ? v : null;
+}
+
+/* ---------------- Validación completa ---------------- */
+
+const fail = (field: GuestField, error: string): GuestResult => ({ ok: false, field, error });
+
+/** Valida y normaliza todos los datos. Los mensajes están pensados para mostrarse tal cual. */
+export function validateGuestBuyer(input: unknown): GuestResult {
+  const i = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+
+  const firstName = cleanPersonName(str(i.firstName));
+  if (!firstName) return fail("firstName", "Escribe tu nombre (solo letras).");
+
+  const lastName = cleanPersonName(str(i.lastName));
+  if (!lastName) return fail("lastName", "Escribe tu apellido (solo letras).");
+
+  const documentType: DocumentType = i.documentType === "passport" ? "passport" : "rut";
+  let document: string;
+  if (documentType === "rut") {
+    if (!isValidRut(str(i.document))) return fail("document", "Revisa tu RUT: no es válido.");
+    document = formatRut(str(i.document));
+  } else {
+    const p = normalizePassport(str(i.document));
+    if (!p) return fail("document", "Revisa tu pasaporte: usa de 5 a 20 letras o números.");
+    document = p;
+  }
+
+  const email = cleanEmail(str(i.email));
+  if (!email) return fail("email", "Escribe un correo válido: ahí enviamos tus entradas.");
+
+  const phoneRaw = str(i.phone).trim();
+  let phone: string | null = null;
+  if (phoneRaw) {
+    phone = normalizePhone(phoneRaw);
+    if (!phone) return fail("phone", "Revisa tu WhatsApp: si no es de Chile, empieza con + y el código de tu país.");
+  }
+
+  return { ok: true, value: { firstName, lastName, documentType, document, email, phone } };
+}
