@@ -14,7 +14,8 @@ import { SIDE_COOKIE, decideEntry, parseSide } from "@/lib/entry-routing";
 export const metadata: Metadata = {
   title: "ANC Tickets — Próximos eventos o crea el tuyo",
   description:
-    "Descubre los próximos eventos y compra tus entradas, o publica tu evento y vende entradas desde tu celular.",
+    "Descubre los próximos eventos y compra tus entradas, o publica tu evento y vende entradas con QR desde tu celular, gratis.",
+  alternates: { canonical: "/" },
 };
 
 function first(value: string | string[] | undefined): string | null {

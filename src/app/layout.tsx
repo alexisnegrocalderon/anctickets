@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Anton, Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import SmoothScrollProvider from "@/components/smooth-scroll-provider";
+import JsonLd from "@/components/json-ld";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import ServiceWorkerRegister from "@/components/pwa/service-worker-register";
 import "./globals.css";
 import "./brand.css";
@@ -26,9 +28,10 @@ const poster = Anton({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: "ANC Tickets",
+  title: "ANC Tickets — Ticketera gratis con QR y control de acceso para eventos",
   description:
-    "Ticketera express de ANC — crea tu evento, vende entradas y recibe el pago directo en tu cuenta de Mercado Pago.",
+    "Vende entradas con código QR y controla la puerta desde tu celular. Publicar es gratis y el pago llega directo a tu Mercado Pago. Ticketera para productoras en Chile.",
+  openGraph: { siteName: "ANC Tickets", locale: "es_CL", type: "website" },
   applicationName: "ANC Tickets",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "ANC Tickets" },
   icons: { apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }] },
@@ -69,6 +72,7 @@ gtag('config', 'G-04VXQLWMNS');`}
       <body className="min-h-full">
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
         <ServiceWorkerRegister />
+        <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
       </body>
     </html>
   );

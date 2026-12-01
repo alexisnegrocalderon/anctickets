@@ -7,6 +7,8 @@ import EventPublicView from "@/components/event-public-view";
 import { serverClock } from "@/lib/tiers";
 import { readSuspendedAt } from "@/lib/suspension";
 import { readCheckoutMode } from "@/lib/checkout-mode";
+import JsonLd from "@/components/json-ld";
+import { breadcrumbJsonLd, eventJsonLd } from "@/lib/seo";
 
 async function getEvent(slug: string) {
   const supabase = await createClient();
@@ -36,6 +38,7 @@ export async function generateMetadata({
   return {
     title: `${event.title} — ANC Tickets`,
     description,
+    alternates: { canonical: `/${event.slug}` },
     openGraph: {
       title: event.title,
       description,
@@ -84,7 +87,24 @@ export default async function EventPublicPage({
   // Compra directa (sin cuenta) si la productora la activó; si no se puede leer, "con cuenta".
   const guestCheckout = (await readCheckoutMode(admin, event.organizer_id)) === "guest";
 
+  const eventLd = event.status === "published"
+    ? eventJsonLd(event, ticketTypes ?? [], organizerProfile?.organizer_name ?? null, salesSuspended)
+    : null;
+
   return (
+    <>
+      {eventLd ? (
+        <JsonLd
+          data={[
+            eventLd,
+            breadcrumbJsonLd([
+              { name: "Inicio", path: "/" },
+              { name: "Eventos", path: "/eventos" },
+              { name: event.title, path: `/${event.slug}` },
+            ]),
+          ]}
+        />
+      ) : null}
     <EventPublicView
       event={event}
       ticketTypes={ticketTypes}
@@ -94,5 +114,6 @@ export default async function EventPublicPage({
       salesSuspended={salesSuspended}
       guestCheckout={guestCheckout}
     />
+    </>
   );
 }

@@ -27,12 +27,18 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import SideSwitch from "@/components/doors/side-switch";
 import Tico from "@/components/tico";
+import JsonLd from "@/components/json-ld";
+import { FAQS } from "@/lib/faqs";
+import { SEO_PAGES } from "@/lib/seo-pages";
+import { breadcrumbJsonLd, faqJsonLd, softwareJsonLd } from "@/lib/seo";
 import { SIDE_COOKIE, parseSide } from "@/lib/entry-routing";
 import { createClient } from "@/lib/supabase/server";
 import type { Event } from "@/lib/database.types";
 
 export const metadata: Metadata = {
-  title: "ANC Tickets para productoras — vende entradas desde tu celular",
+  title: "Ticketera gratis con QR y control de acceso para productoras | ANC Tickets",
+  description:
+    "Vende entradas con código QR, controla la puerta con el celular de tu staff y cobra directo en tu Mercado Pago. Publicar tu evento en ANC Tickets es gratis.",
   alternates: { canonical: "/productores" },
 };
 
@@ -55,6 +61,16 @@ export default async function ProductoresPage() {
 
   return (
     <main className="relative isolate min-h-screen overflow-x-clip bg-[var(--anc-bg)] text-white">
+      <JsonLd
+        data={[
+          softwareJsonLd(),
+          faqJsonLd(FAQS),
+          breadcrumbJsonLd([
+            { name: "Inicio", path: "/" },
+            { name: "Productores", path: "/productores" },
+          ]),
+        ]}
+      />
       <ScrollReveal />
       <ImmersiveFx />
       <div className="fx-lights" aria-hidden="true">
@@ -206,7 +222,12 @@ export default async function ProductoresPage() {
       <footer className="relative z-[1] px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 border-t border-[var(--anc-border)] pt-8 text-sm text-[var(--anc-muted-text)] sm:flex-row sm:items-center sm:justify-between">
           <p>ANC Tickets · Chile</p>
-          <nav className="flex gap-5">
+          <nav className="flex flex-wrap gap-x-5">
+            {SEO_PAGES.map((p) => (
+              <Link key={p.path} href={p.path} className="inline-flex min-h-11 items-center hover:text-white">
+                {p.label}
+              </Link>
+            ))}
             <Link href="/privacidad" className="inline-flex min-h-11 items-center underline decoration-[var(--anc-vermilion)] decoration-2 underline-offset-4 hover:text-white">
               Privacidad
             </Link>
