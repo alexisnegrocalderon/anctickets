@@ -75,7 +75,7 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
 
       <SectionTitle>Ventas</SectionTitle>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Ventas (recibe ella)" value={clp(summary?.venta_base ?? totals.ventaBase)} sub={`${int(totals.ordenes)} órdenes aprobadas`} />
+        <StatTile label="Ventas (recibe ella)" value={clp(summary?.venta_base ?? totals.ventaBase)} sub={totals.ventas === 1 ? "1 venta pagada" : `${int(totals.ventas)} ventas pagadas`} />
         <StatTile label="Comisión ANC" value={clp(summary?.comision_anc ?? totals.comisionAnc)} sub={`Cargo de servicio ${clp(totals.cargoServicio)}`} />
         <StatTile label="Entradas emitidas" value={int(summary?.entradas_emitidas ?? issued)} sub={`${int(summary?.entradas_ingresadas ?? used)} ingresaron`} />
         <StatTile label="Cortesías" value={int(totals.cortesias)} sub={`Descuentos dados ${clp(totals.descuentos)}`} />

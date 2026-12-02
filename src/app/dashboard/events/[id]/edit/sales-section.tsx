@@ -10,6 +10,9 @@ export interface SalesData {
   serviceFeesPaid: number;
   discountsGiven: number;
   courtesyTickets: number;
+  /** Entradas de órdenes pagadas (no incluye cortesías ni entradas gratis). */
+  paidTickets: number;
+  freeTickets: number;
   checkedIn: number;
   issued: number;
   /** Órdenes aprobadas cuyo correo con las entradas no salió (falló el envío). */
@@ -31,14 +34,13 @@ export default function SalesSection({ eventId, data }: { eventId: string; data:
           <p className="text-xs text-neutral-500">Valor de las entradas ya con descuentos, sin el cargo de servicio.</p>
         </div>
         <div>
-          <p className="text-2xl font-bold text-[#f5f4f1]">
-            {data.ticketsSold}
-            <span className="text-base font-normal text-neutral-500">/{data.ticketsTotal}</span>
-          </p>
+          <p className="text-2xl font-bold text-[#f5f4f1]">{data.paidTickets}</p>
           <p className="text-sm text-neutral-300">Entradas vendidas</p>
-          {data.courtesyTickets > 0 ? (
-            <p className="text-xs text-neutral-500">Incluye {data.courtesyTickets} de cortesía</p>
-          ) : null}
+          <p className="text-xs text-neutral-500">
+            {data.courtesyTickets > 0 ? `${data.courtesyTickets} de cortesía · ` : ""}
+            {data.freeTickets > 0 ? `${data.freeTickets} gratis · ` : ""}
+            Cupo usado {data.ticketsSold}/{data.ticketsTotal}
+          </p>
         </div>
         <div>
           <p className="text-2xl font-bold text-[#f5f4f1]">

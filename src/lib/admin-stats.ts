@@ -298,7 +298,14 @@ export interface OrderTotals {
   cargoServicio: number;
   comisionAnc: number;
   descuentos: number;
+  /** Entradas de cortesía (kind = 'courtesy'). */
   cortesias: number;
+  /** Entradas gratuitas que reservó el público (kind = 'free'). */
+  gratis: number;
+  /** Órdenes pagadas (kind = 'sale'): lo que de verdad se vendió. */
+  ventas: number;
+  /** Entradas de las órdenes pagadas. Las cortesías y las gratis NO cuentan como ventas. */
+  entradasPagadas: number;
 }
 
 const qtyOf = (o: ApprovedOrder) => o.order_items.reduce((s, i) => s + Number(i.quantity), 0);
@@ -306,18 +313,21 @@ const baseOf = (o: ApprovedOrder) => o.order_items.reduce((s, i) => s + Number(i
 
 /** Totales de órdenes APROBADAS (misma fórmula que admin_organizers: venta_base solo kind = 'sale'). */
 export function aggregateOrders(orders: ApprovedOrder[]): OrderTotals {
-  const t: OrderTotals = { ordenes: 0, entradas: 0, ventaBase: 0, cargoServicio: 0, comisionAnc: 0, descuentos: 0, cortesias: 0 };
+  const t: OrderTotals = { ordenes: 0, entradas: 0, ventaBase: 0, cargoServicio: 0, comisionAnc: 0, descuentos: 0, cortesias: 0, gratis: 0, ventas: 0, entradasPagadas: 0 };
   for (const o of orders) {
     const qty = qtyOf(o);
     t.ordenes += 1;
     t.entradas += qty;
     t.comisionAnc += Number(o.anc_fee_amount);
     if (o.kind === "sale") {
+      t.ventas += 1;
+      t.entradasPagadas += qty;
       t.ventaBase += baseOf(o);
       t.cargoServicio += Number(o.service_fee_amount);
       t.descuentos += Number(o.discount_amount);
     }
     if (o.kind === "courtesy") t.cortesias += qty;
+    if (o.kind === "free") t.gratis += qty;
   }
   return t;
 }

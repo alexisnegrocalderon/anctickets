@@ -78,9 +78,9 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
 
       <SectionTitle>Resumen de ventas</SectionTitle>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Recaudado (productora)" value={clp(totals.ventaBase)} sub={`${int(totals.ordenes)} órdenes aprobadas`} />
+        <StatTile label="Recaudado (productora)" value={clp(totals.ventaBase)} sub={totals.ventas === 1 ? "1 venta pagada" : `${int(totals.ventas)} ventas pagadas`} />
         <StatTile label="Comisión ANC" value={clp(totals.comisionAnc)} sub={`Cargo de servicio ${clp(totals.cargoServicio)}`} />
-        <StatTile label="Vendidas" value={`${int(sold)}/${int(capacity)}`} sub={`${int(totals.cortesias)} cortesías`} />
+        <StatTile label="Entradas pagadas" value={int(totals.entradasPagadas)} sub={`${int(totals.cortesias)} cortesías${totals.gratis > 0 ? ` · ${int(totals.gratis)} gratis` : ""} · cupo usado ${int(sold)}/${int(capacity)}`} />
         <StatTile label="Ingresaron" value={`${int(d.checkedIn)}/${int(d.issued)}`} sub={d.unsentEmails > 0 ? `${int(d.unsentEmails)} ${d.unsentEmails === 1 ? "correo sin enviar" : "correos sin enviar"}` : "Correos al día"} />
       </div>
 

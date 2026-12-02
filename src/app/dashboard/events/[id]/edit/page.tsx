@@ -149,6 +149,8 @@ export default async function EditEventPage({
   let serviceFeesPaid = 0;
   let discountsGiven = 0;
   let courtesyTickets = 0;
+  let paidTickets = 0;
+  let freeTickets = 0;
   const byAmbassador = new Map<string, { orders: number; tickets: number; grossBase: number }>();
 
   for (const order of orders) {
@@ -158,6 +160,8 @@ export default async function EditEventPage({
     serviceFeesPaid += Number(order.service_fee_amount);
     discountsGiven += Number(order.discount_amount);
     if (order.kind === "courtesy") courtesyTickets += qty;
+    if (order.kind === "sale") paidTickets += qty;
+    if (order.kind === "free") freeTickets += qty;
     if (order.ambassador_id) {
       const acc = byAmbassador.get(order.ambassador_id) ?? { orders: 0, tickets: 0, grossBase: 0 };
       acc.orders += 1;
@@ -203,6 +207,8 @@ export default async function EditEventPage({
     serviceFeesPaid,
     discountsGiven,
     courtesyTickets,
+    paidTickets,
+    freeTickets,
     checkedIn: checkedInTotal ?? 0,
     issued: issuedTotal ?? 0,
     perType: ticketTypes.map((tt) => ({
@@ -226,7 +232,7 @@ export default async function EditEventPage({
     <>
       <div className="mb-6 grid grid-cols-3 gap-3">
         <StatTile label="Recaudado" value={`$${Math.round(sales.revenueBase).toLocaleString("es-CL")}`} accent />
-        <StatTile label="Vendidas" value={`${sales.ticketsSold}/${sales.ticketsTotal}`} />
+        <StatTile label="Vendidas" value={String(sales.paidTickets)} />
         <StatTile label="Ingresaron" value={`${sales.checkedIn}/${sales.issued}`} />
       </div>
 

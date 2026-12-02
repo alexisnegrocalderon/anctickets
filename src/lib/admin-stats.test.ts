@@ -192,6 +192,18 @@ describe("aggregateOrders", () => {
     expect(t.ordenes).toBe(4);
     expect(t.cortesias).toBe(3);
   });
+  it("separa lo pagado de las cortesías y las entradas gratis", () => {
+    const t = aggregateOrders(orders);
+    expect(t.ventas).toBe(2);
+    expect(t.entradasPagadas).toBe(3);
+    expect(t.cortesias).toBe(3);
+    expect(t.gratis).toBe(1);
+    expect(t.entradasPagadas + t.cortesias + t.gratis).toBe(t.entradas);
+  });
+  it("solo cortesías: no hay ventas pagadas", () => {
+    const t = aggregateOrders([mk({ kind: "courtesy", order_items: [{ quantity: 2, unit_base_price: 0 }] })]);
+    expect(t).toMatchObject({ ventas: 0, entradasPagadas: 0, cortesias: 2, ventaBase: 0, comisionAnc: 0 });
+  });
   it("agrupa por evento y por embajador", () => {
     const byEvent = aggregateByEvent(orders);
     expect(byEvent.get("e1")?.ordenes).toBe(3);
