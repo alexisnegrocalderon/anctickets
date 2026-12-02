@@ -255,6 +255,8 @@ export interface EventDetail {
   issued: number;
   checkedIn: number;
   unsentEmails: number;
+  /** Hasta 20 órdenes aprobadas sin correo enviado, para poder reenviarlas (soporte). */
+  unsentOrders: { id: string; email: string }[];
 }
 
 export async function getEventDetail(id: string): Promise<EventDetail | null> {
@@ -295,10 +297,12 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     countTickets([id]),
     admin
       .from("orders")
-      .select("id", { count: "exact", head: true })
+      .select("id, buyer_email", { count: "exact" })
       .eq("event_id", id)
       .eq("status", "approved")
-      .is("email_sent_at", null),
+      .is("email_sent_at", null)
+      .order("created_at", { ascending: true })
+      .limit(20),
   ]);
 
   const tiers = tiersRes.data ?? [];
@@ -326,6 +330,7 @@ export async function getEventDetail(id: string): Promise<EventDetail | null> {
     issued: tickets.get(id)?.issued ?? 0,
     checkedIn: tickets.get(id)?.used ?? 0,
     unsentEmails: unsentRes.count ?? 0,
+    unsentOrders: ((unsentRes.data ?? []) as { id: string; buyer_email: string }[]).map((o) => ({ id: o.id, email: o.buyer_email })),
   };
 }
 

@@ -7,6 +7,7 @@ import { confirmationMatches, deleteErrorMessage, normalizeProtectedEmails } fro
 import { removeStoragePrefix } from "@/lib/admin-storage";
 import { isUuid } from "@/lib/admin-data";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { deliverOrderEmail } from "@/lib/orders";
 
 /**
  * Acciones de escritura del panel de administración: suspender, reactivar y
@@ -114,4 +115,28 @@ export async function deleteOrganizer(organizerId: string, confirmText: string):
   const qs = new URLSearchParams({ borrada: name });
   if (storageFailed) qs.set("archivos", "pendiente");
   redirect(`/admin/productoras?${qs.toString()}`);
+}
+
+/**
+ * Soporte: reenvía el correo con las entradas de una orden aprobada cuyo correo no salió.
+ * Solo admin (404 si no). Solo reenvía; no cambia ventas ni entradas. Solo órdenes aprobadas.
+ */
+export async function resendOrderEmailAsAdmin(orderId: string): Promise<{ ok: boolean; message: string }> {
+  await requireAdmin();
+  if (typeof orderId !== "string" || !isUuid(orderId)) return { ok: false, message: "Orden inválida." };
+  const db = createAdminClient();
+  const { data: order } = await db
+    .from("orders")
+    .select("status, email_sent_at, buyer_email")
+    .eq("id", orderId)
+    .maybeSingle<{ status: string; email_sent_at: string | null; buyer_email: string }>();
+  if (!order) return { ok: false, message: "No encontramos la orden." };
+  if (order.status !== "approved") return { ok: false, message: "La orden aún no está confirmada." };
+  if (order.email_sent_at && Date.now() - new Date(order.email_sent_at).getTime() < 60_000) {
+    return { ok: false, message: "Acabamos de enviarlo. Espera un minuto." };
+  }
+  const sent = await deliverOrderEmail(db, orderId, { force: true });
+  if (!sent) return { ok: false, message: "No se pudo enviar. Revisa la clave de Resend o inténtalo más tarde." };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: `Enviado a ${order.buyer_email}` };
 }

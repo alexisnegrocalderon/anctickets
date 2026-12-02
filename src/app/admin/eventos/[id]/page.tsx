@@ -6,6 +6,7 @@ import { aggregateByAmbassador, aggregateOrders } from "@/lib/admin-stats";
 import { clp, fechaHoraChile, int } from "@/lib/admin-format";
 import { serverClock, sortTiers } from "@/lib/tiers";
 import { Badge, Card } from "@/components/dashboard/ui";
+import AdminResendEmailButton from "@/components/admin/resend-email-button";
 import { EventStatusBadge, SectionTitle, StatTile, TierReadCard } from "@/components/admin/parts";
 
 export const dynamic = "force-dynamic";
@@ -82,6 +83,25 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
         <StatTile label="Vendidas" value={`${int(sold)}/${int(capacity)}`} sub={`${int(totals.cortesias)} cortesías`} />
         <StatTile label="Ingresaron" value={`${int(d.checkedIn)}/${int(d.issued)}`} sub={d.unsentEmails > 0 ? `${int(d.unsentEmails)} ${d.unsentEmails === 1 ? "correo sin enviar" : "correos sin enviar"}` : "Correos al día"} />
       </div>
+
+      {d.unsentOrders.length > 0 ? (
+        <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
+          <p className="mb-1 text-sm font-semibold text-amber-300">
+            {d.unsentEmails === 1 ? "1 compra sin correo enviado" : `${int(d.unsentEmails)} compras sin correo enviado`}
+          </p>
+          <p className="mb-3 text-xs text-neutral-300">
+            Acción de soporte: solo reenvía el correo con las entradas. No cambia ventas ni entradas.
+          </p>
+          <ul className="flex flex-col gap-3">
+            {d.unsentOrders.map((o) => (
+              <li key={o.id} className="flex flex-wrap items-center justify-between gap-3">
+                <span className="min-w-0 truncate text-sm text-neutral-200">{o.email}</span>
+                <AdminResendEmailButton orderId={o.id} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <SectionTitle>Tandas</SectionTitle>
       {tiers.length === 0 ? (
