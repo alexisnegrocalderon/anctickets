@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getAdminAccess, requireAdmin } from "@/lib/admin";
 import AdminTabs from "@/components/admin/admin-tabs";
 import { LinkButton } from "@/components/dashboard/ui";
-import "../panel-theme.css";
+import "../../panel-theme.css";
 
 export const dynamic = "force-dynamic";
 

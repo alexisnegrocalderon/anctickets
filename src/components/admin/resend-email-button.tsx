@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/dashboard/ui";
-import { resendOrderEmailAsAdmin } from "@/app/admin/actions";
+import { resendOrderEmailAsAdmin } from "@/app/admin/(panel)/actions";
 
 /** Soporte: reenvía el correo de una orden aprobada. La acción vuelve a exigir admin en el servidor. */
 export default function AdminResendEmailButton({ orderId }: { orderId: string }) {

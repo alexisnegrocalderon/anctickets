@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import Sheet from "@/components/dashboard/sheet";
-import { deleteOrganizer } from "@/app/admin/actions";
+import { deleteOrganizer } from "@/app/admin/(panel)/actions";
 import { confirmationMatches } from "@/lib/admin-delete";
 
 export interface DeleteSummary {

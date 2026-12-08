@@ -8,6 +8,7 @@ const TABS = [
   { href: "/admin/productoras", label: "Productoras", match: (p: string) => p.startsWith("/admin/productoras") || p.startsWith("/admin/eventos") },
   { href: "/admin/interes", label: "Interés", match: (p: string) => p.startsWith("/admin/interes") },
   { href: "/admin/salud", label: "Salud", match: (p: string) => p.startsWith("/admin/salud") },
+  { href: "/admin/seguridad", label: "Seguridad", match: (p: string) => p.startsWith("/admin/seguridad") },
 ];
 
 /** Pestañas deslizables (arriba, también en celular: no hay barra inferior en /admin). */

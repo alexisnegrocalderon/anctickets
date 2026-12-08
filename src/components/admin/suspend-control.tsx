@@ -4,7 +4,7 @@ import { useState } from "react";
 import ActionForm from "@/components/dashboard/action-form";
 import Sheet from "@/components/dashboard/sheet";
 import { Button, Field, Textarea } from "@/components/dashboard/ui";
-import { reactivateOrganizer, suspendOrganizer } from "@/app/admin/actions";
+import { reactivateOrganizer, suspendOrganizer } from "@/app/admin/(panel)/actions";
 
 /**
  * Botón + hoja de confirmación para suspender o reactivar una productora.

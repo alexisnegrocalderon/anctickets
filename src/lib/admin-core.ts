@@ -59,8 +59,11 @@ export function decideAdminAccess(input: {
   isAdmin: boolean;
   amrMethods: readonly string[] | null | undefined;
   aal: string | null | undefined;
+  /** Pase "ok" del ingreso único (clave + Face ID) vigente y de este usuario. */
+  ingresoUnico?: boolean;
 }): AdminAccessDecision {
   if (!input.isAdmin) return "deny";
+  if (input.ingresoUnico) return "allow";
   if (input.amrMethods?.includes("oauth")) return "allow";
   if (input.aal === "aal2") return "allow";
   return "deny";
@@ -75,8 +78,11 @@ export function isWeakAdminSession(input: {
   email: string | null | undefined;
   amrMethods: readonly string[] | null | undefined;
   aal: string | null | undefined;
+  /** Hay un pase del ingreso único vigente de este usuario (paso "pw" en curso o "ok" completo). */
+  pasoIngresoUnico?: boolean;
 }): boolean {
   if (!isAdminEmail(input.email)) return false;
+  if (input.pasoIngresoUnico) return false;
   return decideAdminAccess({ isAdmin: true, amrMethods: input.amrMethods, aal: input.aal }) !== "allow";
 }
 

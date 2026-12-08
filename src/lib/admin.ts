@@ -1,6 +1,8 @@
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getSupabase, getVerifiedUser } from "@/lib/auth";
+import { OK_COOKIE, verifyPass } from "@/lib/admin-ingreso";
 import { decideAdminAccess, extractAmrMethods, isAdminUser, type AdminAccessDecision } from "@/lib/admin-core";
 
 export * from "@/lib/admin-core";
@@ -61,7 +63,10 @@ export const getAdminAccess = cache(async (): Promise<{ admin: { id: string; ema
   const admin = await getAdminUser();
   if (!admin) return { admin: null, decision: "deny" };
   const { amrMethods, aal } = await getSessionAssurance();
-  return { admin, decision: decideAdminAccess({ isAdmin: true, amrMethods, aal }) };
+  // Ingreso único: pase "ok" firmado (clave + Face ID) de este mismo usuario.
+  const store = await cookies();
+  const ingresoUnico = await verifyPass(process.env.SUPABASE_SERVICE_ROLE_KEY, store.get(OK_COOKIE)?.value, "ok", admin.id);
+  return { admin, decision: decideAdminAccess({ isAdmin: true, amrMethods, aal, ingresoUnico }) };
 });
 
 /** Exige admin en el servidor. No admin, o clave sola: 404 (no revela que /admin existe). */

@@ -13,3 +13,12 @@ export function createAdminClient() {
     { auth: { persistSession: false } }
   );
 }
+
+/** Cliente de servicio con passkeys activas (experimental): solo para leer las passkeys de un usuario. */
+export function createPasskeyAdminClient() {
+  return createSupabaseClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false, experimental: { passkey: true } } },
+  );
+}

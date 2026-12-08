@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { extractAmrMethods, isWeakAdminSession } from "@/lib/admin-core";
+import { OK_COOKIE, PW_COOKIE, verifyPass } from "@/lib/admin-ingreso";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -38,12 +39,22 @@ export async function updateSession(request: NextRequest) {
   // paso. Si aparece, se revoca y se limpian sus cookies, y la petición (página,
   // acción o API) no sigue. Cubre /dashboard, /api y las server actions.
   const claims = data?.claims;
+  // Ingreso único (clave + Face ID): mientras haya un pase firmado de este mismo
+  // usuario (el paso de la clave, 5 min, o el completo, 12 h) la sesión no se cierra.
+  // Quien solo tiene la passkey (sin la clave) no tiene pase y se cierra igual.
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const sub = typeof claims?.sub === "string" ? claims.sub : null;
+  const pasoIngresoUnico =
+    !!claims &&
+    ((await verifyPass(secret, request.cookies.get(OK_COOKIE)?.value, "ok", sub)) ||
+      (await verifyPass(secret, request.cookies.get(PW_COOKIE)?.value, "pw", sub)));
   if (
     claims &&
     isWeakAdminSession({
       email: typeof claims.email === "string" ? claims.email : null,
       amrMethods: extractAmrMethods(claims.amr),
       aal: typeof claims.aal === "string" ? claims.aal : null,
+      pasoIngresoUnico,
     })
   ) {
     await supabase.auth.signOut({ scope: "local" }); // revoca y deja las cookies de borrado en supabaseResponse
