@@ -1,11 +1,15 @@
 "use client";
 
 /**
- * ANC dashboard: wizard de creación de evento. La barra de pasos es tocable:
- * cualquier paso ya visitado se puede abrir para volver (y se conserva todo lo
- * escrito, porque el estado vive en este componente). Cada paso tiene su botón
- * Atrás. Apenas se completan título+fecha el evento queda guardado como
- * borrador: si el usuario abandona, retoma desde "Eventos" → editar.
+ * ANC dashboard: crear un evento en 3 pasos.
+ *   1 · Lo básico   — nombre, fecha, lugar y flyer (todo lo demás, opcional y plegado).
+ *   2 · Entradas    — plantillas de un toque, o una entrada armada a mano.
+ *   3 · Revisar y publicar — vista previa como la ve el comprador y qué falta.
+ * La barra de pasos es tocable: cualquier paso ya visitado se puede abrir para
+ * volver (el estado vive en este componente). Apenas hay nombre y fecha el evento
+ * queda guardado como borrador; si la productora abandona, retoma desde
+ * "Eventos" → editar. Las acciones del servidor son las de siempre: este
+ * componente solo cambia cómo se piden los datos.
  */
 import { useRef, useState } from "react";
 import Link from "next/link";
@@ -27,6 +31,7 @@ import { tierDatesSummary } from "@/lib/tiers";
 import { isValidHex } from "@/lib/color";
 import { EVENT_THEME_OPTIONS, EVENT_THEME_STYLES, resolveEventTheme } from "@/lib/event-themes";
 import { slugify } from "@/lib/slug";
+import { TICKET_TEMPLATES, buildTemplateTiers, templateError, type TemplateId } from "@/lib/ticket-templates";
 import type { EventTheme } from "@/lib/database.types";
 
 const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "") || "tickets.ancdigital.cl";
@@ -120,16 +125,7 @@ function TierSummary({
   );
 }
 
-const STEP_LABELS = [
-  "Marca",
-  "Título",
-  "Fecha y lugar",
-  "Descripción",
-  "Imagen",
-  "Entradas",
-  "Revisión",
-] as const;
-
+const STEP_LABELS = ["Lo básico", "Entradas", "Revisar y publicar"] as const;
 const TOTAL_STEPS = STEP_LABELS.length;
 
 const SPRING = { type: "spring" as const, stiffness: 300, damping: 30 };
@@ -140,6 +136,7 @@ const slideVariants = {
   exit: (direction: number) => ({ x: direction > 0 ? -48 : 48, opacity: 0 }),
 };
 
+/** Vista previa de la página pública, en vivo: así la ve quien va a comprar. */
 function LivePreview({
   theme,
   accentColor,
@@ -148,6 +145,7 @@ function LivePreview({
   eventDate,
   venue,
   imageUrl,
+  tiers,
 }: {
   theme: EventTheme;
   accentColor: string | null;
@@ -156,6 +154,7 @@ function LivePreview({
   eventDate: string;
   venue: string;
   imageUrl: string;
+  tiers: DraftTicketType[];
 }) {
   const style = resolveEventTheme(theme, accentColor);
   const date = eventDate ? new Date(eventDate) : null;
@@ -163,7 +162,7 @@ function LivePreview({
   return (
     <div>
       <p className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[.18em] text-neutral-500">
-        Así se ve tu página, en vivo
+        Así lo ve quien compra, en vivo
       </p>
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d0d] shadow-[0_20px_50px_-20px_rgba(0,0,0,.7)]">
         <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-neutral-900">
@@ -204,6 +203,16 @@ function LivePreview({
               ? date.toLocaleString("es-CL", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
               : "Fecha por definir"}
           </p>
+          {tiers.length > 0 ? (
+            <ul className="mt-4 flex flex-col gap-1.5 border-t border-white/10 pt-3">
+              {tiers.map((tt) => (
+                <li key={tt.id} className="flex items-center justify-between gap-3 text-sm text-neutral-200">
+                  <span className="min-w-0 truncate">{tt.name}</span>
+                  <span className="shrink-0 font-semibold text-white">{tt.base_price === 0 ? "Gratis" : clp(tt.base_price)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <p className="mt-4 border-t border-white/10 pt-3 font-mono text-[9px] uppercase tracking-[.16em] text-neutral-600">
             Powered by ANC Tickets
           </p>
@@ -237,7 +246,13 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
   const [tierDraft, setTierDraft] = useState<TierDraft>(EMPTY_TIER_DRAFT);
   const [editingTierId, setEditingTierId] = useState<string | null>(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [customOpen, setCustomOpen] = useState(false);
   const tierFormRef = useRef<HTMLDivElement>(null);
+
+  // Plantillas de entradas
+  const [templateId, setTemplateId] = useState<TemplateId>("tandas");
+  const [templatePrice, setTemplatePrice] = useState("");
+  const [templateQty, setTemplateQty] = useState("");
 
   function buildFormData() {
     const data = new FormData();
@@ -292,17 +307,19 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
     if (saving || target === step || target < 0 || target >= TOTAL_STEPS) return;
     const forward = target > step;
 
-    if (forward && step === 1 && title.trim().length === 0) {
-      setError("Escribe el título de tu evento para seguir.");
-      return;
-    }
-    if (forward && step === 2 && eventDate.length === 0) {
-      setError("Elige la fecha y hora de tu evento para seguir.");
-      return;
+    if (forward && step === 0) {
+      if (title.trim().length === 0) {
+        setError("Escribe el nombre de tu evento para seguir.");
+        return;
+      }
+      if (eventDate.length === 0) {
+        setError("Elige la fecha y hora de tu evento para seguir.");
+        return;
+      }
     }
 
-    // Desde el paso 2 en adelante hay título+fecha: se crea o actualiza el borrador.
-    if (step >= 2 && persistable && (eventId !== null || forward)) {
+    // Con nombre y fecha hay borrador: se crea al avanzar o se actualiza al moverse.
+    if (persistable && (eventId !== null || forward)) {
       const ok = await persist();
       if (!ok) return;
     }
@@ -335,6 +352,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
   function startEditTier(tier: DraftTicketType) {
     setConfirmRemoveId(null);
     setEditingTierId(tier.id);
+    setCustomOpen(true);
     setTierDraft(tierToDraft(tier));
     setError(null);
     // Lleva la vista al formulario (sin animación si el usuario prefiere menos movimiento).
@@ -343,13 +361,13 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
     );
   }
 
-  function tierFormData() {
+  function tierFormData(draft: TierDraft) {
     const data = new FormData();
-    data.set("name", tierDraft.name);
-    data.set("base_price", tierDraft.price);
-    data.set("quantity", tierDraft.quantity);
-    data.set("sales_start", tierDraft.start);
-    data.set("sales_end", tierDraft.end);
+    data.set("name", draft.name);
+    data.set("base_price", draft.price);
+    data.set("quantity", draft.quantity);
+    data.set("sales_start", draft.start);
+    data.set("sales_end", draft.end);
     return data;
   }
 
@@ -359,7 +377,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
   /** Agrega la tanda o, si se está editando una, guarda los cambios (también en la base). */
   async function handleSubmitTier() {
     if (!eventId || tierDraftIncomplete || tierDateError) {
-      if (!eventId) setError("Primero guarda el título y la fecha del evento para poder agregar entradas.");
+      if (!eventId) setError("Primero guarda el nombre y la fecha del evento para poder agregar entradas.");
       return;
     }
 
@@ -367,7 +385,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
     setError(null);
 
     try {
-      const data = tierFormData();
+      const data = tierFormData(tierDraft);
       const salesStart = tierDraft.start ? chileLocalToIso(tierDraft.start) : null;
       const salesEnd = tierDraft.end ? chileLocalToIso(tierDraft.end) : null;
       const fields = {
@@ -390,8 +408,48 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
         setTicketTypes((list) => [...list, { id: created.id, ...fields }]);
       }
       resetTierForm();
+      setCustomOpen(false);
     } catch (err) {
       setError(readableError(err, "No se pudo guardar la tanda. Revisa los datos e inténtalo de nuevo."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  /** Crea de una vez las tandas de la plantilla elegida (una por una; si falla una, quedan las anteriores). */
+  async function handleApplyTemplate() {
+    if (!eventId) {
+      setError("Primero guarda el nombre y la fecha del evento para poder agregar entradas.");
+      return;
+    }
+    const price = Number(templatePrice || 0);
+    const quantity = Number(templateQty);
+    const problem = templateError(templateId, { price, quantity });
+    if (problem) {
+      setError(problem);
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+    try {
+      const tiers = buildTemplateTiers(templateId, { price, quantity, eventDateLocal: eventDate, nowMs: Date.now() });
+      for (const draft of tiers) {
+        const created = await createTicketType(eventId, tierFormData(draft));
+        setTicketTypes((list) => [
+          ...list,
+          {
+            id: created.id,
+            name: draft.name,
+            base_price: Number(draft.price),
+            quantity: Number(draft.quantity),
+            sales_start: draft.start ? chileLocalToIso(draft.start) : null,
+            sales_end: draft.end ? chileLocalToIso(draft.end) : null,
+          },
+        ]);
+      }
+    } catch (err) {
+      setError(readableError(err, "No se pudieron crear las entradas. Revisa lo que quedó cargado e inténtalo de nuevo."));
     } finally {
       setSaving(false);
     }
@@ -421,7 +479,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
     if (saving) return;
 
     if (publish && !persistable) {
-      // Sin título o fecha no hay borrador que publicar: decimos qué falta.
+      // Sin nombre o fecha no hay borrador que publicar: decimos qué falta.
       setError(`No se puede publicar todavía. ${blockingIssues.map((issue) => issue.text).join(" ")}`);
       return;
     }
@@ -429,11 +487,15 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
     let id = eventId;
     if (!id) {
       if (!persistable) {
-        setError("Para guardar el borrador escribe al menos el título y elige la fecha del evento.");
+        setError("Para guardar el borrador escribe al menos el nombre y elige la fecha del evento.");
         return;
       }
       id = await persist();
       if (!id) return;
+    } else if (persistable) {
+      // Deja guardado lo último que se tocó (por ejemplo, cambios hechos en este mismo paso).
+      const ok = await persist();
+      if (!ok) return;
     }
 
     setSaving(true);
@@ -466,17 +528,17 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
   const hasPaidTicket = ticketTypes.some((tt) => tt.base_price > 0);
   const reviewIssues: ReviewIssue[] = [
     ...(title.trim().length === 0
-      ? [{ id: "title", blocking: true, step: 1, label: "Poner título", text: "Tu evento no tiene título." }]
+      ? [{ id: "title", blocking: true, step: 0, label: "Poner nombre", text: "Tu evento no tiene nombre." }]
       : []),
     ...(eventDate.length === 0
-      ? [{ id: "date", blocking: true, step: 2, label: "Elegir fecha", text: "Falta la fecha y hora del evento." }]
+      ? [{ id: "date", blocking: true, step: 0, label: "Elegir fecha", text: "Falta la fecha y hora del evento." }]
       : []),
     ...(ticketTypes.length === 0
       ? [
           {
             id: "tickets",
             blocking: true,
-            step: 5,
+            step: 1,
             label: "Agregar entrada",
             text: "Aún no tienes ningún tipo de entrada. Sin al menos una, nadie puede comprar y no podemos publicar el evento.",
           },
@@ -498,17 +560,16 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
           {
             id: "image",
             blocking: false,
-            step: 4,
-            label: "Subir imagen",
-            text: "Sin imagen, tu página se verá con un degradado. Es opcional, pero vende más con flyer.",
+            step: 0,
+            label: "Subir flyer",
+            text: "Sin flyer, tu página se verá con un degradado. Es opcional, pero vende más con flyer.",
           },
         ]
       : []),
   ];
   const blockingIssues = reviewIssues.filter((issue) => issue.blocking);
-  const canAdvanceStep1 = title.trim().length > 0;
-  const canAdvanceStep2 = eventDate.length > 0;
   const stepTransition = prefersReducedMotion ? { duration: 0 } : SPRING;
+  const selectedTemplate = TICKET_TEMPLATES.find((t) => t.id === templateId) ?? TICKET_TEMPLATES[0];
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -537,7 +598,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                     />
                   </span>
                   <span
-                    className={`hidden truncate text-[10px] font-semibold uppercase tracking-wide transition-colors sm:block ${
+                    className={`truncate text-[10px] font-semibold uppercase tracking-wide transition-colors ${
                       current ? "text-white" : visited ? "text-neutral-300 group-hover:text-white" : "text-neutral-600"
                     }`}
                   >
@@ -566,107 +627,14 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
               transition={stepTransition}
             >
               {step === 0 ? (
-                <div className="flex flex-col gap-6">
-                  <div className="flex flex-col gap-4">
-                    <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] uppercase leading-[1] text-white">¿Cuál es el mood de tu fiesta?</h1>
-                    <p className="text-sm text-neutral-400">
-                      Define el color de tu página pública, o usa el tuyo propio si ya tienes una marca.
-                    </p>
-                    <div className="grid grid-cols-2 gap-3">
-                      {EVENT_THEME_OPTIONS.map((option) => {
-                        const style = EVENT_THEME_STYLES[option.value];
-                        const selected = theme === option.value;
-                        return (
-                          <motion.button
-                            key={option.value}
-                            type="button"
-                            onClick={() => setTheme(option.value)}
-                            whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-                            animate={prefersReducedMotion ? undefined : { scale: selected ? 1.02 : 1 }}
-                            transition={{ type: "spring", stiffness: 320, damping: 20 }}
-                            className="relative flex h-28 flex-col justify-end overflow-hidden rounded-2xl p-4 text-left"
-                            style={{
-                              backgroundImage: `linear-gradient(135deg, ${style.from}, ${style.to})`,
-                              boxShadow: selected ? `0 0 0 3px ${style.from}, 0 0 26px ${style.from}66` : undefined,
-                            }}
-                          >
-                            <span
-                              className="font-mono text-[10px] font-bold uppercase tracking-[.16em]"
-                              style={{ color: style.ink, opacity: 0.75 }}
-                            >
-                              {selected ? "Elegido ✓" : "Elegir"}
-                            </span>
-                            <span className="text-lg font-black leading-tight" style={{ color: style.ink }}>
-                              {option.label}
-                            </span>
-                          </motion.button>
-                        );
-                      })}
-
-                      {/* Quinta opción: color de marca propio en vez de uno de los 4 moods curados. */}
-                      <motion.button
-                        type="button"
-                        onClick={() => setTheme("custom")}
-                        whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-                        animate={prefersReducedMotion ? undefined : { scale: theme === "custom" ? 1.02 : 1 }}
-                        transition={{ type: "spring", stiffness: 320, damping: 20 }}
-                        className="relative col-span-2 flex h-20 items-center justify-between overflow-hidden rounded-2xl border border-dashed border-white/20 p-4 text-left"
-                        style={{
-                          backgroundColor: isValidHex(accentColor) ? `${accentColor}22` : "transparent",
-                          boxShadow: theme === "custom" ? `0 0 0 3px ${accentColor}, 0 0 26px ${accentColor}66` : undefined,
-                        }}
-                      >
-                        <span className="text-lg font-black leading-tight text-[#f5f4f1]">
-                          {theme === "custom" ? "Elegido ✓ Personalizado" : "Personalizado"}
-                        </span>
-                        <span
-                          className="h-9 w-9 shrink-0 rounded-full border-2 border-white/30"
-                          style={{ backgroundColor: isValidHex(accentColor) ? accentColor : "#FF206E" }}
-                          aria-hidden="true"
-                        />
-                      </motion.button>
-                    </div>
-
-                    {theme === "custom" ? (
-                      <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
-                        <input
-                          type="color"
-                          value={isValidHex(accentColor) ? accentColor : "#FF206E"}
-                          onChange={(e) => setAccentColor(e.target.value)}
-                          className="h-10 w-14 cursor-pointer rounded-lg border border-white/15 bg-transparent"
-                          aria-label="Elegir color de marca"
-                        />
-                        <Input
-                          value={accentColor}
-                          onChange={(e) => setAccentColor(e.target.value)}
-                          placeholder="#FF206E"
-                          className="max-w-[10rem] font-mono uppercase"
-                        />
-                        {!isValidHex(accentColor) ? (
-                          <p className="text-xs text-red-400">Escribe un hex válido (ej. #FF206E)</p>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="flex flex-col gap-3 border-t border-white/10 pt-6">
-                    <div>
-                      <h2 className="text-2xl uppercase text-white">Tu logo (opcional)</h2>
-                      <p className="text-sm text-neutral-400">
-                        Si lo subes, tu página lo muestra en vez del logo de ANC — es tu marca, tu evento.
-                      </p>
-                    </div>
-                    <ImageUpload variant="logo" defaultValue={organizerLogoUrl} onChange={setOrganizerLogoUrl} />
-                  </div>
-                </div>
-              ) : null}
-
-              {step === 1 ? (
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-5">
                   <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] uppercase leading-[1] text-white">
-                    ¿Cómo se llama tu evento?
+                    Cuéntanos de tu evento
                   </h1>
-                  <Field label="Título del evento">
+                  <p className="text-sm text-neutral-400">
+                    Solo lo esencial. Se guarda solo como borrador, así que puedes salir y seguir después.
+                  </p>
+                  <Field label="Nombre del evento">
                     <Input
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
@@ -674,86 +642,143 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                       autoFocus
                     />
                   </Field>
-                  <Field label="Link de tu evento (opcional)">
-                    <div className="flex items-center overflow-hidden rounded-xl border border-white/15 focus-within:border-[var(--anc-accent)]">
-                      <span className="whitespace-nowrap bg-white/5 px-3 py-2 text-sm text-neutral-500">
-                        {SITE_HOST}/
-                      </span>
-                      <input
-                        value={customSlug}
-                        onChange={(e) => setCustomSlug(slugify(e.target.value))}
-                        placeholder={slugify(title) || "mi-fiesta"}
-                        className="min-h-11 w-full bg-transparent px-2 py-2 text-base text-white outline-none sm:text-sm"
-                      />
-                    </div>
-                    <p className="mt-1.5 text-xs text-neutral-500">
-                      Déjalo vacío y usamos el título. Corto y fácil de decir en tu historia.
-                    </p>
-                  </Field>
-                </div>
-              ) : null}
-
-              {step === 2 ? (
-                <div className="flex flex-col gap-4">
-                  <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] uppercase leading-[1] text-white">
-                    ¿Cuándo y dónde es?
-                  </h1>
                   <Field label="Fecha y hora">
-                    <Input
-                      type="datetime-local"
-                      value={eventDate}
-                      onChange={(e) => setEventDate(e.target.value)}
-                    />
+                    <Input type="datetime-local" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
                   </Field>
                   <Field label="Lugar (opcional)">
-                    <Input
-                      value={venue}
-                      onChange={(e) => setVenue(e.target.value)}
-                      placeholder="Recinto, dirección"
-                    />
+                    <Input value={venue} onChange={(e) => setVenue(e.target.value)} placeholder="Recinto, dirección" />
                   </Field>
+                  <div className="flex flex-col gap-2">
+                    <p className="text-sm font-medium text-[var(--anc-muted-text)]">Flyer (opcional)</p>
+                    <ImageUpload defaultValue={imageUrl} onChange={setImageUrl} />
+                  </div>
+
+                  <details className="group rounded-2xl border border-white/10 bg-white/[.02] open:bg-white/[.03]">
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-white">
+                      <span>
+                        Personalizar{" "}
+                        <span className="font-normal text-neutral-400">· colores, logo, descripción y link</span>
+                      </span>
+                      <span aria-hidden="true" className="text-neutral-400 transition-transform group-open:rotate-45">
+                        +
+                      </span>
+                    </summary>
+                    <div className="flex flex-col gap-6 border-t border-white/10 p-4">
+                      <div className="flex flex-col gap-3">
+                        <p className="text-sm text-neutral-400">
+                          El color de tu página pública. Si ya tienes una marca, usa tu propio color.
+                        </p>
+                        <div className="grid grid-cols-2 gap-3">
+                          {EVENT_THEME_OPTIONS.map((option) => {
+                            const style = EVENT_THEME_STYLES[option.value];
+                            const selected = theme === option.value;
+                            return (
+                              <button
+                                key={option.value}
+                                type="button"
+                                onClick={() => setTheme(option.value)}
+                                aria-pressed={selected}
+                                className="relative flex h-20 flex-col justify-end overflow-hidden rounded-2xl p-3 text-left transition active:scale-[.97]"
+                                style={{
+                                  backgroundImage: `linear-gradient(135deg, ${style.from}, ${style.to})`,
+                                  boxShadow: selected ? `0 0 0 3px ${style.from}, 0 0 22px ${style.from}66` : undefined,
+                                }}
+                              >
+                                <span
+                                  className="font-mono text-[10px] font-bold uppercase tracking-[.16em]"
+                                  style={{ color: style.ink, opacity: 0.75 }}
+                                >
+                                  {selected ? "Elegido ✓" : "Elegir"}
+                                </span>
+                                <span className="text-base font-black leading-tight" style={{ color: style.ink }}>
+                                  {option.label}
+                                </span>
+                              </button>
+                            );
+                          })}
+                          <button
+                            type="button"
+                            onClick={() => setTheme("custom")}
+                            aria-pressed={theme === "custom"}
+                            className="relative col-span-2 flex h-16 items-center justify-between overflow-hidden rounded-2xl border border-dashed border-white/20 p-3 text-left transition active:scale-[.98]"
+                            style={{
+                              backgroundColor: isValidHex(accentColor) ? `${accentColor}22` : "transparent",
+                              boxShadow: theme === "custom" ? `0 0 0 3px ${accentColor}` : undefined,
+                            }}
+                          >
+                            <span className="text-base font-black leading-tight text-[#f5f4f1]">
+                              {theme === "custom" ? "Elegido ✓ Personalizado" : "Personalizado"}
+                            </span>
+                            <span
+                              className="h-8 w-8 shrink-0 rounded-full border-2 border-white/30"
+                              style={{ backgroundColor: isValidHex(accentColor) ? accentColor : "#FF206E" }}
+                              aria-hidden="true"
+                            />
+                          </button>
+                        </div>
+                        {theme === "custom" ? (
+                          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
+                            <input
+                              type="color"
+                              value={isValidHex(accentColor) ? accentColor : "#FF206E"}
+                              onChange={(e) => setAccentColor(e.target.value)}
+                              className="h-10 w-14 cursor-pointer rounded-lg border border-white/15 bg-transparent"
+                              aria-label="Elegir color de marca"
+                            />
+                            <Input
+                              value={accentColor}
+                              onChange={(e) => setAccentColor(e.target.value)}
+                              placeholder="#FF206E"
+                              className="max-w-[10rem] font-mono uppercase"
+                            />
+                            {!isValidHex(accentColor) ? (
+                              <p className="text-xs text-red-400">Escribe un hex válido (ej. #FF206E)</p>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+
+                      <div className="flex flex-col gap-2 border-t border-white/10 pt-5">
+                        <p className="text-sm font-medium text-white">Tu logo</p>
+                        <p className="text-sm text-neutral-400">
+                          Si lo subes, tu página lo muestra en vez del logo de ANC — es tu marca, tu evento.
+                        </p>
+                        <ImageUpload variant="logo" defaultValue={organizerLogoUrl} onChange={setOrganizerLogoUrl} />
+                      </div>
+
+                      <Field label="Descripción">
+                        <Textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
+                      </Field>
+
+                      <Field label="Link de tu evento">
+                        <div className="flex items-center overflow-hidden rounded-xl border border-white/15 focus-within:border-[var(--anc-accent)]">
+                          <span className="whitespace-nowrap bg-white/5 px-3 py-2 text-sm text-neutral-500">{SITE_HOST}/</span>
+                          <input
+                            value={customSlug}
+                            onChange={(e) => setCustomSlug(slugify(e.target.value))}
+                            placeholder={slugify(title) || "mi-fiesta"}
+                            className="min-h-11 w-full bg-transparent px-2 py-2 text-base text-white outline-none sm:text-sm"
+                          />
+                        </div>
+                        <p className="mt-1.5 text-xs text-neutral-500">
+                          Déjalo vacío y usamos el nombre. Corto y fácil de decir en tu historia.
+                        </p>
+                      </Field>
+                    </div>
+                  </details>
                 </div>
               ) : null}
 
-              {step === 3 ? (
-                <div className="flex flex-col gap-4">
-                  <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] uppercase leading-[1] text-white">
-                    Cuéntale a tu público de qué se trata
-                  </h1>
-                  <p className="text-sm text-neutral-400">Puedes saltar este paso y agregarlo después.</p>
-                  <Field label="Descripción (opcional)">
-                    <Textarea
-                      rows={5}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                    />
-                  </Field>
-                </div>
-              ) : null}
-
-              {step === 4 ? (
-                <div className="flex flex-col gap-4">
-                  <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] uppercase leading-[1] text-white">
-                    Súbele una imagen
-                  </h1>
-                  <p className="text-sm text-neutral-400">Puedes saltar este paso y agregarlo después.</p>
-                  <ImageUpload defaultValue={imageUrl} onChange={setImageUrl} />
-                </div>
-              ) : null}
-
-              {step === 5 ? (
-                <div className="flex flex-col gap-4">
+              {step === 1 ? (
+                <div className="flex flex-col gap-5">
                   <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] uppercase leading-[1] text-white">
                     ¿Qué entradas vas a vender?
                   </h1>
-                  <p className="text-sm text-neutral-400">
-                    Cada tanda tiene su precio, cupo y, si quieres, fechas de apertura y cierre. Puedes saltar este paso y agregarlas más tarde desde el evento.
-                  </p>
 
                   {ticketTypes.length > 0 ? (
                     <div className="flex flex-col gap-2">
                       <h2 className="font-mono text-[11px] font-bold uppercase tracking-[.16em] text-neutral-400">
-                        Tandas agregadas ({ticketTypes.length})
+                        Entradas agregadas ({ticketTypes.length})
                       </h2>
                       <ul className="flex flex-col gap-3">
                         {ticketTypes.map((tt) => (
@@ -770,53 +795,141 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                           />
                         ))}
                       </ul>
+                      <p className="text-sm text-neutral-400">
+                        Cada entrada se puede editar: precio, cupo y fechas de venta.
+                      </p>
                     </div>
-                  ) : null}
+                  ) : (
+                    <div className="flex flex-col gap-4">
+                      <p className="text-sm text-neutral-400">
+                        Elige una plantilla y la dejamos lista en un toque. Después puedes cambiar cualquier dato.
+                      </p>
+                      <div role="radiogroup" aria-label="Plantilla de entradas" className="flex flex-col gap-2">
+                        {TICKET_TEMPLATES.map((t) => {
+                          const selected = t.id === templateId;
+                          return (
+                            <button
+                              key={t.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              onClick={() => setTemplateId(t.id)}
+                              className={`rounded-2xl border p-4 text-left transition active:scale-[.99] ${
+                                selected
+                                  ? "border-[var(--anc-vermilion)]/70 bg-[var(--anc-vermilion)]/[.08]"
+                                  : "border-white/10 bg-white/[.03] hover:border-white/25"
+                              }`}
+                            >
+                              <span className="block text-base font-semibold text-[#f5f4f1]">{t.title}</span>
+                              <span className="mt-0.5 block text-sm text-neutral-400">{t.blurb}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
 
-                  <div ref={tierFormRef} className="scroll-mt-4 rounded-2xl border border-white/10 p-4">
-                    <h2 className="mb-4 text-xl uppercase text-white">
-                      {editingTierId ? "Editar tanda" : ticketTypes.length > 0 ? "Agregar otra tanda" : "Tu primera tanda"}
-                    </h2>
-                    <TierFields
-                      idPrefix="wizard-tier"
-                      value={tierDraft}
-                      onChange={setTierDraft}
-                      eventDateLocal={eventDate}
-                    />
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        variant={editingTierId ? "primary" : "outline"}
-                        disabled={saving || tierDraftIncomplete || !!tierDateError}
-                        onClick={handleSubmitTier}
-                      >
-                        {saving ? "Guardando…" : editingTierId ? "Guardar cambios" : "+ Agregar tanda"}
-                      </Button>
-                      {editingTierId ? (
-                        <Button type="button" variant="outline" disabled={saving} onClick={resetTierForm}>
-                          Cancelar
+                      <div className="grid grid-cols-2 gap-3">
+                        {selectedTemplate.needsPrice ? (
+                          <Field label={templateId === "tandas" ? "Precio General ($)" : "Precio ($)"}>
+                            <Input
+                              type="number"
+                              inputMode="numeric"
+                              min="1"
+                              step="1"
+                              placeholder="10000"
+                              value={templatePrice}
+                              onChange={(e) => setTemplatePrice(e.target.value)}
+                            />
+                          </Field>
+                        ) : null}
+                        <Field label={templateId === "tandas" ? "Cupo total" : "Cuántas entradas"}>
+                          <Input
+                            type="number"
+                            inputMode="numeric"
+                            min="1"
+                            step="1"
+                            placeholder="300"
+                            value={templateQty}
+                            onChange={(e) => setTemplateQty(e.target.value)}
+                          />
+                        </Field>
+                      </div>
+                      <p className="text-xs text-neutral-500">
+                        {selectedTemplate.needsPrice
+                          ? "Tú recibes el 100% del precio. Quien compra paga además un 10% de cargo por servicio."
+                          : "Cada persona deja su nombre, RUT o pasaporte y correo, y recibe su entrada con QR."}
+                        {templateId === "tandas"
+                          ? " Preventa 1 sale ~30% más barata y Preventa 2 ~15%; cada una abre cuando cierra la anterior."
+                          : ""}
+                      </p>
+                      <div>
+                        <Button variant="primary" disabled={saving} onClick={handleApplyTemplate}>
+                          {saving ? "Creando…" : "Usar esta plantilla"}
                         </Button>
-                      ) : null}
+                      </div>
                     </div>
+                  )}
+
+                  <div ref={tierFormRef} className="scroll-mt-4">
+                    {customOpen || editingTierId ? (
+                      <div className="rounded-2xl border border-white/10 p-4">
+                        <h2 className="mb-4 text-xl uppercase text-white">
+                          {editingTierId ? "Editar entrada" : "Armar una entrada a mi manera"}
+                        </h2>
+                        <TierFields
+                          idPrefix="wizard-tier"
+                          value={tierDraft}
+                          onChange={setTierDraft}
+                          eventDateLocal={eventDate}
+                        />
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          <Button
+                            type="button"
+                            variant={editingTierId ? "primary" : "outline"}
+                            disabled={saving || tierDraftIncomplete || !!tierDateError}
+                            onClick={handleSubmitTier}
+                          >
+                            {saving ? "Guardando…" : editingTierId ? "Guardar cambios" : "+ Agregar entrada"}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={saving}
+                            onClick={() => {
+                              resetTierForm();
+                              setCustomOpen(false);
+                            }}
+                          >
+                            Cancelar
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <Button variant="outline" disabled={saving} onClick={() => setCustomOpen(true)}>
+                        {ticketTypes.length > 0 ? "+ Agregar otra entrada" : "Prefiero armarla yo"}
+                      </Button>
+                    )}
                   </div>
                 </div>
               ) : null}
 
-              {step === 6 ? (
+              {step === 2 ? (
                 <div className="flex flex-col gap-4">
                   <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] uppercase leading-[1] text-white">
-                    Revisión final
+                    Revisa y publica
                   </h1>
+                  <p className="text-sm text-neutral-400">
+                    A la derecha (o abajo, en el celular) ves tu página tal como la verá quien compre.
+                  </p>
                   <div className="rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-5 text-sm text-neutral-300">
-                    <p className="text-base font-semibold text-white">{title || "Sin título"}</p>
+                    <p className="text-base font-semibold text-white">{title || "Sin nombre"}</p>
                     <p className="mt-1 text-[var(--anc-muted-text)]">
                       {eventDate ? new Date(eventDate).toLocaleString("es-CL") : "Sin fecha"}
                       {venue ? ` · ${venue}` : ""}
                     </p>
                     <p className="mt-3 text-[var(--anc-muted-text)]">
                       {ticketTypes.length > 0
-                        ? `${ticketTypes.length} ${ticketTypes.length === 1 ? "tanda cargada" : "tandas cargadas"}`
-                        : "Sin tandas de entrada todavía"}
+                        ? `${ticketTypes.length} ${ticketTypes.length === 1 ? "entrada cargada" : "entradas cargadas"}`
+                        : "Sin entradas todavía"}
                     </p>
                     {ticketTypes.length > 0 ? (
                       <ul className="mt-3 flex flex-col gap-2">
@@ -834,7 +947,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                               disabled={saving}
                               aria-label={`Editar ${tt.name}`}
                               onClick={async () => {
-                                await go(5);
+                                await go(1);
                                 startEditTier(tt);
                               }}
                             >
@@ -886,11 +999,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                   ) : null}
 
                   <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                    <Button
-                      variant="primary"
-                      disabled={saving}
-                      onClick={() => handleFinish(true)}
-                    >
+                    <Button variant="primary" disabled={saving} onClick={() => handleFinish(true)}>
                       Crear y publicar
                     </Button>
                     <Button variant="outline" disabled={saving} onClick={() => handleFinish(false)}>
@@ -935,24 +1044,13 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
               </Button>
             )}
             {step < TOTAL_STEPS - 1 ? (
-              <div className="flex gap-2">
-                {step >= 3 ? (
-                  <Button variant="outline" disabled={saving} onClick={goNext}>
-                    Saltar
-                  </Button>
-                ) : null}
-                <Button
-                  variant="primary"
-                  disabled={
-                    saving ||
-                    (step === 1 && !canAdvanceStep1) ||
-                    (step === 2 && !canAdvanceStep2)
-                  }
-                  onClick={goNext}
-                >
-                  {saving ? "Guardando..." : "Siguiente"}
-                </Button>
-              </div>
+              <Button
+                variant="primary"
+                disabled={saving || (step === 0 && !persistable)}
+                onClick={goNext}
+              >
+                {saving ? "Guardando..." : "Siguiente"}
+              </Button>
             ) : null}
           </div>
         </div>
@@ -966,6 +1064,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
             eventDate={eventDate}
             venue={venue}
             imageUrl={imageUrl}
+            tiers={ticketTypes}
           />
         </div>
       </div>

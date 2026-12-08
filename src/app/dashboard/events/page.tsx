@@ -6,6 +6,8 @@ import { LinkButton, PageHeader } from "@/components/dashboard/ui";
 import InstallBanner from "@/components/pwa/install-banner";
 import CopyEventLinkButton from "@/components/dashboard/copy-event-link-button";
 import Tico from "@/components/tico";
+import ComingSoon from "@/components/dashboard/coming-soon";
+import { isFeatureId, type FeatureId } from "@/lib/coming-soon";
 import { resolveEventTheme } from "@/lib/event-themes";
 
 const statusLabel: Record<Event["status"], string> = {
@@ -27,7 +29,7 @@ export default async function DashboardEventsPage() {
   const supabase = await getSupabase();
 
   // Perfil y eventos no dependen entre sí: van en paralelo.
-  const [profile, { data: events }] = await Promise.all([
+  const [profile, { data: events }, interest] = await Promise.all([
     getOrganizerProfile(user.id),
     supabase
       .from("events")
@@ -35,7 +37,11 @@ export default async function DashboardEventsPage() {
       .eq("organizer_id", user.id)
       .order("created_at", { ascending: false })
       .returns<Event[]>(),
+    // "Avísame": si la tabla aún no existe (migración 0018), la sección simplemente no se muestra.
+    supabase.from("feature_interest").select("feature").eq("organizer_id", user.id),
   ]);
+  const comingSoonAvailable = !interest.error;
+  const wantedFeatures: FeatureId[] = (interest.data ?? []).map((row) => row.feature).filter(isFeatureId);
 
   return (
     <div>
@@ -141,6 +147,8 @@ export default async function DashboardEventsPage() {
           })}
         </ul>
       )}
+
+      {comingSoonAvailable ? <ComingSoon initial={wantedFeatures} /> : null}
     </div>
   );
 }

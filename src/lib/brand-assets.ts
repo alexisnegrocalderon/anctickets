@@ -24,11 +24,14 @@ export async function getPosterFont(): Promise<ArrayBuffer> {
 }
 
 /**
- * Descarga la imagen de un evento y la devuelve como data URI jpeg de 1200 px
+ * Descarga la imagen de un evento y la devuelve como data URI jpeg recortado a `size` (1200×630 por defecto)
  * (el generador de imágenes no entiende webp/avif). Devuelve null si algo
  * falla o tarda: el afiche usa entonces los colores del tema del evento.
  */
-export async function fetchPosterDataUri(url: string | null | undefined): Promise<string | null> {
+export async function fetchPosterDataUri(
+  url: string | null | undefined,
+  size: { width: number; height: number } = { width: 1200, height: 630 },
+): Promise<string | null> {
   if (!url || !/^https:\/\//i.test(url)) return null;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
@@ -36,7 +39,7 @@ export async function fetchPosterDataUri(url: string | null | undefined): Promis
     const input = Buffer.from(await res.arrayBuffer());
     if (input.length > 12 * 1024 * 1024) return null;
     const { default: sharp } = await import("sharp");
-    const jpeg = await sharp(input).rotate().resize({ width: 1200, height: 630, fit: "cover" }).jpeg({ quality: 80 }).toBuffer();
+    const jpeg = await sharp(input).rotate().resize({ width: size.width, height: size.height, fit: "cover" }).jpeg({ quality: 80 }).toBuffer();
     return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
   } catch {
     return null;

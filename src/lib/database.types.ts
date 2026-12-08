@@ -249,6 +249,13 @@ export type SystemStatus = {
   updated_at: string;
 };
 
+/** Migración 0018: una productora pidió que le avisemos cuando salga una función. */
+export type FeatureInterest = {
+  organizer_id: string;
+  feature: "barra" | "caja" | "sitio" | "smart";
+  created_at: string;
+};
+
 /** Fila de admin_organizers() (migración 0010). */
 export type AdminOrganizerRow = {
   id: string;
@@ -342,6 +349,7 @@ export type Database = {
       event_reactions: Table<EventReaction, Pick<EventReaction, "event_id" | "user_id" | "emoji">>;
       order_buyer_details: Table<OrderBuyerDetails>;
       order_attendees: Table<OrderAttendee>;
+      feature_interest: Table<FeatureInterest, Pick<FeatureInterest, "organizer_id" | "feature"> & Partial<FeatureInterest>>;
     };
     Views: Record<string, never>;
     Functions: {

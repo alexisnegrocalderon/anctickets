@@ -1,5 +1,4 @@
 import { notFound, redirect } from "next/navigation";
-import Tico from "@/components/tico";
 import { createClient } from "@/lib/supabase/server";
 import type {
   Ambassador,
@@ -17,6 +16,7 @@ import {
 import { Card, Field, Input, LinkButton, PageHeader, Textarea } from "@/components/dashboard/ui";
 import ActionForm from "@/components/dashboard/action-form";
 import CopyEventLinkButton from "@/components/dashboard/copy-event-link-button";
+import PublishedShare from "@/components/dashboard/published-share";
 import ImageUpload from "@/components/dashboard/image-upload";
 import SlugField from "@/components/dashboard/slug-field";
 import ThemePicker from "@/components/dashboard/theme-picker";
@@ -326,15 +326,7 @@ export default async function EditEventPage({
   return (
     <div>
       {publicado === "1" && event.status === "published" ? (
-        <div role="status" className="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-3">
-          <Tico pose="celebra" width={96} motion="pop" className="shrink-0" />
-          <div className="min-w-0">
-            <p className="font-display text-2xl uppercase leading-none text-white">¡Tu evento está en vivo!</p>
-            <p className="mt-1 text-sm text-emerald-100/90">
-              Copia el link y compártelo en tus redes para empezar a vender.
-            </p>
-          </div>
-        </div>
+        <PublishedShare slug={event.slug} title={event.title} host={siteUrl().replace(/^https?:\/\//, "")} />
       ) : null}
       <PageHeader
         title={event.title}

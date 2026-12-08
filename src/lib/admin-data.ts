@@ -355,3 +355,50 @@ export async function getDeletePreview(id: string): Promise<DeletePreviewResult>
     return { state: "unavailable", migration: false };
   }
 }
+
+/** Un aviso pedido por una productora ("Avísame") con quién es. Migración 0018. */
+export interface InterestRow {
+  organizer_id: string;
+  feature: string;
+  created_at: string;
+  organizer_name: string | null;
+  email: string | null;
+}
+
+/**
+ * Quién pidió que le avisemos de cada función que viene (Barra, Caja, Sitio web, Smart App).
+ * Solo lectura. Si la migración 0018 aún no está aplicada, devuelve una lista vacía con el aviso.
+ */
+export const getFeatureInterest = cache(async (): Promise<Loaded<InterestRow[]>> => {
+  await requireAdmin();
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("feature_interest")
+    .select("organizer_id, feature, created_at")
+    .order("created_at", { ascending: false })
+    .limit(2000);
+  if (error) return { data: [], error: "No se pudo leer la lista de avisos. Revisa que la migración 0018 esté aplicada." };
+
+  const rows = data ?? [];
+  const ids = [...new Set(rows.map((r) => r.organizer_id))];
+  const names = new Map<string, Pick<Profile, "organizer_name" | "email">>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data: profiles } = await admin
+      .from("profiles")
+      .select("id, organizer_name, email")
+      .in("id", ids.slice(i, i + 200))
+      .returns<Pick<Profile, "id" | "organizer_name" | "email">[]>();
+    for (const p of profiles ?? []) names.set(p.id, { organizer_name: p.organizer_name, email: p.email });
+  }
+
+  return {
+    data: rows.map((r) => ({
+      organizer_id: r.organizer_id,
+      feature: r.feature,
+      created_at: r.created_at,
+      organizer_name: names.get(r.organizer_id)?.organizer_name ?? null,
+      email: names.get(r.organizer_id)?.email ?? null,
+    })),
+    error: null,
+  };
+});
