@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getOrganizerProfile, getVerifiedUser } from "@/lib/auth";
 import { getOwnSuspendedAt, SUSPENDED_ACCOUNT_MESSAGE } from "@/lib/suspension";
 import DashboardNav from "@/components/dashboard/dashboard-nav";
+import "./panel-theme.css";
 
 export default async function DashboardLayout({
   children,
@@ -25,7 +26,7 @@ export default async function DashboardLayout({
   const suspendedAt = await getOwnSuspendedAt(user.id);
 
   return (
-    <div className="min-h-dvh bg-[var(--anc-bg)] text-white md:flex">
+    <div className="anc-panel min-h-dvh bg-[var(--anc-bg)] text-[var(--anc-text)] md:flex">
       <div className="anc-progress" aria-hidden="true" />
       <DashboardNav />
       <main className="min-w-0 flex-1 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))] md:px-8 md:pb-12 md:pt-10 lg:px-12">

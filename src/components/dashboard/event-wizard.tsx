@@ -164,7 +164,7 @@ function LivePreview({
       <p className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[.18em] text-neutral-500">
         Así lo ve quien compra, en vivo
       </p>
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d0d] shadow-[0_20px_50px_-20px_rgba(0,0,0,.7)]">
+      <div className="anc-on-dark overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d0d] shadow-[0_20px_50px_-20px_rgba(0,0,0,.7)]">
         <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-neutral-900">
           {imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element

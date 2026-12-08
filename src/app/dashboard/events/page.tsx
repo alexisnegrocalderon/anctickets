@@ -17,9 +17,9 @@ const statusLabel: Record<Event["status"], string> = {
 };
 
 const statusClass: Record<Event["status"], string> = {
-  draft: "bg-black/65 text-white",
+  draft: "anc-on-dark bg-black/65 text-white",
   published: "bg-emerald-400 text-[#06281b]",
-  cancelled: "bg-red-500 text-white",
+  cancelled: "anc-on-dark bg-red-500 text-white",
 };
 
 export default async function DashboardEventsPage() {

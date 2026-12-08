@@ -1,0 +1,286 @@
+/* =====================================================================
+   Diseño nuevo del panel de la productora (estilo Apple, claro y oscuro automático).
+   Todo vive bajo .anc-panel: la portada, la compra y el resto del sitio no cambian.
+
+   Cómo funciona: el panel ya usa variables --anc-* (fondo, texto, tarjeta, borde).
+   Aquí se redefinen para claro y oscuro según el sistema del dispositivo. Los
+   colores fijos que quedan en las pantallas (text-white, border-white/15, etc.)
+   se "puentean" a esas mismas variables, así cada pantalla se pasa al diseño nuevo
+   sin reescribirla de golpe. Lo que debe quedarse oscuro (vista previa del comprador,
+   chips sobre fotos) lleva .anc-on-dark y recupera la paleta oscura.
+
+   Acento: bermellón #FC4C13 en íconos y estados activos. Los botones llenos usan
+   #D93D0A con texto blanco (4,5:1) y el texto de acento sobre claro usa #B8360A.
+   ===================================================================== */
+
+.anc-panel {
+  /* Claro (por defecto) */
+  --anc-bg: #f2f2f7;
+  --anc-text: #111114;
+  --anc-text-2: #3a3a40;
+  --anc-muted-text: #5c5c63;
+  --anc-surface: #ffffff;
+  --anc-surface-2: #f2f2f7;
+  --anc-border: rgba(60, 60, 67, 0.16);
+  --anc-border-dark: rgba(60, 60, 67, 0.22);
+  --anc-fill: rgba(118, 118, 128, 0.12);
+  --anc-fill-soft: rgba(118, 118, 128, 0.07);
+  --anc-accent-light: #b8360a;
+  --anc-at: #b8360a;
+  --anc-btn: #d93d0a;
+  --anc-ok: #1a7f37;
+  --anc-ok-bg: rgba(52, 199, 89, 0.16);
+  --anc-bad: #c4001a;
+  --anc-bad-bg: rgba(255, 59, 48, 0.13);
+  --anc-warn: #9a5b00;
+  --anc-warn-bg: rgba(255, 159, 10, 0.18);
+  --anc-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.12);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  .anc-panel {
+    --anc-bg: #000000;
+    --anc-text: #f5f5f7;
+    --anc-text-2: #d1d1d6;
+    --anc-muted-text: #a1a1a8;
+    --anc-surface: #1c1c1e;
+    --anc-surface-2: #2c2c2e;
+    --anc-border: rgba(84, 84, 88, 0.55);
+    --anc-border-dark: rgba(84, 84, 88, 0.7);
+    --anc-fill: rgba(118, 118, 128, 0.26);
+    --anc-fill-soft: rgba(118, 118, 128, 0.14);
+    --anc-accent-light: #ff8a5c;
+    --anc-at: #ff8a5c;
+    --anc-ok: #30d158;
+    --anc-ok-bg: rgba(48, 209, 88, 0.18);
+    --anc-bad: #ff6961;
+    --anc-bad-bg: rgba(255, 69, 58, 0.2);
+    --anc-warn: #ffb340;
+    --anc-warn-bg: rgba(255, 159, 10, 0.2);
+    --anc-shadow: none;
+    color-scheme: dark;
+  }
+}
+
+/* Lo que debe verse siempre oscuro (en claro recupera la paleta oscura). */
+.anc-panel .anc-on-dark {
+  --anc-text: #f5f5f7;
+  --anc-text-2: #d1d1d6;
+  --anc-muted-text: #a1a1a8;
+  --anc-surface: #1c1c1e;
+  --anc-border: rgba(84, 84, 88, 0.55);
+  --anc-fill: rgba(118, 118, 128, 0.26);
+  --anc-fill-soft: rgba(118, 118, 128, 0.14);
+  --anc-accent-light: #ff8a5c;
+  --anc-at: #ff8a5c;
+  --anc-ok: #30d158;
+  --anc-ok-bg: rgba(48, 209, 88, 0.18);
+  --anc-bad: #ff6961;
+  --anc-bad-bg: rgba(255, 69, 58, 0.2);
+  --anc-warn: #ffb340;
+  --anc-warn-bg: rgba(255, 159, 10, 0.2);
+  color-scheme: dark;
+}
+
+/* Detrás de todo (rebote del scroll en iOS): mismo fondo que el panel. */
+html:has(.anc-panel),
+body:has(.anc-panel) {
+  background: #f2f2f7;
+}
+@media (prefers-color-scheme: dark) {
+  html:has(.anc-panel),
+  body:has(.anc-panel) {
+    background: #000000;
+  }
+}
+
+.anc-panel {
+  background: var(--anc-bg);
+  color: var(--anc-text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Titulares: tipografía del sistema, sin mayúsculas forzadas ni el condensado de la portada. */
+.anc-panel h1,
+.anc-panel h2,
+.anc-panel h3,
+.anc-panel .font-display {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.02em !important;
+}
+.anc-panel h1 {
+  font-size: clamp(1.75rem, 5.2vw, 2.25rem);
+  line-height: 1.1;
+}
+.anc-panel h2 {
+  line-height: 1.15;
+}
+
+/* Pastillas de texto técnico (kickers): más discretas. */
+.anc-panel .font-mono {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* Botón principal: lleno, sin el cristal neón de la portada. */
+.anc-panel .neon {
+  background: var(--anc-btn);
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  text-shadow: none;
+  color: #fff;
+  font-weight: 700;
+}
+.anc-panel .neon::before {
+  display: none !important;
+}
+.anc-panel .neon:hover:not(:disabled) {
+  background: var(--anc-btn);
+  box-shadow: none;
+  filter: brightness(1.08);
+}
+.anc-panel .neon:focus-visible {
+  outline: 3px solid var(--anc-at);
+  outline-offset: 2px;
+}
+
+/* Barra de progreso superior: sin resplandor. */
+.anc-panel .anc-progress {
+  box-shadow: none;
+}
+
+/* Barra inferior (celular) y lateral: vidrio claro/oscuro. */
+.anc-panel .anc-bottom-nav {
+  background: color-mix(in srgb, var(--anc-bg) 88%, transparent);
+}
+
+/* Tarjetas del kit del panel: sin sombra en oscuro, sombra suave en claro. */
+.anc-panel section.rounded-2xl,
+.anc-panel li.rounded-2xl {
+  box-shadow: var(--anc-shadow);
+}
+
+/* =====================================================================
+   Puente de colores fijos -> variables. Aplica en claro y en oscuro, porque
+   las variables ya traen el valor correcto de cada modo.
+   ===================================================================== */
+
+/* Texto */
+.anc-panel .text-white,
+.anc-panel .hover\:text-white:hover,
+.anc-panel .group:hover .group-hover\:text-white,
+.anc-panel .text-\[\#f5f4f1\],
+.anc-panel .text-neutral-100,
+.anc-panel .text-neutral-200 {
+  color: var(--anc-text);
+}
+.anc-panel .text-neutral-300 {
+  color: var(--anc-text-2);
+}
+.anc-panel .text-neutral-400,
+.anc-panel .text-neutral-500,
+.anc-panel .text-neutral-600,
+.anc-panel .placeholder\:text-neutral-500::placeholder {
+  color: var(--anc-muted-text);
+}
+.anc-panel .text-\[var\(--anc-vermilion\)\] {
+  color: var(--anc-at);
+}
+.anc-panel .text-red-100,
+.anc-panel .text-red-200,
+.anc-panel .text-red-300,
+.anc-panel .text-red-400,
+.anc-panel .hover\:text-red-300:hover {
+  color: var(--anc-bad);
+}
+.anc-panel .text-emerald-100,
+.anc-panel .text-emerald-200,
+.anc-panel .text-emerald-300,
+.anc-panel .text-emerald-400,
+.anc-panel .text-emerald-100\/90 {
+  color: var(--anc-ok);
+}
+.anc-panel .text-amber-100,
+.anc-panel .text-amber-200,
+.anc-panel .text-amber-300 {
+  color: var(--anc-warn);
+}
+
+/* Bordes y separadores */
+.anc-panel .border-white\/10,
+.anc-panel .border-white\/15,
+.anc-panel .border-white\/20,
+.anc-panel .border-white\/25,
+.anc-panel .border-white\/30,
+.anc-panel .hover\:border-white\/30:hover,
+.anc-panel .hover\:border-white\/40:hover,
+.anc-panel .hover\:border-white\/50:hover,
+.anc-panel .ring-white\/10,
+.anc-panel .ring-white\/20,
+.anc-panel .ring-white\/25 {
+  border-color: var(--anc-border);
+  --tw-ring-color: var(--anc-border);
+}
+.anc-panel .divide-white\/10 > :not(:last-child) {
+  border-color: var(--anc-border);
+}
+.anc-panel .border-red-500\/30,
+.anc-panel .border-red-500\/40,
+.anc-panel .border-red-500\/50 {
+  border-color: color-mix(in srgb, var(--anc-bad) 45%, transparent);
+}
+.anc-panel .border-emerald-400\/40,
+.anc-panel .border-emerald-500\/30,
+.anc-panel .border-emerald-500\/40 {
+  border-color: color-mix(in srgb, var(--anc-ok) 45%, transparent);
+}
+
+/* Rellenos */
+.anc-panel .bg-white\/5,
+.anc-panel .bg-white\/10,
+.anc-panel .bg-white\/\[\.06\],
+.anc-panel .hover\:bg-white\/5:hover,
+.anc-panel .hover\:bg-white\/10:hover,
+.anc-panel .group:hover .group-hover\:bg-white\/5 {
+  background-color: var(--anc-fill);
+}
+.anc-panel .bg-white\/\[\.03\],
+.anc-panel .bg-white\/\[\.04\],
+.anc-panel .hover\:bg-white\/\[\.03\]:hover {
+  background-color: var(--anc-fill-soft);
+}
+.anc-panel .bg-red-500\/10,
+.anc-panel .bg-red-500\/15,
+.anc-panel .hover\:bg-red-500\/10:hover {
+  background-color: var(--anc-bad-bg);
+}
+.anc-panel .bg-emerald-400\/10,
+.anc-panel .bg-emerald-500\/10,
+.anc-panel .bg-emerald-500\/15 {
+  background-color: var(--anc-ok-bg);
+}
+.anc-panel .bg-amber-500\/10 {
+  background-color: var(--anc-warn-bg);
+}
+
+/* Campos de formulario: relleno gris suave sin borde, como iOS. */
+.anc-panel input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+.anc-panel select,
+.anc-panel textarea {
+  background-color: var(--anc-fill);
+  border-color: transparent;
+  color: var(--anc-text);
+}
+.anc-panel input:focus,
+.anc-panel select:focus,
+.anc-panel textarea:focus {
+  border-color: var(--anc-at);
+  outline: none;
+}
+
+/* Lo que va dentro de .anc-on-dark usa sus propias variables: nada más que hacer. */

@@ -102,7 +102,7 @@ export default function ImageUpload({
         onClick={openPicker}
         disabled={uploading}
         aria-label={imageUrl ? (isLogo ? "Cambiar logo" : "Cambiar imagen") : isLogo ? "Subir logo" : "Subir imagen"}
-        className={`group relative flex items-center justify-center overflow-hidden rounded-2xl border bg-black/30 transition active:scale-[.99] disabled:opacity-70 ${tileSize} ${
+        className={`group relative flex items-center justify-center overflow-hidden rounded-2xl border bg-[var(--anc-fill)] transition active:scale-[.99] disabled:opacity-70 ${tileSize} ${
           imageUrl
             ? "border-white/15 hover:border-[var(--anc-accent-light)]"
             : "border-dashed border-white/25 hover:border-[var(--anc-accent-light)]"
@@ -124,7 +124,7 @@ export default function ImageUpload({
           </span>
         )}
         {uploading && imageUrl ? (
-          <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-sm font-semibold text-white">
+          <span className="anc-on-dark absolute inset-0 flex items-center justify-center bg-black/60 text-sm font-semibold text-white">
             Subiendo...
           </span>
         ) : null}
