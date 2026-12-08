@@ -18,6 +18,9 @@ export async function definirClave(_prev: ClaveEstado, formData: FormData): Prom
   const supabase = await getSupabase();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
+    // Ya tiene esa misma clave guardada: no hay nada que cambiar y el ingreso único ya la acepta.
+    if (error.code === "same_password") return { ok: true, mensaje: "Esa ya es tu clave actual. Está lista para el ingreso único." };
+    if (error.code === "weak_password") return { ok: false, mensaje: "Supabase considera débil esa clave. Usa una más larga y distinta." };
     return { ok: false, mensaje: "No se pudo guardar la clave. Cierra sesión, vuelve a entrar y prueba de nuevo." };
   }
   return { ok: true, mensaje: "Clave guardada. Ya puedes usarla en el ingreso único." };
