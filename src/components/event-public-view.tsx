@@ -31,11 +31,11 @@ export default function EventPublicView({
   const theme = resolveEventTheme(event.theme, event.accent_color);
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-[var(--anc-bg)] pb-28 text-white">
+    <main className="anc-panel min-h-screen overflow-x-clip bg-[var(--anc-bg)] pb-28 text-[var(--anc-text)]">
       <ScrollReveal />
 
       {/* ---------- Hero fusionado: imagen de fondo + título, datos y compra encima ---------- */}
-      <section className="relative isolate flex min-h-[72svh] items-end overflow-hidden lg:min-h-[calc(100svh-4.5rem)]">
+      <section className="anc-on-dark anc-hero relative isolate flex min-h-[72svh] items-end overflow-hidden lg:min-h-[calc(100svh-4.5rem)]">
         {event.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -58,7 +58,7 @@ export default function EventPublicView({
           className="absolute inset-0 -z-10"
           style={{
             backgroundImage:
-              "linear-gradient(180deg, rgba(29,29,29,.35) 0%, rgba(29,29,29,.15) 28%, rgba(29,29,29,.78) 70%, #1d1d1d 100%)",
+              "linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.15) 28%, rgba(0,0,0,.78) 70%, #000 100%)",
           }}
         />
 
@@ -141,7 +141,7 @@ export default function EventPublicView({
         <div className="min-w-0">
           {event.description ? (
             <div className="reveal">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-[.18em]" style={{ color: theme.from === "#3a3a3a" ? "#a8a8a8" : theme.from }}>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-[var(--anc-at)]">
                 Sobre el evento
               </p>
               <p className="mt-3 max-w-[62ch] whitespace-pre-line text-base leading-7 text-neutral-300">

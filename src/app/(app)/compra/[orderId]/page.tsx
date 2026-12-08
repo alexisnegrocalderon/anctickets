@@ -65,7 +65,8 @@ export default async function CompraPage({
   const showTickets = order.status === "approved" || order.status === "refunded" || order.status === "charged_back";
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 text-[#f5f4f1] sm:py-14">
+    <div className="anc-panel flex flex-1 flex-col bg-[var(--anc-bg)] text-[var(--anc-text)]">
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:py-14">
       <div className="flex items-end gap-3">
         <Tico pose={order.status === "approved" ? "celebra" : "idle"} width={104} motion={order.status === "approved" ? "pop" : "bob"} className="shrink-0" />
         <div className="min-w-0">
@@ -118,7 +119,7 @@ export default async function CompraPage({
         {showTickets ? (
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {tickets.map((ticket) => (
-              <div key={ticket.id} className="rounded-xl border border-white/10 bg-[#0d0d0d] p-4 text-center">
+              <div key={ticket.id} className="rounded-xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4 text-center">
                 <p className="text-sm font-semibold text-[var(--anc-accent-light)]">{ticket.ticket_types?.name}</p>
                 {(() => {
                   const who = attendees.get(attendeeKey(order.id, ticket.ticket_type_id, ticket.seq));
@@ -168,6 +169,7 @@ export default async function CompraPage({
         .
       </p>
     </main>
+    </div>
   );
 }
 

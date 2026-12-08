@@ -94,7 +94,8 @@ export default async function MyTicketsPage({
   const attendees = await readAttendeesForOrders(admin, orders.map((o) => o.id));
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 text-[#f5f4f1] sm:py-14">
+    <div className="anc-panel flex flex-1 flex-col bg-[var(--anc-bg)] text-[var(--anc-text)]">
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:py-14">
       <p className="font-mono text-xs font-bold uppercase tracking-[.2em] text-[var(--anc-accent)]">Tu acceso</p>
       <h1 className="mt-1 text-4xl font-black tracking-tight sm:text-5xl">Mis entradas</h1>
 
@@ -118,6 +119,7 @@ export default async function MyTicketsPage({
         </div>
       )}
     </main>
+    </div>
   );
 }
 
@@ -159,7 +161,7 @@ function OrderCard({ order, highlighted, attendees }: { order: OrderRow; highlig
       {order.status === "approved" || order.status === "refunded" || order.status === "charged_back" ? (
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {tickets.map((ticket) => (
-            <div key={ticket.id} className="rounded-xl border border-white/10 bg-[#0d0d0d] p-4 text-center">
+            <div key={ticket.id} className="rounded-xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4 text-center">
               <p className="text-sm font-semibold text-[var(--anc-accent-light)]">{ticket.ticket_types?.name}</p>
               {(() => {
                 const who = attendees.get(attendeeKey(order.id, ticket.ticket_type_id, ticket.seq));

@@ -1,6 +1,7 @@
 /* =====================================================================
    Diseño nuevo del panel de la productora (estilo Apple, claro y oscuro automático).
-   Todo vive bajo .anc-panel: la portada, la compra y el resto del sitio no cambian.
+   Todo vive bajo .anc-panel: la portada y las páginas de marketing no cambian. La compra
+   (evento, confirmación, Mis entradas) lo usa con la cabecera del evento siempre oscura (.anc-hero).
 
    Cómo funciona: el panel ya usa variables --anc-* (fondo, texto, tarjeta, borde).
    Aquí se redefinen para claro y oscuro según el sistema del dispositivo. Los
@@ -284,3 +285,13 @@ body:has(.anc-panel) {
 }
 
 /* Lo que va dentro de .anc-on-dark usa sus propias variables: nada más que hacer. */
+
+/* Cabecera del evento en la compra: sigue oscura e inmersiva (flyer de fondo) con el
+   titular condensado de marca; el resto de la página pasa a claro/oscuro. */
+.anc-panel .anc-hero h1 {
+  font-family: var(--font-poster), "Arial Narrow", var(--font-geist-sans), sans-serif;
+  font-size: clamp(3rem, 13vw, 8.5rem);
+  line-height: 0.92;
+  text-transform: uppercase;
+  letter-spacing: -0.005em !important;
+}

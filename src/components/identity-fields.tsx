@@ -21,7 +21,7 @@ export type IdentityErrors = Partial<Record<IdentityField, string>>;
 export const EMPTY_IDENTITY: IdentityValues = { fullName: "", documentType: "rut", document: "" };
 
 export const inputClass =
-  "w-full min-w-0 rounded-lg border bg-transparent px-3 py-3 text-base text-[#f5f4f1] placeholder:text-neutral-600 focus:border-[var(--anc-accent)] focus:outline-none sm:text-sm";
+  "w-full min-w-0 rounded-lg border bg-transparent px-3 py-3 text-base text-[var(--anc-text)] placeholder:text-[var(--anc-muted-text)] focus:border-[var(--anc-accent)] focus:outline-none sm:text-sm";
 export const labelClass = "font-mono text-[10px] font-bold uppercase tracking-[.18em] text-neutral-500";
 export const linkButtonClass =
   "inline-flex min-h-11 items-center text-xs font-semibold text-[var(--anc-accent-light)] underline underline-offset-2";

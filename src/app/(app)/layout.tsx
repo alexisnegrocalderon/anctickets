@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import "../panel-theme.css";
 import SiteHeader, { SiteHeaderFallback } from "@/components/site-header";
 
 export default function AppLayout({ children }: { children: ReactNode }) {

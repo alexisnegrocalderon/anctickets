@@ -367,15 +367,15 @@ export default function BuyForm({
         const qty = onSale ? (quantities[tt.id] ?? 0) : 0;
         const last = onSale && isLastTickets(tt);
         const accent = TIER_ACCENTS[index % TIER_ACCENTS.length];
-        const ink = qty > 0 ? accent.ink : "#f5f4f1";
+        const ink = qty > 0 ? accent.ink : "var(--anc-text)";
         const tierStyle = {
           "--tier-accent": accent.base,
           "--tier-accent-light": accent.light,
           "--tier-ink": ink,
-          borderLeftColor: onSale ? accent.base : "rgba(255,255,255,.18)",
+          borderLeftColor: onSale ? accent.base : "var(--anc-border)",
           ...(qty > 0 ? { backgroundColor: accent.base, borderColor: accent.base } : {}),
         } as CSSProperties;
-        const nameColor = qty > 0 ? accent.ink : onSale ? "#f5f4f1" : "#c9c8c4";
+        const nameColor = qty > 0 ? accent.ink : onSale ? "var(--anc-text)" : "var(--anc-text-2)";
         const priceColor = qty > 0 ? accent.ink : undefined;
         const detail = statusDetail(tt, status);
         return (
@@ -384,7 +384,7 @@ export default function BuyForm({
             style={tierStyle}
             data-tier-status={status}
             className={`flex items-center justify-between gap-3 rounded-xl border border-l-4 px-4 py-3.5 transition ${
-              qty > 0 ? "" : onSale ? "border-white/10 bg-[#101010]" : "border-white/10 bg-[#0c0c0c]"
+              qty > 0 ? "" : onSale ? "border-[var(--anc-border)] bg-[var(--anc-surface)]" : "border-[var(--anc-border)] bg-[var(--anc-fill-soft)]"
             }`}
           >
             <div className="min-w-0 flex-1">
@@ -423,7 +423,7 @@ export default function BuyForm({
               >
                 −
               </button>
-              <span key={qty} className="anc-qty-pop w-5 text-center font-black" style={{ color: onSale ? ink : "#8a8985" }}>
+              <span key={qty} className="anc-qty-pop w-5 text-center font-black" style={{ color: onSale ? ink : "var(--anc-muted-text)" }}>
                 {qty}
               </span>
               <button
@@ -452,7 +452,7 @@ export default function BuyForm({
       ) : null}
 
       {(isLoggedIn || guestMode) && totalQty > 0 && (codeOpen || appliedCode || codeInput.trim() || codeMessage) ? (
-        <div className="rounded-xl border border-white/10 bg-[#0d0d0d] p-4">
+        <div className="rounded-xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4">
           <label htmlFor="discount-code" className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-neutral-500">
             Código de descuento
           </label>
@@ -462,13 +462,13 @@ export default function BuyForm({
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
               placeholder="CÓDIGO"
-              className="min-w-0 flex-1 rounded-lg border border-white/15 bg-transparent px-3 py-2 font-mono text-sm uppercase text-[#f5f4f1] placeholder:text-neutral-600 focus:border-[var(--anc-accent)] focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg border border-white/15 bg-transparent px-3 py-2 font-mono text-sm uppercase text-[var(--anc-text)] placeholder:text-[var(--anc-muted-text)] focus:border-[var(--anc-accent)] focus:outline-none"
             />
             <button
               type="button"
               disabled={!codeInput.trim() || codeChecking}
               onClick={() => void validateCode(codeInput.trim().toUpperCase().replace(/\s+/g, ""), cartItems)}
-              className="shrink-0 rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold text-[#f5f4f1] transition hover:border-[var(--anc-accent-light)] disabled:opacity-40"
+              className="shrink-0 rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold text-[var(--anc-text)] transition hover:border-[var(--anc-accent-light)] disabled:opacity-40"
             >
               {codeChecking ? "…" : "Aplicar"}
             </button>
@@ -482,10 +482,10 @@ export default function BuyForm({
       ) : null}
 
       {totalQty > 0 ? (
-        <div className="rounded-xl border border-white/10 bg-[#0d0d0d] p-4 font-mono text-xs text-neutral-400">
+        <div className="rounded-xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4 font-mono text-xs text-neutral-400">
           <div className="flex justify-between">
             <span className="uppercase tracking-wide">Subtotal entradas</span>
-            <span className="text-[#f5f4f1]">${(totals.baseTotal + totals.discountTotal).toLocaleString("es-CL", { maximumFractionDigits: 0 })}</span>
+            <span className="text-[var(--anc-text)]">${(totals.baseTotal + totals.discountTotal).toLocaleString("es-CL", { maximumFractionDigits: 0 })}</span>
           </div>
           {totals.discountTotal > 0 ? (
             <div className="mt-1.5 flex justify-between text-emerald-400">
@@ -496,11 +496,11 @@ export default function BuyForm({
           {!isFree ? (
             <div className="mt-1.5 flex justify-between">
               <span className="uppercase tracking-wide">Cargo por servicio (10%)</span>
-              <span className="text-[#f5f4f1]">${totals.serviceFeeAmount.toLocaleString("es-CL", { maximumFractionDigits: 0 })}</span>
+              <span className="text-[var(--anc-text)]">${totals.serviceFeeAmount.toLocaleString("es-CL", { maximumFractionDigits: 0 })}</span>
             </div>
           ) : null}
-          <div className="mt-3 flex justify-between border-t border-white/10 pt-3 text-sm font-bold text-[#f5f4f1]">
-            <span className="uppercase tracking-wide" style={{ color: "var(--anc-yellow)" }}>Total a pagar</span>
+          <div className="mt-3 flex justify-between border-t border-white/10 pt-3 text-sm font-bold text-[var(--anc-text)]">
+            <span className="uppercase tracking-wide" style={{ color: "var(--anc-text)" }}>Total a pagar</span>
             <span>{isFree ? "Gratis" : `$${totals.totalAmount.toLocaleString("es-CL", { maximumFractionDigits: 0 })}`}</span>
           </div>
         </div>
@@ -538,7 +538,7 @@ export default function BuyForm({
       {error ? <p className="text-sm text-red-400">{error}</p> : null}
 
       {/* Botón principal: grande, de ancho completo y pegado abajo mientras se llena el formulario. */}
-      <div className="sticky bottom-0 z-20 -mx-1 px-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="sticky bottom-0 z-20 -mx-1 bg-gradient-to-t from-[var(--anc-bg)] from-70% to-transparent px-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-5">
         <button
           type="button"
           onClick={handleCheckout}
