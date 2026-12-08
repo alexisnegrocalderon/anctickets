@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getOrganizerProfile, getVerifiedUser } from "@/lib/auth";
 import { getOwnSuspendedAt, SUSPENDED_ACCOUNT_MESSAGE } from "@/lib/suspension";
 import DashboardNav from "@/components/dashboard/dashboard-nav";
-import "./panel-theme.css";
+import "../panel-theme.css";
 
 export default async function DashboardLayout({
   children,

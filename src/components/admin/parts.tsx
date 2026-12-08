@@ -63,7 +63,7 @@ export function SalesBars({ points }: { points: SeriesPoint[] }) {
           return (
             <div key={p.dia} className="flex h-full min-w-0 flex-1 items-end" title={`${diaCorto(p.dia)}: ${clp(p.total)}`}>
               <div
-                className={`w-full rounded-t-[3px] ${last ? "bg-white" : "bg-white/45"}`}
+                className={`w-full rounded-t-[3px] ${last ? "bg-[var(--anc-text)]" : "bg-[var(--anc-muted-text)]"}`}
                 style={{ height: p.total > 0 ? `${pct}%` : "2px", opacity: p.total > 0 ? 1 : 0.25 }}
               />
             </div>
@@ -121,7 +121,7 @@ export function TierReadCard({
         aria-label={`${tier.name}: ${tier.sold_count} de ${tier.quantity} vendidas`}
         className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10"
       >
-        <div className="h-full rounded-full bg-neutral-200" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-[var(--anc-muted-text)]" style={{ width: `${pct}%` }} />
       </div>
       {compact ? null : <p className="mt-2 text-xs text-neutral-400">{tierDatesSummary(tier)}</p>}
     </li>

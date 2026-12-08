@@ -35,7 +35,7 @@ function Chip({ to, active, children }: { to: string; active: boolean; children:
       href={to}
       aria-current={active ? "true" : undefined}
       className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition ${
-        active ? "border-white bg-white text-[var(--anc-ink)]" : "border-white/20 text-white hover:border-white/50"
+        active ? "border-[var(--anc-text)] bg-[var(--anc-text)] text-[var(--anc-bg)]" : "border-white/20 text-white hover:border-white/50"
       }`}
     >
       {children}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getAdminAccess, requireAdmin } from "@/lib/admin";
 import AdminTabs from "@/components/admin/admin-tabs";
 import { LinkButton } from "@/components/dashboard/ui";
+import "../panel-theme.css";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   await requireAdmin();
 
   return (
-    <div className="min-h-dvh bg-[var(--anc-bg)] text-white">
+    <div className="anc-panel min-h-dvh bg-[var(--anc-bg)] text-[var(--anc-text)]">
       <div className="anc-progress" aria-hidden="true" />
       <main className="min-w-0 px-4 pb-12 pt-[calc(1.25rem+env(safe-area-inset-top))] md:px-8 md:pt-8 lg:px-12">
         <div className="mx-auto w-full max-w-6xl">
