@@ -9,7 +9,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import HeroVideo from "@/components/hero-video";
+import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 import Tico from "@/components/tico";
 import { CREATE_EVENT_PATH } from "@/lib/entry-routing";
 import { startGoogle } from "./google-start";
@@ -45,9 +45,8 @@ export default function DoorsScreen() {
   }
 
   return (
-    <main className="doors relative isolate flex min-h-dvh flex-col overflow-hidden bg-[var(--anc-bg)] text-white">
-      <HeroVideo />
-      <div className="doors-scrim" aria-hidden="true" />
+    <main className="doors anc-panel anc-liquid relative isolate flex min-h-dvh flex-col overflow-hidden bg-[var(--anc-bg)] text-white">
+      <LiquidWallpaper />
 
       <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 pt-[calc(env(safe-area-inset-top,0px)+12px)] sm:px-8">
         <Link
@@ -85,7 +84,7 @@ export default function DoorsScreen() {
         </div>
 
         {error ? (
-          <p role="alert" className="rounded-xl bg-black/60 px-4 py-3 text-sm font-semibold text-[#ffb39c]">
+          <p role="alert" className="rounded-xl bg-[var(--anc-bad-bg)] px-4 py-3 text-sm font-semibold text-[var(--anc-bad)]">
             {error}
           </p>
         ) : null}
@@ -178,7 +177,7 @@ export default function DoorsScreen() {
           </Link>
 
           {error ? (
-            <p role="alert" className="text-sm font-semibold text-[#ffb39c]">
+            <p role="alert" className="text-sm font-semibold text-[var(--anc-bad)]">
               {error}
             </p>
           ) : null}

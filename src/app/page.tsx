@@ -8,6 +8,8 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import DoorsScreen from "@/components/doors/doors-screen";
+import "./panel-theme.css";
+import "./public-liquid.css";
 import { getOrganizerProfile, getVerifiedUser } from "@/lib/auth";
 import { SIDE_COOKIE, decideEntry, parseSide } from "@/lib/entry-routing";
 

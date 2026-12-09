@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getAdminAccess, requireAdmin } from "@/lib/admin";
-import AdminTabs from "@/components/admin/admin-tabs";
-import { LinkButton } from "@/components/dashboard/ui";
+import Link from "next/link";
+import DashboardNav from "@/components/dashboard/dashboard-nav";
 import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 import "../../panel-theme.css";
 
@@ -25,27 +25,29 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   await requireAdmin();
 
   return (
-    <div className="anc-panel anc-liquid min-h-dvh bg-[var(--anc-bg)] text-[var(--anc-text)]">
+    <div className="anc-panel anc-liquid min-h-dvh bg-[var(--anc-bg)] text-[var(--anc-text)] md:flex">
       <LiquidWallpaper />
       <div className="anc-progress" aria-hidden="true" />
-      <main className="min-w-0 px-4 pb-12 pt-[calc(1.25rem+env(safe-area-inset-top))] md:px-8 md:pt-8 lg:px-12">
-        <div className="mx-auto w-full max-w-6xl">
-          <header className="mb-5 flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <span className="lg inline-flex items-center rounded-full px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[.18em] text-white">
-                Admin
-              </span>
-              <h1 className="mt-2 text-[clamp(1.9rem,8vw,2.75rem)] uppercase leading-[.98] text-white">
-                Administración ANC
-              </h1>
-            </div>
-            <LinkButton href="/dashboard/events" className="shrink-0">
-              Mi panel
-            </LinkButton>
-          </header>
-          <AdminTabs />
-          {children}
-        </div>
+      <DashboardNav area="admin" />
+      <main className="relative min-w-0 flex-1 px-4 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] md:px-8 md:pb-12 md:pt-10 lg:px-12">
+        {/* Celular: Seguridad y «Mi panel» van en el botón ANC (la barra inferior lleva lo diario). */}
+        <details className="anc-admin-menu absolute right-4 top-[calc(1.25rem+env(safe-area-inset-top))] z-30 md:hidden">
+          <summary
+            aria-label="Tu cuenta: Seguridad y Mi panel"
+            className="anc-fab anc-on-dark grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full text-[12px] font-extrabold text-white [&::-webkit-details-marker]:hidden"
+          >
+            ANC
+          </summary>
+          <div className="lg absolute right-0 mt-2 flex w-48 flex-col overflow-hidden rounded-2xl p-1.5">
+            <Link href="/admin/seguridad" className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold">
+              Seguridad
+            </Link>
+            <Link href="/dashboard" className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold">
+              Mi panel de productora
+            </Link>
+          </div>
+        </details>
+        <div className="anc-admin-content mx-auto w-full max-w-6xl">{children}</div>
       </main>
     </div>
   );

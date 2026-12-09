@@ -14,6 +14,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { serverClock } from "@/lib/tiers";
 import { readCheckoutModes } from "@/lib/checkout-mode";
+import "../public-liquid.css";
 
 export const metadata: Metadata = {
   title: "Próximos eventos — ANC Tickets",

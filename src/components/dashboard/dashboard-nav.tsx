@@ -48,26 +48,52 @@ const BOTTOM: (NavItem | "fab")[] = [HOME, EVENTS, "fab", TICKETS, ACCOUNT];
 /** Tablet y escritorio: todos los destinos. */
 const SIDE: NavItem[] = [HOME, EVENTS, NEW, TICKETS, SCAN, ACCOUNT];
 
-export default function DashboardNav() {
+/* ---------- Administración: mismas reglas, otros destinos ---------- */
+const ADMIN_HOME: NavItem = { label: "Inicio", href: "/admin", icon: HomeIcon, match: (path) => path === "/admin" };
+const ADMIN_ORGS: NavItem = {
+  label: "Productoras",
+  href: "/admin/productoras",
+  icon: BuildingIcon,
+  match: (path) => path.startsWith("/admin/productoras") || path.startsWith("/admin/eventos"),
+};
+const ADMIN_SEARCH: NavItem = { label: "Buscar", href: "/admin/productoras?buscar=1", icon: SearchIcon, match: () => false };
+const ADMIN_INTEREST: NavItem = { label: "Interés", href: "/admin/interes", icon: HeartIcon, match: (path) => path.startsWith("/admin/interes") };
+const ADMIN_HEALTH: NavItem = { label: "Salud", href: "/admin/salud", icon: PulseIcon, match: (path) => path.startsWith("/admin/salud") };
+const ADMIN_SECURITY: NavItem = { label: "Seguridad", href: "/admin/seguridad", icon: ShieldIcon, match: (path) => path.startsWith("/admin/seguridad") };
+const ADMIN_PANEL: NavItem = { label: "Mi panel", href: "/dashboard", icon: UserIcon, match: () => false };
+
+const AREAS = {
+  producer: { label: "Panel del productor", bottom: BOTTOM, side: SIDE, fab: { item: SCAN, label: "Abrir escáner", icon: ScanIcon } },
+  admin: {
+    label: "Administración",
+    bottom: [ADMIN_HOME, ADMIN_ORGS, "fab", ADMIN_INTEREST, ADMIN_HEALTH] as (NavItem | "fab")[],
+    side: [ADMIN_HOME, ADMIN_ORGS, ADMIN_SEARCH, ADMIN_INTEREST, ADMIN_HEALTH, ADMIN_SECURITY, ADMIN_PANEL],
+    fab: { item: ADMIN_SEARCH, label: "Buscar productora", icon: SearchIcon },
+  },
+} as const;
+
+export default function DashboardNav({ area = "producer" }: { area?: keyof typeof AREAS }) {
   const pathname = usePathname();
   // auto: riel en tablet, abierta en escritorio. "open"/"closed": el usuario decidió.
   const [mode, setMode] = useState<"auto" | "open" | "closed">("auto");
+  const config = AREAS[area];
+  const Fab = config.fab.icon;
 
   return (
     <>
       {/* Barra inferior (celular) */}
       <nav
-        aria-label="Panel del productor"
+        aria-label={config.label}
         className="anc-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-[var(--anc-border)] bg-[var(--anc-bg)]/92 backdrop-blur-xl md:hidden"
       >
         <ul className="mx-auto grid max-w-md grid-cols-5 items-center">
-          {BOTTOM.map((item) => {
+          {config.bottom.map((item) => {
             if (item === "fab") {
               return (
                 <li key="fab" className="flex justify-center">
-                  <Link href={SCAN.href} aria-label="Abrir escáner" className="anc-nav-item group block">
+                  <Link href={config.fab.item.href} aria-label={config.fab.label} className="anc-nav-item group block">
                     <span className="anc-fab anc-on-dark anc-nav-press flex h-14 w-14 items-center justify-center rounded-full bg-[var(--anc-btn)] text-white">
-                      <ScanIcon className="h-7 w-7" />
+                      <Fab className="h-7 w-7" />
                     </span>
                   </Link>
                 </li>
@@ -96,16 +122,16 @@ export default function DashboardNav() {
         data-mode={mode === "auto" ? "auto" : mode}
       >
         <div className="flex h-20 items-center gap-2 px-5">
-          <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label="ANC Tickets, inicio">
+          <Link href={area === "admin" ? "/admin" : "/"} className="flex min-w-0 items-center gap-2.5" aria-label="ANC Tickets, inicio">
             <Image src="/anc-mark.png" alt="" width={30} height={30} priority className="shrink-0" />
             <span className="anc-side-label truncate font-display text-xl uppercase text-white">
-              ANC <span className="text-[var(--anc-vermilion)]">Tickets</span>
+              ANC <span className="text-[var(--anc-vermilion)]">{area === "admin" ? "Admin" : "Tickets"}</span>
             </span>
           </Link>
         </div>
 
-        <nav aria-label="Panel del productor" className="flex flex-1 flex-col gap-1 px-3 py-2">
-          {SIDE.map(({ label, href, icon: Icon, match }) => {
+        <nav aria-label={config.label} className="flex flex-1 flex-col gap-1 px-3 py-2">
+          {config.side.map(({ label, href, icon: Icon, match }) => {
             const active = match(pathname);
             return (
               <Link
@@ -248,6 +274,48 @@ function ChevronIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden="true">
       <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function BuildingIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
+      <path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function SearchIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4 4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function HeartIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function PulseIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden="true">
+      <path d="M3 12h4l2.5-6 5 12 2.5-6H21" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ShieldIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
+      <path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6l-7-2.5Z" strokeLinejoin="round" />
+      <path d="m9 12 2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

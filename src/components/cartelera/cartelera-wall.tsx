@@ -387,7 +387,7 @@ export default function CarteleraWall({
     new Intl.DateTimeFormat("es-CL", { timeZone: "UTC", ...opts }).format(new Date(`${day}T12:00:00Z`)).replace(".", "");
 
   return (
-    <main className="cw-app">
+    <main className="cw-app anc-cw">
       <div className="cw-top">
         <Link href="/" className="cw-logo cw-glass" aria-label="ANC Tickets, inicio">
           ANC

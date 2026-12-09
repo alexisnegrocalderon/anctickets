@@ -1,0 +1,27 @@
+/* Escáner de puerta con el estilo Liquid Glass, siempre oscuro (se usa de noche y con
+   la cámara): fondo B casi negro con la esquina naranja y paneles de vidrio oscuro.
+   Solo cambia la apariencia; el funcionamiento del escáner no se toca. */
+.anc-scan.anc-scan {
+  background:
+    radial-gradient(75vmax 65vmax at 105% -5%, rgba(255, 90, 20, 0.6) 0%, rgba(255, 106, 31, 0.26) 30%, transparent 62%),
+    radial-gradient(60vmax 50vmax at -10% 105%, rgba(255, 120, 50, 0.18), transparent 60%),
+    #0b0a12;
+  background-attachment: fixed;
+}
+.anc-scan > header {
+  background: rgba(20, 18, 28, 0.62);
+  border-color: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(22px) saturate(190%);
+}
+.anc-scan .bg-\[\#101010\] {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(22px) saturate(190%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 24px 50px -24px rgba(0, 0, 0, 0.8);
+}
+.anc-scan .rounded-2xl.border.bg-black {
+  border-color: rgba(255, 255, 255, 0.16);
+  border-radius: 1.5rem;
+}

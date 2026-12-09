@@ -35,7 +35,7 @@ function Chip({ to, active, children }: { to: string; active: boolean; children:
       href={to}
       aria-current={active ? "true" : undefined}
       className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition ${
-        active ? "border-[var(--anc-text)] bg-[var(--anc-text)] text-[var(--anc-bg)]" : "border-white/20 text-white hover:border-white/50"
+        active ? "anc-fab anc-on-dark border-transparent text-white" : "lg border-transparent text-white"
       }`}
     >
       {children}
@@ -55,13 +55,22 @@ function Badges({ o }: { o: AdminOrganizerRow }) {
 export default async function AdminOrganizersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[]; f?: string | string[]; o?: string | string[]; borrada?: string | string[]; archivos?: string | string[] }>;
+  searchParams: Promise<{
+    q?: string | string[];
+    f?: string | string[];
+    o?: string | string[];
+    borrada?: string | string[];
+    archivos?: string | string[];
+    buscar?: string | string[];
+  }>;
 }) {
   await requireAdmin();
   const sp = await searchParams;
   const { q, filter, order } = parseOrganizerQuery(sp);
   const deletedName = (Array.isArray(sp.borrada) ? sp.borrada[0] : sp.borrada)?.trim().slice(0, 80) || null;
   const filesPending = (Array.isArray(sp.archivos) ? sp.archivos[0] : sp.archivos) === "pendiente";
+  // El botón Buscar de la barra inferior llega con ?buscar=1: el cursor va directo al buscador.
+  const focusSearch = (Array.isArray(sp.buscar) ? sp.buscar[0] : sp.buscar) === "1";
   const [orgs, signIns] = await Promise.all([getOrganizerRows(), getLastSignIns()]);
   const now = serverClock();
 
@@ -103,6 +112,7 @@ export default async function AdminOrganizersPage({
           defaultValue={q}
           maxLength={80}
           placeholder="Buscar por nombre o correo"
+          autoFocus={focusSearch}
           aria-label="Buscar por nombre o correo"
           autoComplete="off"
           className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-transparent px-3.5 py-2 text-base text-white placeholder:text-neutral-500 transition focus:border-[var(--anc-accent)] focus:outline-none sm:text-sm"
@@ -141,44 +151,39 @@ export default async function AdminOrganizersPage({
         </p>
       ) : (
         <>
-          {/* Celular: tarjetas */}
-          <ul className="mt-5 flex flex-col gap-3 md:hidden">
-            {shown.map((o) => (
-              <li key={o.id}>
-                <Link
-                  href={`/admin/productoras/${o.id}`}
-                  className="block rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4 transition active:scale-[.99]"
-                >
-                  <p className="break-words text-lg font-semibold text-white">{o.organizer_name ?? "Sin nombre"}</p>
-                  <p className="mt-0.5 break-all text-sm text-[var(--anc-muted-text)]">{o.email ?? "Sin correo"}</p>
-                  <div className="mt-2.5">
-                    <Badges o={o} />
-                  </div>
-                  <dl className="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-3.5 text-sm">
-                    <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Eventos</dt>
-                      <dd className="text-white">
-                        {int(o.eventos_total)} <span className="text-neutral-400">({int(o.eventos_publicados)} publ.)</span>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Último acceso</dt>
-                      <dd className="text-white">{access(o.id)}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Ventas</dt>
-                      <dd className="font-semibold text-white">{clp(o.venta_base)}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Comisión ANC</dt>
-                      <dd className="font-semibold text-white">{clp(o.comision_anc)}</dd>
-                    </div>
-                  </dl>
-                </Link>
-              </li>
-            ))}
+          {/* Celular: filas compactas de vidrio (nombre, estado y ventas a la vista) */}
+          <ul className="mt-4 flex flex-col gap-2 md:hidden">
+            {shown.map((o) => {
+              const label = o.organizer_name ?? "Sin nombre";
+              return (
+                <li key={o.id}>
+                  <Link href={`/admin/productoras/${o.id}`} className="lg flex items-center gap-3 rounded-[20px] p-3 transition active:scale-[.99]">
+                    <span
+                      aria-hidden="true"
+                      className={`anc-on-dark grid h-10 w-10 shrink-0 place-items-center rounded-[13px] text-[15px] font-extrabold text-white ${
+                        o.suspended_at ? "bg-[#636366]" : o.mp_connected ? "anc-fab" : "bg-[#8e8e93]"
+                      }`}
+                    >
+                      {label.trim().charAt(0).toUpperCase() || "?"}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14.5px] font-bold text-white">{label}</span>
+                      <span className="mt-1 flex min-w-0 items-center gap-1.5">
+                        <Badges o={o} />
+                      </span>
+                      <span className="mt-1 block truncate text-[11.5px] text-[var(--anc-muted-text)]">
+                        {int(o.eventos_total)} {o.eventos_total === 1 ? "evento" : "eventos"} · {access(o.id)}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right">
+                      <span className="block text-[14px] font-bold text-white">{clp(o.venta_base)}</span>
+                      <span className="block text-[11px] text-[var(--anc-muted-text)]">com. {clp(o.comision_anc)}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
-
           {/* Escritorio: tabla */}
           <div className="mt-5 hidden overflow-hidden rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] md:block">
             <table className="w-full table-fixed text-left text-sm">

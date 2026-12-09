@@ -6,9 +6,10 @@ import { getDeletePreview, getOrganizerDetail } from "@/lib/admin-data";
 import { buildBlockers } from "@/lib/admin-delete";
 import { aggregateByEvent, aggregateOrders } from "@/lib/admin-stats";
 import { clp, fechaChile, fechaHoraChile, haceCuanto, int } from "@/lib/admin-format";
-import { Badge, Card } from "@/components/dashboard/ui";
+import { Badge } from "@/components/dashboard/ui";
 import { EventStatusBadge, SectionTitle, StatTile, TierReadCard } from "@/components/admin/parts";
 import SuspendControl from "@/components/admin/suspend-control";
+import HomeStack, { type HomeStackItem } from "@/components/dashboard/home-stack";
 import DeleteControl from "@/components/admin/delete-control";
 
 export const dynamic = "force-dynamic";
@@ -43,9 +44,152 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
   const mpSoon = expiresTs !== null && !mpExpired && expiresTs < now + MP_WARN_DAYS * 86_400_000;
   const mpDaysLeft = expiresTs !== null ? Math.ceil((expiresTs - now) / 86_400_000) : null;
 
+  const cuentaBody = (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <div className="rounded-2xl bg-[var(--anc-fill)] p-4">
+        <h3 className="text-xl uppercase text-white">Mercado Pago</h3>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Badge tone={profile.mp_connected ? "success" : "neutral"}>{profile.mp_connected ? "Conectada" : "Sin conectar"}</Badge>
+          {mpExpired ? <Badge tone="danger">Autorización vencida</Badge> : null}
+          {mpSoon ? <Badge tone="danger">Vence pronto</Badge> : null}
+        </div>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+          <dt className="text-[var(--anc-muted-text)]">Cuenta MP</dt>
+          <dd className="break-all text-white">{mp.mpUserId ?? "—"}</dd>
+          <dt className="text-[var(--anc-muted-text)]">Vigencia</dt>
+          <dd className="text-white">
+            {mp.expiresAt ? (
+              <>
+                hasta el {fechaChile(mp.expiresAt)}
+                {mpDaysLeft !== null ? (
+                  <span className="text-neutral-400">
+                    {" "}
+                    ({mpDaysLeft >= 0 ? `quedan ${mpDaysLeft} d` : `venció hace ${Math.abs(mpDaysLeft)} d`})
+                  </span>
+                ) : null}
+              </>
+            ) : mp.linked ? (
+              "sin fecha de vencimiento"
+            ) : (
+              "—"
+            )}
+          </dd>
+        </dl>
+      </div>
+      <div className="rounded-2xl bg-[var(--anc-fill)] p-4">
+        <h3 className="text-xl uppercase text-white">Datos</h3>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+          <dt className="text-[var(--anc-muted-text)]">Nombre de cuenta</dt>
+          <dd className="break-words text-white">{profile.full_name ?? "—"}</dd>
+          <dt className="text-[var(--anc-muted-text)]">Alta</dt>
+          <dd className="text-white">{fechaChile(profile.created_at)}</dd>
+          <dt className="text-[var(--anc-muted-text)]">Último acceso</dt>
+          <dd className="text-white">{d.lastSignIn ? `${fechaHoraChile(d.lastSignIn)} (${haceCuanto(d.lastSignIn, now)})` : "—"}</dd>
+          <dt className="text-[var(--anc-muted-text)]">Embajadores</dt>
+          <dd className="text-white">{int(d.ambassadorCount)}</dd>
+          <dt className="text-[var(--anc-muted-text)]">Códigos de descuento</dt>
+          <dd className="text-white">{int(d.discountCodeCount)}</dd>
+          <dt className="text-[var(--anc-muted-text)]">Staff de puerta</dt>
+          <dd className="text-white">{int(d.staffCount)}</dd>
+        </dl>
+      </div>
+    </div>
+  );
+  const eventosBody =
+    d.events.length === 0 ? (
+      <p className="rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-5 text-sm text-[var(--anc-muted-text)]">
+        Esta productora aún no crea eventos.
+      </p>
+    ) : (
+      <ul className="grid gap-3 lg:grid-cols-2">
+        {d.events.map((ev) => {
+          const t = byEvent.get(ev.id);
+          const tk = d.tickets.get(ev.id);
+          return (
+            <li key={ev.id} className="min-w-0 rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="break-words text-lg font-semibold text-white">{ev.title}</p>
+                  <p className="text-sm text-[var(--anc-muted-text)]">{fechaHoraChile(ev.event_date)}</p>
+                </div>
+                <EventStatusBadge status={ev.status} />
+              </div>
+              <dl className="mt-3 grid grid-cols-3 gap-3 text-sm">
+                <div>
+                  <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Ventas</dt>
+                  <dd className="font-semibold text-white">{clp(t?.ventaBase ?? 0)}</dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Comisión</dt>
+                  <dd className="font-semibold text-white">{clp(t?.comisionAnc ?? 0)}</dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Ingresos</dt>
+                  <dd className="font-semibold text-white">
+                    {int(tk?.used ?? 0)}/{int(tk?.issued ?? 0)}
+                  </dd>
+                </div>
+              </dl>
+              {ev.tiers.length > 0 ? (
+                <ul className="mt-3 flex flex-col gap-2">
+                  {ev.tiers
+                    .slice()
+                    .sort((a, b) => a.created_at.localeCompare(b.created_at))
+                    .map((tier) => (
+                      <TierReadCard key={tier.id} tier={tier} now={now} compact />
+                    ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-neutral-400">Sin tandas.</p>
+              )}
+              <Link
+                href={`/admin/eventos/${ev.id}`}
+                className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--anc-accent-light)] hover:underline"
+              >
+                Ver como la productora (solo lectura) →
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  const auditBody =
+    d.audit.length === 0 ? (
+      <p className="text-sm text-[var(--anc-muted-text)]">Sin cambios de estado registrados.</p>
+    ) : (
+      <ul className="flex flex-col divide-y divide-white/10 rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] px-4">
+        {d.audit.map((a) => {
+          const reason = (a.detail as { reason?: string; previous_reason?: string | null }).reason;
+          return (
+            <li key={a.id} className="py-3 text-sm">
+              <p className="text-white">
+                {a.action === "organizer.suspend" ? "Suspendida" : a.action === "organizer.reactivate" ? "Reactivada" : a.action}
+                <span className="text-[var(--anc-muted-text)]"> · {fechaHoraChile(a.created_at)}</span>
+              </p>
+              <p className="break-all text-xs text-[var(--anc-muted-text)]">por {a.admin_email}</p>
+              {reason ? <p className="mt-0.5 break-words text-neutral-300">Motivo: {reason}</p> : null}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  const mpSummary = !profile.mp_connected ? "Sin conectar" : mpExpired ? "Vencida" : mpSoon ? "Vence pronto" : "Conectada";
+  const published = d.events.filter((e) => e.status === "published").length;
+  const sections: HomeStackItem[] = [
+    { id: "eventos", title: "Eventos", summary: `${int(d.events.length)} · ${int(published)} publicados`, icon: <Glyph d="m12 4 2.3 4.9 5.2.6-3.9 3.6 1.1 5.2L12 15.6l-4.7 2.7 1.1-5.2-3.9-3.6 5.2-.6Z" />, content: eventosBody },
+    { id: "cuenta", title: "Cuenta y Mercado Pago", summary: mpSummary, icon: <Glyph d="M4 7h16v10H4zM4 11h16" />, content: cuentaBody },
+    {
+      id: "auditoria",
+      title: "Auditoría",
+      summary: d.audit.length === 0 ? "Sin cambios" : `${int(d.audit.length)} ${d.audit.length === 1 ? "cambio" : "cambios"}`,
+      icon: <Glyph d="M6 6h12M6 12h12M6 18h8" />,
+      content: auditBody,
+    },
+  ];
+
   return (
     <div>
-      <Link href="/admin/productoras" className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--anc-muted-text)] hover:text-white">
+      <Link href="/admin/productoras" className="lg inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-[var(--anc-muted-text)] hover:text-white">
         ← Productoras
       </Link>
 
@@ -81,138 +225,9 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
         <StatTile label="Cortesías" value={int(totals.cortesias)} sub={`Descuentos dados ${clp(totals.descuentos)}`} />
       </div>
 
-      <SectionTitle>Cuenta</SectionTitle>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <h3 className="text-xl uppercase text-white">Mercado Pago</h3>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <Badge tone={profile.mp_connected ? "success" : "neutral"}>{profile.mp_connected ? "Conectada" : "Sin conectar"}</Badge>
-            {mpExpired ? <Badge tone="danger">Autorización vencida</Badge> : null}
-            {mpSoon ? <Badge tone="danger">Vence pronto</Badge> : null}
-          </div>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-            <dt className="text-[var(--anc-muted-text)]">Cuenta MP</dt>
-            <dd className="break-all text-white">{mp.mpUserId ?? "—"}</dd>
-            <dt className="text-[var(--anc-muted-text)]">Vigencia</dt>
-            <dd className="text-white">
-              {mp.expiresAt ? (
-                <>
-                  hasta el {fechaChile(mp.expiresAt)}
-                  {mpDaysLeft !== null ? (
-                    <span className="text-neutral-400">
-                      {" "}
-                      ({mpDaysLeft >= 0 ? `quedan ${mpDaysLeft} d` : `venció hace ${Math.abs(mpDaysLeft)} d`})
-                    </span>
-                  ) : null}
-                </>
-              ) : mp.linked ? (
-                "sin fecha de vencimiento"
-              ) : (
-                "—"
-              )}
-            </dd>
-          </dl>
-        </Card>
-        <Card>
-          <h3 className="text-xl uppercase text-white">Datos</h3>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-            <dt className="text-[var(--anc-muted-text)]">Nombre de cuenta</dt>
-            <dd className="break-words text-white">{profile.full_name ?? "—"}</dd>
-            <dt className="text-[var(--anc-muted-text)]">Alta</dt>
-            <dd className="text-white">{fechaChile(profile.created_at)}</dd>
-            <dt className="text-[var(--anc-muted-text)]">Último acceso</dt>
-            <dd className="text-white">{d.lastSignIn ? `${fechaHoraChile(d.lastSignIn)} (${haceCuanto(d.lastSignIn, now)})` : "—"}</dd>
-            <dt className="text-[var(--anc-muted-text)]">Embajadores</dt>
-            <dd className="text-white">{int(d.ambassadorCount)}</dd>
-            <dt className="text-[var(--anc-muted-text)]">Códigos de descuento</dt>
-            <dd className="text-white">{int(d.discountCodeCount)}</dd>
-            <dt className="text-[var(--anc-muted-text)]">Staff de puerta</dt>
-            <dd className="text-white">{int(d.staffCount)}</dd>
-          </dl>
-        </Card>
+      <div className="mt-4">
+        <HomeStack items={sections} initial="eventos" desktopOpen />
       </div>
-
-      <SectionTitle aside={<span className="pb-1 text-sm text-[var(--anc-muted-text)]">{int(d.events.length)} en total</span>}>
-        Eventos
-      </SectionTitle>
-      {d.events.length === 0 ? (
-        <p className="rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-5 text-sm text-[var(--anc-muted-text)]">
-          Esta productora aún no crea eventos.
-        </p>
-      ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
-          {d.events.map((ev) => {
-            const t = byEvent.get(ev.id);
-            const tk = d.tickets.get(ev.id);
-            return (
-              <li key={ev.id} className="min-w-0 rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="break-words text-lg font-semibold text-white">{ev.title}</p>
-                    <p className="text-sm text-[var(--anc-muted-text)]">{fechaHoraChile(ev.event_date)}</p>
-                  </div>
-                  <EventStatusBadge status={ev.status} />
-                </div>
-                <dl className="mt-3 grid grid-cols-3 gap-3 text-sm">
-                  <div>
-                    <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Ventas</dt>
-                    <dd className="font-semibold text-white">{clp(t?.ventaBase ?? 0)}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Comisión</dt>
-                    <dd className="font-semibold text-white">{clp(t?.comisionAnc ?? 0)}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Ingresos</dt>
-                    <dd className="font-semibold text-white">
-                      {int(tk?.used ?? 0)}/{int(tk?.issued ?? 0)}
-                    </dd>
-                  </div>
-                </dl>
-                {ev.tiers.length > 0 ? (
-                  <ul className="mt-3 flex flex-col gap-2">
-                    {ev.tiers
-                      .slice()
-                      .sort((a, b) => a.created_at.localeCompare(b.created_at))
-                      .map((tier) => (
-                        <TierReadCard key={tier.id} tier={tier} now={now} compact />
-                      ))}
-                  </ul>
-                ) : (
-                  <p className="mt-3 text-sm text-neutral-400">Sin tandas.</p>
-                )}
-                <Link
-                  href={`/admin/eventos/${ev.id}`}
-                  className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--anc-accent-light)] hover:underline"
-                >
-                  Ver como la productora (solo lectura) →
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      <SectionTitle>Auditoría</SectionTitle>
-      {d.audit.length === 0 ? (
-        <p className="text-sm text-[var(--anc-muted-text)]">Sin cambios de estado registrados.</p>
-      ) : (
-        <ul className="flex flex-col divide-y divide-white/10 rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] px-4">
-          {d.audit.map((a) => {
-            const reason = (a.detail as { reason?: string; previous_reason?: string | null }).reason;
-            return (
-              <li key={a.id} className="py-3 text-sm">
-                <p className="text-white">
-                  {a.action === "organizer.suspend" ? "Suspendida" : a.action === "organizer.reactivate" ? "Reactivada" : a.action}
-                  <span className="text-[var(--anc-muted-text)]"> · {fechaHoraChile(a.created_at)}</span>
-                </p>
-                <p className="break-all text-xs text-[var(--anc-muted-text)]">por {a.admin_email}</p>
-                {reason ? <p className="mt-0.5 break-words text-neutral-300">Motivo: {reason}</p> : null}
-              </li>
-            );
-          })}
-        </ul>
-      )}
 
       <section aria-labelledby="zona-peligro" className="mt-10 rounded-2xl border border-red-500/30 bg-red-500/[.04] p-4">
         <h3 id="zona-peligro" className="text-xl uppercase text-red-300">
@@ -273,5 +288,13 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
         )}
       </section>
     </div>
+  );
+}
+
+function Glyph({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]" aria-hidden="true">
+      <path d={d} />
+    </svg>
   );
 }

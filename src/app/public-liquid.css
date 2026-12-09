@@ -1,0 +1,389 @@
+/* =====================================================================
+   Páginas públicas (puertas de la raíz, /productores y /eventos) con el estilo
+   Liquid Glass del panel: fondo B, vidrio claro u oscuro según el dispositivo.
+   Se activa con .anc-panel.anc-liquid en el <main> de cada página; aquí se pasan
+   las clases propias de la portada (brand.css / neon.css) a las variables --anc-*.
+   Lo que es un celular de demostración (.ph) queda oscuro como un teléfono real.
+   ===================================================================== */
+
+/* Textos blancos con transparencia → tonos del tema. */
+.anc-panel.anc-liquid .text-white\/95,
+.anc-panel.anc-liquid .text-white\/90,
+.anc-panel.anc-liquid .text-white\/85 {
+  color: var(--anc-text-2);
+}
+.anc-panel.anc-liquid .text-white\/80,
+.anc-panel.anc-liquid .text-white\/75,
+.anc-panel.anc-liquid .text-white\/70,
+.anc-panel.anc-liquid .text-white\/60 {
+  color: var(--anc-muted-text);
+}
+.anc-panel.anc-liquid .bg-black\/30,
+.anc-panel.anc-liquid .bg-black\/40 {
+  background-color: var(--anc-fill);
+}
+.anc-panel.anc-liquid [class*="text-shadow"],
+.anc-panel.anc-liquid .doors-title {
+  text-shadow: none;
+}
+.anc-panel.anc-liquid {
+  --doors-yellow: var(--anc-at);
+}
+
+/* Cristal de la portada → vidrio líquido. */
+.anc-liquid .glass,
+.anc-liquid .hdr,
+.anc-liquid .marq-pill,
+.anc-liquid .ibar {
+  background: linear-gradient(155deg, var(--anc-surface), var(--anc-surface-2) 55%, var(--anc-surface));
+  border: 1px solid var(--anc-border);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--anc-shadow);
+  color: var(--anc-text);
+}
+.anc-liquid .hdr {
+  background: var(--lg-bar);
+}
+.anc-liquid .glass::before,
+.anc-liquid .gbtn::before {
+  display: none;
+}
+.anc-liquid .glass::after,
+.anc-liquid .gbtn::after {
+  background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 0%), var(--lg-hl), transparent 65%);
+  opacity: 0;
+}
+.anc-liquid .hdr-cta {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ff6a2e, #e2400c);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 22px -12px rgba(232, 64, 12, 0.9);
+}
+.anc-liquid .hdr-cta:hover {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ff7a40, #e94a14);
+}
+.anc-liquid .marq-pill {
+  color: var(--anc-text-2);
+}
+
+/* Botones de cristal: el primario va en bermellón; el resto, vidrio con texto del tema. */
+.anc-liquid .gbtn {
+  border: 1px solid var(--anc-border);
+  background: var(--anc-surface);
+  color: var(--anc-text);
+  text-shadow: none;
+  box-shadow: var(--anc-shadow);
+}
+.anc-liquid .gbtn--primary,
+.anc-panel.anc-liquid .neon,
+.anc-liquid .neon {
+  border: 0;
+  background: linear-gradient(180deg, #ff6a2e, #e2400c);
+  color: #fff;
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 26px -12px rgba(232, 64, 12, 0.9);
+}
+.anc-liquid .neon::before {
+  display: none;
+}
+
+/* Puertas de la raíz. */
+.anc-liquid .doors-enter {
+  color: var(--anc-text-2);
+}
+.anc-liquid .doors-enter:hover {
+  color: var(--anc-text);
+}
+.anc-liquid .door,
+.anc-liquid .door--events,
+.anc-liquid .door--producer {
+  border: 1px solid var(--anc-border);
+  background: linear-gradient(155deg, var(--anc-surface), var(--anc-surface-2) 55%, var(--anc-surface));
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--anc-shadow);
+  color: var(--anc-text);
+  text-shadow: none;
+}
+.anc-liquid .door::before {
+  display: none;
+}
+.anc-liquid .door:focus-visible,
+.anc-liquid .path:focus-visible {
+  outline-color: var(--anc-vermilion);
+}
+.anc-liquid .door-title {
+  font-size: clamp(1.5rem, 6.5vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.anc-liquid .door-text {
+  color: var(--anc-muted-text);
+}
+.anc-liquid .door--events .door-foot,
+.anc-liquid .door--producer .door-foot {
+  color: var(--anc-text);
+}
+.anc-liquid .door--events .door-arrow,
+.anc-liquid .door--producer .door-arrow {
+  background: linear-gradient(180deg, #ff6a2e, #e2400c);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 20px -10px rgba(232, 64, 12, 0.9);
+}
+.anc-liquid .door-chip {
+  border-color: transparent;
+  background: var(--anc-fill);
+  color: var(--anc-text-2);
+}
+.anc-liquid .doors-title {
+  font-size: clamp(2.3rem, 10.5vw, 4.4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* Hoja "Soy productor". */
+.anc-liquid .doors-sheet {
+  background: var(--lg-bar);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  color: var(--anc-text);
+  border: 1px solid var(--anc-border);
+  box-shadow: var(--anc-shadow);
+}
+.anc-liquid .doors-sheet::backdrop {
+  background: rgba(0, 0, 0, 0.28);
+}
+.anc-liquid .doors-sheet-grip {
+  background: var(--lg-track);
+}
+.anc-liquid .doors-sheet-close {
+  background: var(--anc-fill);
+  color: var(--anc-text);
+}
+.anc-liquid .doors-sheet h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.anc-liquid .path {
+  border-color: var(--anc-border-dark);
+  background: var(--anc-fill-soft);
+  color: var(--anc-text);
+}
+.anc-liquid .path:hover {
+  background: var(--anc-fill);
+}
+.anc-liquid .path--fast {
+  border: 1px solid rgba(252, 76, 19, 0.45);
+  background: rgba(252, 76, 19, 0.1);
+  box-shadow: none;
+  color: var(--anc-text);
+  text-shadow: none;
+}
+.anc-liquid .path--fast::before {
+  display: none;
+}
+.anc-liquid .path-icon {
+  background: var(--anc-fill);
+}
+.anc-liquid .path-icon--fast {
+  background: linear-gradient(180deg, #ff6a2e, #e2400c);
+}
+.anc-liquid .path-text {
+  color: var(--anc-muted-text);
+}
+.anc-liquid .side-switch {
+  background: var(--anc-fill);
+  border-color: transparent;
+}
+.anc-liquid .side-switch-opt {
+  color: var(--anc-text-2);
+}
+.anc-liquid .side-switch-opt[data-on] {
+  background: linear-gradient(180deg, #ff6a2e, #e2400c);
+  color: #fff;
+}
+
+/* /productores: beneficios, funciones, calculadora, barra de instalación. */
+.anc-liquid .benefit-num,
+.anc-liquid .benefit-title {
+  color: var(--anc-text);
+}
+.anc-liquid .benefit-num {
+  font-family: inherit;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+.anc-liquid .benefit-text {
+  color: var(--anc-muted-text);
+}
+.anc-liquid .fs-phone {
+  background: none;
+}
+.anc-liquid .fs-caption {
+  color: var(--anc-muted-text);
+}
+@media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+  .anc-liquid .fs .fs-step {
+    background: linear-gradient(155deg, var(--anc-surface), var(--anc-surface-2) 55%, var(--anc-surface));
+    box-shadow: var(--anc-shadow);
+    -webkit-backdrop-filter: var(--lg-blur);
+    backdrop-filter: var(--lg-blur);
+  }
+}
+.anc-liquid .fs-dot > span {
+  background: var(--lg-track);
+}
+.anc-liquid .fs-dot[aria-selected="true"] > span {
+  background: var(--anc-vermilion);
+}
+.anc-liquid .fs-nav,
+.anc-liquid .ibar-x {
+  border-color: var(--anc-border-dark);
+  background: var(--anc-fill);
+  color: var(--anc-text);
+}
+.anc-liquid .rh-w {
+  text-shadow: none;
+}
+
+/* =====================================================================
+   La Cartelera (/eventos) con el estilo nuevo. Va siempre en oscuro, como una
+   app de video: el texto vive sobre los afiches. Fondo B oscuro, vidrio líquido,
+   tipografía del sistema y bermellón como acento (el amarillo se retira).
+   ===================================================================== */
+.cw-app.anc-cw {
+  --cw-yel: #ff6a2e;
+  --cw-mag: #ff5a14;
+  --cw-tur: #ff9566;
+  --cw-mut: #b4b4c2;
+  --anc-cw-wall: radial-gradient(75vmax 65vmax at 105% -5%, rgba(255, 90, 20, 0.78) 0%, rgba(255, 106, 31, 0.36) 30%, transparent 62%),
+    radial-gradient(60vmax 50vmax at -10% 105%, rgba(255, 120, 50, 0.22), transparent 60%), #0b0a12;
+  background: transparent;
+  box-shadow: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+html:has(.anc-cw),
+body:has(.anc-cw) {
+  background: radial-gradient(75vmax 65vmax at 105% -5%, rgba(255, 90, 20, 0.78) 0%, rgba(255, 106, 31, 0.36) 30%, transparent 62%),
+    radial-gradient(60vmax 50vmax at -10% 105%, rgba(255, 120, 50, 0.22), transparent 60%), #0b0a12;
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+.anc-cw .font-display,
+.anc-cw .cw-logo,
+.anc-cw .cw-cell b,
+.anc-cw h2,
+.anc-cw h3 {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: -0.025em;
+}
+.anc-cw .cw-title {
+  font-size: clamp(34px, 10.5vw, 52px);
+  line-height: 1.02;
+}
+.anc-cw .cw-logo {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.anc-cw .cw-cell b {
+  font-size: 24px;
+  font-weight: 700;
+}
+.anc-cw .text-4xl.font-display,
+.anc-cw .text-5xl.font-display {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+/* Vidrio líquido oscuro sobre los afiches. */
+.anc-cw .cw-glass,
+.anc-cw .cw-cell,
+.anc-cw .cw-chip {
+  background: rgba(28, 26, 38, 0.42);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+.anc-cw .cw-chip[data-on],
+.anc-cw .cw-tag[data-tone="hot"],
+.anc-cw .cw-tico-face {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ff6a2e, #e2400c);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 22px -12px rgba(232, 64, 12, 0.9);
+}
+.anc-cw .cw-rb[data-on] {
+  background: rgba(255, 106, 46, 0.3);
+}
+.anc-cw .neon {
+  border: 0;
+  background: linear-gradient(180deg, #ff6a2e, #e2400c);
+  color: #fff;
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 26px -12px rgba(232, 64, 12, 0.9);
+}
+.anc-cw .neon::before {
+  display: none;
+}
+.anc-cw .neon:disabled {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+/* Calendario y hoja de compra: vidrio oscuro sobre el fondo B. */
+.anc-cw .cw-timeline {
+  background: var(--anc-cw-wall);
+}
+.anc-cw .cw-day,
+.anc-cw .cw-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.anc-cw .cw-day[data-sel] {
+  background: linear-gradient(180deg, #ff6a2e, #e2400c);
+}
+.anc-cw .cw-sheet {
+  background: rgba(28, 26, 38, 0.86);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 0;
+}
+.anc-cw .cw-sheet::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+.anc-cw .cw-grab {
+  background: rgba(255, 255, 255, 0.28);
+}
+.anc-cw .cw-toast,
+.anc-cw .cw-demo-say {
+  background: rgba(28, 26, 38, 0.72);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+}
+
+/* Titulares grandes de las páginas públicas (el panel usa tamaños más chicos). */
+.anc-panel.anc-liquid .hero h1 {
+  font-size: clamp(2.3rem, 9.5vw, 4.4rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em !important;
+}
+.anc-panel.anc-liquid .fs-copy h2,
+.anc-panel.anc-liquid #reparto h2,
+.anc-panel.anc-liquid #preguntas h2,
+.anc-panel.anc-liquid #cierre h2 {
+  font-size: clamp(1.9rem, 6vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em !important;
+}

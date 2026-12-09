@@ -63,8 +63,8 @@ export function SalesBars({ points }: { points: SeriesPoint[] }) {
           return (
             <div key={p.dia} className="flex h-full min-w-0 flex-1 items-end" title={`${diaCorto(p.dia)}: ${clp(p.total)}`}>
               <div
-                className={`w-full rounded-t-[3px] ${last ? "bg-[var(--anc-text)]" : "bg-[var(--anc-muted-text)]"}`}
-                style={{ height: p.total > 0 ? `${pct}%` : "2px", opacity: p.total > 0 ? 1 : 0.25 }}
+                className="w-full rounded-t-[3px] bg-[var(--anc-vermilion)]"
+                style={{ height: p.total > 0 ? `${pct}%` : "2px", opacity: p.total > 0 ? (last ? 1 : 0.45) : 0.2 }}
               />
             </div>
           );

@@ -574,7 +574,7 @@ export default function ScannerClient({
   const listAge = listMeta ? minutesAgo(listMeta.fetchedAt, Math.max(now, listMeta.fetchedAt)) : 0;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#090909] text-[#f5f4f1]">
+    <div className="anc-scan flex min-h-dvh flex-col bg-[#090909] text-[#f5f4f1]">
       <header className="sticky top-0 z-20 border-b border-white/10 bg-[#090909]/95 pb-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">

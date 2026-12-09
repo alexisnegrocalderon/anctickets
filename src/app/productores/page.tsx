@@ -17,7 +17,7 @@ import FeatureMarquee from "@/components/feature-marquee";
 import FeatureStage from "@/components/feature-stage";
 import FeeCalculator from "@/components/fee-calculator";
 import HeroSignup from "@/components/hero-signup";
-import HeroVideo from "@/components/hero-video";
+import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 import ImmersiveFx from "@/components/immersive-fx";
 import InstallBar from "@/components/install-bar";
 import { InstallAppButton } from "@/components/pwa/install-app-button";
@@ -34,6 +34,8 @@ import { breadcrumbJsonLd, faqJsonLd, softwareJsonLd } from "@/lib/seo";
 import { SIDE_COOKIE, parseSide } from "@/lib/entry-routing";
 import { createClient } from "@/lib/supabase/server";
 import type { Event } from "@/lib/database.types";
+import "../panel-theme.css";
+import "../public-liquid.css";
 
 export const metadata: Metadata = {
   title: "Ticketera gratis con QR y control de acceso para productoras | ANC Tickets",
@@ -60,7 +62,8 @@ export default async function ProductoresPage() {
   const proximasFechas = (events ?? []).slice(0, 8);
 
   return (
-    <main className="relative isolate min-h-screen overflow-x-clip bg-[var(--anc-bg)] text-white">
+    <main className="anc-panel anc-liquid relative isolate min-h-screen overflow-x-clip bg-[var(--anc-bg)] text-white">
+      <LiquidWallpaper />
       <JsonLd
         data={[
           softwareJsonLd(),
@@ -73,12 +76,6 @@ export default async function ProductoresPage() {
       />
       <ScrollReveal />
       <ImmersiveFx />
-      <div className="fx-lights" aria-hidden="true">
-        <div className="fx-light fx-light-a" />
-        <div className="fx-light fx-light-b" />
-        <div className="fx-light fx-light-c" />
-      </div>
-      <div className="fx-grain" aria-hidden="true" />
 
       {/* ---------------- NAV: píldora de cristal flotante ---------------- */}
       <header className="hdr glass" data-glow>
@@ -89,7 +86,7 @@ export default async function ProductoresPage() {
             aria-label="ANC Tickets, inicio"
           >
             <Image src="/anc-mark.png" alt="" width={26} height={26} priority />
-            <span className="font-display text-lg uppercase text-white sm:text-xl">ANC Tickets</span>
+            <span className="font-display text-lg text-white sm:text-xl">ANC Tickets</span>
           </Link>
           {hasChosenSide ? <SideSwitch /> : null}
         </div>
@@ -106,9 +103,7 @@ export default async function ProductoresPage() {
       </header>
 
       {/* ---------------- HERO: video de fondo; texto abajo en celular, centrado en escritorio ---------------- */}
-      <section id="hero" className="hero relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden lg:justify-center">
-        <HeroVideo />
-        <div className="hero-scrim" aria-hidden="true" />
+      <section id="hero" className="hero relative isolate flex min-h-[78svh] flex-col justify-end overflow-hidden lg:min-h-[88svh] lg:justify-center">
 
         <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-5 pt-24 sm:px-8 md:pb-8 md:pt-32 lg:px-12 lg:pb-24 lg:pt-28">
           <div className="mb-3 flex items-center gap-2 sm:mb-4">
@@ -117,12 +112,12 @@ export default async function ProductoresPage() {
               ¡Hola! Soy Tico. Te ayudo a publicar.
             </p>
           </div>
-          <h1 className="max-w-4xl text-[clamp(1.95rem,9vw,5.6rem)] lg:text-[4.6rem] xl:text-[5rem] 2xl:text-[5.6rem] uppercase leading-[.93] text-white [text-shadow:0_2px_24px_rgba(0,0,0,.55)]">
+          <h1 className="max-w-4xl text-[clamp(1.95rem,9vw,5.6rem)] lg:text-[4.6rem] xl:text-[5rem] 2xl:text-[5.6rem] uppercase leading-[1.02] text-white">
             Todo tu evento en{" "}
             <br className="hidden lg:block" />
             <span className="text-[var(--anc-vermilion)]">la palma de tu mano</span>
           </h1>
-          <p className="mt-3 max-w-[52ch] text-[0.95rem] leading-6 text-white/95 [text-shadow:0_1px_12px_rgba(0,0,0,.6)] sm:mt-4 sm:text-lg sm:leading-7">
+          <p className="mt-3 max-w-[52ch] text-[0.95rem] leading-6 text-white/95 sm:mt-4 sm:text-lg sm:leading-7">
             <span className="sm:hidden">Webapp instalable: vende entradas, mira las ventas en vivo y cobra en tu Mercado Pago.</span>
             <span className="hidden sm:inline">
               Webapp que se instala en tu celular: vende entradas, mira las ventas en vivo, controla
@@ -170,7 +165,7 @@ export default async function ProductoresPage() {
 
       {/* ---------------- CARRUSEL DE FECHAS ---------------- */}
       {proximasFechas.length > 0 ? (
-        <section className="relative z-[1] bg-[var(--anc-surface)] py-10 sm:py-24">
+        <section className="relative z-[1] py-10 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-8 lg:px-12">
             <RevealHeading
               className="text-[clamp(2.4rem,6vw,4.2rem)] uppercase leading-[.98] text-white"
