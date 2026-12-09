@@ -16,6 +16,7 @@ import { attendeeKey } from "@/lib/identity";
 import { createAdminClient } from "@/lib/supabase/admin";
 import OrderPoller from "../../mis-entradas/order-poller";
 import GuestResendButton from "../resend-button";
+import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 
 export const metadata: Metadata = {
   title: "Tu compra — ANC Tickets",
@@ -65,7 +66,8 @@ export default async function CompraPage({
   const showTickets = order.status === "approved" || order.status === "refunded" || order.status === "charged_back";
 
   return (
-    <div className="anc-panel flex flex-1 flex-col bg-[var(--anc-bg)] text-[var(--anc-text)]">
+    <div className="anc-panel anc-liquid flex flex-1 flex-col bg-[var(--anc-bg)] text-[var(--anc-text)]">
+      <LiquidWallpaper />
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:py-14">
       <div className="flex items-end gap-3">
         <Tico pose={order.status === "approved" ? "celebra" : "idle"} width={104} motion={order.status === "approved" ? "pop" : "bob"} className="shrink-0" />

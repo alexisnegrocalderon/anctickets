@@ -22,7 +22,7 @@ describe("safeNextPath", () => {
   });
   it("rechaza redirecciones abiertas", () => {
     for (const bad of ["//evil.com", "/\\evil.com", "https://evil.com", "evil.com", "javascript:alert(1)"]) {
-      expect(safeNextPath(bad)).toBe("/dashboard/events");
+      expect(safeNextPath(bad)).toBe("/dashboard");
     }
   });
 });

@@ -10,6 +10,7 @@ import OrderPoller from "./order-poller";
 import { readAttendeesForOrders } from "@/lib/attendees";
 import { attendeeKey, type AttendeeInfo } from "@/lib/identity";
 import ResendEmailButton from "./resend-button";
+import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 
 export const metadata: Metadata = { title: "Mis entradas — ANC Tickets" };
 
@@ -94,7 +95,8 @@ export default async function MyTicketsPage({
   const attendees = await readAttendeesForOrders(admin, orders.map((o) => o.id));
 
   return (
-    <div className="anc-panel flex flex-1 flex-col bg-[var(--anc-bg)] text-[var(--anc-text)]">
+    <div className="anc-panel anc-liquid flex flex-1 flex-col bg-[var(--anc-bg)] text-[var(--anc-text)]">
+      <LiquidWallpaper />
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:py-14">
       <p className="font-mono text-xs font-bold uppercase tracking-[.2em] text-[var(--anc-accent)]">Tu acceso</p>
       <h1 className="mt-1 text-4xl font-black tracking-tight sm:text-5xl">Mis entradas</h1>

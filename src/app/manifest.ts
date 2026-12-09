@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Crea tu evento, vende entradas y controla el acceso desde tu celular.",
     lang: "es-CL",
     id: "/dashboard/events",
-    start_url: "/dashboard/events",
+    start_url: "/dashboard",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

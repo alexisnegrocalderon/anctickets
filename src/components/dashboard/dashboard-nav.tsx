@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * ANC panel: navegación adaptativa con los mismos 4 destinos.
- *  - Celular (<768px): barra inferior fija con 4 íconos.
+ * ANC panel: navegación adaptativa.
+ *  - Celular (<768px): barra inferior flotante con 4 pestañas y el escáner al centro.
  *  - Tablet (768px): barra lateral colapsada en riel de íconos, expandible.
  *  - Escritorio (>=1024px): barra lateral abierta, colapsable.
  */
@@ -14,32 +14,39 @@ import "./nav-feedback.css";
 
 type IconProps = { className?: string };
 
-const NAV: { label: string; href: string; icon: ComponentType<IconProps>; match: (path: string) => boolean }[] = [
-  {
-    label: "Eventos",
-    href: "/dashboard/events",
-    icon: TicketIcon,
-    match: (path) => path.startsWith("/dashboard/events") && !path.startsWith("/dashboard/events/new"),
-  },
-  {
-    label: "Nuevo",
-    href: "/dashboard/events/new",
-    icon: PlusIcon,
-    match: (path) => path.startsWith("/dashboard/events/new"),
-  },
-  {
-    label: "Entradas",
-    href: "/dashboard/entradas",
-    icon: QrIcon,
-    match: (path) => path.startsWith("/dashboard/entradas"),
-  },
-  {
-    label: "Cuenta",
-    href: "/dashboard/account",
-    icon: UserIcon,
-    match: (path) => path.startsWith("/dashboard/account"),
-  },
-];
+type NavItem = { label: string; href: string; icon: ComponentType<IconProps>; match: (path: string) => boolean };
+
+const HOME: NavItem = { label: "Inicio", href: "/dashboard", icon: HomeIcon, match: (path) => path === "/dashboard" };
+const EVENTS: NavItem = {
+  label: "Eventos",
+  href: "/dashboard/events",
+  icon: TicketIcon,
+  match: (path) => path.startsWith("/dashboard/events") && !path.startsWith("/dashboard/events/new"),
+};
+const NEW: NavItem = {
+  label: "Nuevo evento",
+  href: "/dashboard/events/new",
+  icon: PlusIcon,
+  match: (path) => path.startsWith("/dashboard/events/new"),
+};
+const TICKETS: NavItem = {
+  label: "Entradas",
+  href: "/dashboard/entradas",
+  icon: QrIcon,
+  match: (path) => path.startsWith("/dashboard/entradas"),
+};
+const SCAN: NavItem = { label: "Escáner", href: "/dashboard/entradas?tab=escaner", icon: ScanIcon, match: () => false };
+const ACCOUNT: NavItem = {
+  label: "Cuenta",
+  href: "/dashboard/account",
+  icon: UserIcon,
+  match: (path) => path.startsWith("/dashboard/account"),
+};
+
+/** Celular: 4 pestañas y el escáner al centro (botón redondo). */
+const BOTTOM: (NavItem | "fab")[] = [HOME, EVENTS, "fab", TICKETS, ACCOUNT];
+/** Tablet y escritorio: todos los destinos. */
+const SIDE: NavItem[] = [HOME, EVENTS, NEW, TICKETS, SCAN, ACCOUNT];
 
 export default function DashboardNav() {
   const pathname = usePathname();
@@ -53,8 +60,20 @@ export default function DashboardNav() {
         aria-label="Panel del productor"
         className="anc-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-[var(--anc-border)] bg-[var(--anc-bg)]/92 backdrop-blur-xl md:hidden"
       >
-        <ul className="mx-auto grid max-w-md grid-cols-4">
-          {NAV.map(({ label, href, icon: Icon, match }) => {
+        <ul className="mx-auto grid max-w-md grid-cols-5 items-center">
+          {BOTTOM.map((item) => {
+            if (item === "fab") {
+              return (
+                <li key="fab" className="flex justify-center">
+                  <Link href={SCAN.href} aria-label="Abrir escáner" className="anc-nav-item group block">
+                    <span className="anc-fab anc-on-dark anc-nav-press flex h-14 w-14 items-center justify-center rounded-full bg-[var(--anc-btn)] text-white">
+                      <ScanIcon className="h-7 w-7" />
+                    </span>
+                  </Link>
+                </li>
+              );
+            }
+            const { label, href, icon: Icon, match } = item;
             const active = match(pathname);
             return (
               <li key={href}>
@@ -86,7 +105,7 @@ export default function DashboardNav() {
         </div>
 
         <nav aria-label="Panel del productor" className="flex flex-1 flex-col gap-1 px-3 py-2">
-          {NAV.map(({ label, href, icon: Icon, match }) => {
+          {SIDE.map(({ label, href, icon: Icon, match }) => {
             const active = match(pathname);
             return (
               <Link
@@ -169,6 +188,22 @@ function NavItemBody({
 
 function isWide() {
   return typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
+}
+
+function HomeIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
+      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ScanIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden="true">
+      <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16" strokeLinecap="round" />
+    </svg>
+  );
 }
 
 function TicketIcon({ className }: IconProps) {

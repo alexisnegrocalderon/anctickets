@@ -4,6 +4,7 @@ import BuyForm from "@/app/(app)/events/[id]/buy-form";
 import FloatingAccessButton from "@/components/floating-access-button";
 import ScrollReveal from "@/components/scroll-reveal";
 import Tico from "@/components/tico";
+import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 import { resolveEventTheme } from "@/lib/event-themes";
 import { eventDateParts } from "@/lib/event-date";
 
@@ -31,7 +32,8 @@ export default function EventPublicView({
   const theme = resolveEventTheme(event.theme, event.accent_color);
 
   return (
-    <main className="anc-panel min-h-screen overflow-x-clip bg-[var(--anc-bg)] pb-28 text-[var(--anc-text)]">
+    <main className="anc-panel anc-liquid min-h-screen overflow-x-clip bg-[var(--anc-bg)] text-[var(--anc-text)]">
+      <LiquidWallpaper photo={event.image_url} />
       <ScrollReveal />
 
       {/* ---------- Hero fusionado: imagen de fondo + título, datos y compra encima ---------- */}
@@ -48,7 +50,7 @@ export default function EventPublicView({
           <div
             className="absolute inset-0 -z-20"
             style={{
-              backgroundColor: "var(--anc-bg)",
+              backgroundColor: "#0b0a12",
               backgroundImage: `radial-gradient(circle at 80% 12%, ${theme.from}99, transparent 46%), radial-gradient(circle at 12% 80%, ${theme.from}40, transparent 44%)`,
             }}
           />
@@ -132,60 +134,63 @@ export default function EventPublicView({
         </div>
       </section>
 
-      {/* ---------- Detalle y compra ---------- */}
-      <div
-        className={`mx-auto grid w-full gap-10 px-4 pt-6 sm:px-8 lg:pt-12 ${
-          event.description ? "max-w-6xl lg:grid-cols-[1fr_26rem] lg:gap-16" : "max-w-xl"
-        }`}
-      >
-        <div className="min-w-0">
-          {event.description ? (
-            <div className="reveal">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-[var(--anc-at)]">
-                Sobre el evento
-              </p>
-              <p className="mt-3 max-w-[62ch] whitespace-pre-line text-base leading-7 text-neutral-300">
-                {event.description}
-              </p>
+      {/* ---------- Detalle y compra: en el celular sube como una hoja de vidrio sobre el afiche ---------- */}
+      <div className="anc-buy-sheet relative z-10 -mt-8 rounded-t-[30px] pb-28 lg:mt-0">
+        <span aria-hidden="true" className="mx-auto block h-[5px] w-10 translate-y-2.5 rounded-full bg-[var(--anc-border-dark)] lg:hidden" />
+        <div
+          className={`mx-auto grid w-full gap-10 px-4 pt-7 sm:px-8 lg:pt-12 ${
+            event.description ? "max-w-6xl lg:grid-cols-[1fr_26rem] lg:gap-16" : "max-w-xl"
+          }`}
+        >
+          <div className="min-w-0">
+            {event.description ? (
+              <div className="reveal">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-[var(--anc-at)]">
+                  Sobre el evento
+                </p>
+                <p className="mt-3 max-w-[62ch] whitespace-pre-line text-base leading-7 text-neutral-300">
+                  {event.description}
+                </p>
+              </div>
+            ) : null}
+          </div>
+
+          <section id="entradas" className="anc-buy-card reveal min-w-0 scroll-mt-24">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-[var(--anc-muted-text)]">Tu acceso</p>
+                <h2 className="mt-1 text-4xl uppercase leading-none text-white">Entradas</h2>
+              </div>
+              <Tico pose="pulgar" width={78} className="-mb-1 shrink-0" />
             </div>
-          ) : null}
+
+            <div className="mt-5">
+              {!hasTickets ? (
+                <p className="text-neutral-400">Este evento todavía no tiene entradas disponibles.</p>
+              ) : (
+                <BuyForm
+                  eventId={event.id}
+                  eventSlug={event.slug}
+                  ticketTypes={ticketTypes!}
+                  isLoggedIn={isLoggedIn}
+                  serverNow={serverNow}
+                  salesSuspended={salesSuspended}
+                  guestCheckout={guestCheckout}
+                />
+              )}
+            </div>
+          </section>
         </div>
 
-        <section id="entradas" className="reveal min-w-0 scroll-mt-24">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-[var(--anc-muted-text)]">Tu acceso</p>
-              <h2 className="mt-1 text-4xl uppercase leading-none text-white">Entradas</h2>
-            </div>
-            <Tico pose="pulgar" width={78} className="-mb-1 shrink-0" />
-          </div>
-
-          <div className="mt-5">
-            {!hasTickets ? (
-              <p className="text-neutral-400">Este evento todavía no tiene entradas disponibles.</p>
-            ) : (
-              <BuyForm
-                eventId={event.id}
-                eventSlug={event.slug}
-                ticketTypes={ticketTypes!}
-                isLoggedIn={isLoggedIn}
-                serverNow={serverNow}
-                salesSuspended={salesSuspended}
-                guestCheckout={guestCheckout}
-              />
-            )}
-          </div>
-        </section>
-      </div>
-
-      <div className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-8">
-        <Link
-          href="/productores"
-          className="inline-flex min-h-11 items-center gap-1.5 border-t border-white/10 pt-4 font-mono text-[10px] uppercase tracking-[.16em] text-neutral-500 transition-colors hover:text-neutral-300"
-        >
-          <Tico pose="idle" width={34} motion="none" className="opacity-90" />
-          Powered by ANC Tickets — crea tu propio evento gratis
-        </Link>
+        <div className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-8">
+          <Link
+            href="/productores"
+            className="inline-flex min-h-11 items-center gap-1.5 border-t border-white/10 pt-4 font-mono text-[10px] uppercase tracking-[.16em] text-neutral-500 transition-colors hover:text-neutral-300"
+          >
+            <Tico pose="idle" width={34} motion="none" className="opacity-90" />
+            Powered by ANC Tickets — crea tu propio evento gratis
+          </Link>
+        </div>
       </div>
 
       {hasTickets ? <FloatingAccessButton /> : null}

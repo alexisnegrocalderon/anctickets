@@ -33,7 +33,7 @@ describe("decideEntry (a dónde cae cada visita)", () => {
   });
 
   it("productora con sesión va a su panel", () => {
-    expect(decideEntry({ loggedIn: true, isProducer: true, side: null })).toBe("/dashboard/events");
+    expect(decideEntry({ loggedIn: true, isProducer: true, side: null })).toBe("/dashboard");
   });
 
   it("público con sesión va a la cartelera", () => {
@@ -41,7 +41,7 @@ describe("decideEntry (a dónde cae cada visita)", () => {
   });
 
   it("la sesión gana sobre la elección guardada", () => {
-    expect(decideEntry({ loggedIn: true, isProducer: true, side: "eventos" })).toBe("/dashboard/events");
+    expect(decideEntry({ loggedIn: true, isProducer: true, side: "eventos" })).toBe("/dashboard");
   });
 
   it("segunda visita: entra directo al lado que eligió", () => {
@@ -75,10 +75,10 @@ describe("onboardingNext", () => {
   it("acepta rutas del panel y rechaza el resto", async () => {
     const { onboardingNext } = await import("./safe-redirect");
     expect(onboardingNext("/dashboard/events/new")).toBe("/dashboard/events/new");
-    expect(onboardingNext(undefined)).toBe("/dashboard/events");
-    expect(onboardingNext("/admin")).toBe("/dashboard/events");
-    expect(onboardingNext("//malo.com/dashboard")).toBe("/dashboard/events");
-    expect(onboardingNext("/dashboardx")).toBe("/dashboard/events");
+    expect(onboardingNext(undefined)).toBe("/dashboard");
+    expect(onboardingNext("/admin")).toBe("/dashboard");
+    expect(onboardingNext("//malo.com/dashboard")).toBe("/dashboard");
+    expect(onboardingNext("/dashboardx")).toBe("/dashboard");
   });
 });
 

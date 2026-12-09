@@ -24,7 +24,7 @@ export const SIDE_PATH: Record<Side, string> = {
   productor: "/productores",
 };
 
-export const PRODUCER_HOME = "/dashboard/events";
+export const PRODUCER_HOME = "/dashboard";
 
 /** Destino de "Crear evento": pasa por /onboarding si falta el nombre de la productora. */
 export const CREATE_EVENT_PATH = "/onboarding?next=%2Fdashboard%2Fevents%2Fnew";

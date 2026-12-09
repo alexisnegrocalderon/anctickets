@@ -295,3 +295,249 @@ body:has(.anc-panel) {
   text-transform: uppercase;
   letter-spacing: -0.005em !important;
 }
+
+/* =====================================================================
+   LIQUID GLASS (estilo 6 elegido por la productora): vidrio muy transparente con
+   brillo en los bordes sobre un fondo de color. Claro y oscuro automático.
+   Se activa con .anc-liquid junto a .anc-panel (panel de la productora y compra);
+   el admin no lo usa. El fondo de color lo pinta <LiquidWallpaper/> (capa fija).
+   ===================================================================== */
+
+.anc-panel.anc-liquid {
+  --anc-bg: transparent;
+  --anc-surface: rgba(255, 255, 255, 0.34);
+  --anc-surface-2: rgba(255, 255, 255, 0.24);
+  --anc-border: rgba(255, 255, 255, 0.6);
+  --anc-border-dark: rgba(255, 255, 255, 0.7);
+  --anc-fill: rgba(255, 255, 255, 0.42);
+  --anc-fill-soft: rgba(255, 255, 255, 0.26);
+  --anc-text-2: #2a2a33;
+  --anc-muted-text: #474754;
+  --anc-at: #b0300a;
+  --anc-accent-light: #b0300a;
+  --lg-hl: rgba(255, 255, 255, 0.9);
+  --lg-track: rgba(255, 255, 255, 0.45);
+  --lg-bar: rgba(255, 255, 255, 0.58);
+  --lg-blur: blur(22px) saturate(190%);
+  --lg-edge: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    inset 1px 0 0 rgba(255, 255, 255, 0.35), inset -1px 0 0 rgba(255, 255, 255, 0.2);
+  --anc-shadow: var(--lg-edge), 0 18px 40px -22px rgba(70, 20, 40, 0.45);
+  --lg-wall: radial-gradient(60vmax 50vmax at 8% 12%, #ff8a3d, transparent 62%),
+    radial-gradient(60vmax 55vmax at 92% 8%, #5b8cff, transparent 60%),
+    radial-gradient(70vmax 50vmax at 60% 100%, #ff4f9a, transparent 62%), #f7c6a8;
+  background: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  .anc-panel.anc-liquid {
+    --anc-surface: rgba(255, 255, 255, 0.08);
+    --anc-surface-2: rgba(255, 255, 255, 0.05);
+    --anc-border: rgba(255, 255, 255, 0.16);
+    --anc-border-dark: rgba(255, 255, 255, 0.22);
+    --anc-fill: rgba(255, 255, 255, 0.12);
+    --anc-fill-soft: rgba(255, 255, 255, 0.07);
+    --anc-text-2: #e2e2ea;
+    --anc-muted-text: #b4b4c2;
+    --anc-at: #ff9566;
+    --anc-accent-light: #ff9566;
+    --lg-hl: rgba(255, 255, 255, 0.16);
+    --lg-track: rgba(255, 255, 255, 0.14);
+    --lg-bar: rgba(28, 26, 38, 0.62);
+    --lg-edge: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+      inset 1px 0 0 rgba(255, 255, 255, 0.08);
+    --anc-shadow: var(--lg-edge), 0 24px 50px -24px rgba(0, 0, 0, 0.8);
+    --lg-wall: radial-gradient(60vmax 50vmax at 8% 12%, rgba(255, 106, 40, 0.55), transparent 62%),
+      radial-gradient(60vmax 55vmax at 92% 8%, rgba(70, 100, 255, 0.5), transparent 60%),
+      radial-gradient(70vmax 50vmax at 60% 100%, rgba(255, 50, 140, 0.42), transparent 62%), #0b0a12;
+  }
+}
+
+/* El fondo de color: capa fija detrás de todo (no se repinta al hacer scroll). */
+.anc-liquid-wall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--lg-wall);
+}
+/* En la compra, el fondo sale del afiche del evento (difuminado y velado). */
+.anc-liquid-wall[data-photo] {
+  background: var(--lg-wall);
+}
+.anc-liquid-wall[data-photo]::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background-image: var(--lg-photo);
+  background-size: cover;
+  background-position: center;
+  filter: blur(70px) saturate(1.7);
+  opacity: 0.9;
+}
+.anc-liquid-wall[data-photo]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 245, 240, 0.42);
+}
+@media (prefers-color-scheme: dark) {
+  .anc-liquid-wall[data-photo]::after {
+    background: rgba(8, 6, 14, 0.55);
+  }
+}
+/* El color va en <html> (rebote del scroll en iOS); <body> queda transparente para
+   no tapar la capa fija del fondo, que se pinta debajo del contenido normal. */
+html:has(.anc-liquid) {
+  background: #f7c6a8;
+}
+body:has(.anc-liquid) {
+  background: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  html:has(.anc-liquid) {
+    background: #0b0a12;
+  }
+  body:has(.anc-liquid) {
+    background: transparent;
+  }
+}
+
+/* Vidrio: toda superficie del kit (tarjetas, listas, hojas) se vuelve vidrio líquido. */
+.anc-liquid .lg,
+.anc-liquid section.rounded-2xl,
+.anc-liquid li.rounded-2xl,
+.anc-liquid .bg-\[var\(--anc-surface\)\] {
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--anc-shadow);
+}
+.anc-liquid .lg {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--anc-surface) 100%, rgba(255, 255, 255, 0.12)), var(--anc-surface-2) 55%, var(--anc-surface));
+  border: 1px solid var(--anc-border);
+}
+.anc-liquid .lg-hl {
+  background: var(--lg-hl);
+}
+.anc-liquid .lg-track {
+  background: var(--lg-track);
+}
+
+/* Botón principal: bermellón líquido con brillo. */
+.anc-panel.anc-liquid .neon {
+  background: linear-gradient(180deg, #ff6a2e, #e2400c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 26px -12px rgba(232, 64, 12, 0.9);
+}
+
+/* Campos: vidrio claro. */
+.anc-panel.anc-liquid input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+.anc-panel.anc-liquid select,
+.anc-panel.anc-liquid textarea {
+  background-color: var(--anc-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Navegación: barra inferior flotante y riel lateral de vidrio. */
+.anc-liquid .anc-bottom-nav {
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(0.6rem + env(safe-area-inset-bottom));
+  padding-bottom: 0;
+  border: 1px solid var(--anc-border);
+  border-radius: 2rem;
+  background: var(--lg-bar);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--anc-shadow);
+}
+.anc-liquid .anc-side {
+  height: calc(100dvh - 1.5rem);
+  top: 0.75rem;
+  margin: 0.75rem 0 0.75rem 0.75rem;
+  border: 1px solid var(--anc-border);
+  border-radius: 1.75rem;
+  background: var(--anc-surface);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--anc-shadow);
+}
+.anc-liquid .anc-side .border-t {
+  border-color: var(--anc-border);
+}
+.anc-liquid .anc-fab {
+  background: linear-gradient(180deg, #ff6a2e, #e2400c);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 12px 24px -10px rgba(232, 64, 12, 0.95);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .anc-panel.anc-liquid {
+    --anc-surface: color-mix(in srgb, #fff 92%, transparent);
+    --anc-surface-2: color-mix(in srgb, #fff 85%, transparent);
+  }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  .anc-panel.anc-liquid {
+    --anc-surface: #1c1c22;
+    --anc-surface-2: #24242b;
+  }
+}
+
+/* Inicio: tarjeta destacada (bermellón a violeta, con brillo líquido). */
+.anc-panel .anc-promo {
+  background: linear-gradient(160deg, #ff6a2e 0%, #e2400c 45%, #7a3cff 130%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 24px 44px -24px rgba(226, 64, 12, 0.9);
+}
+.anc-panel .anc-promo .tico-img {
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.25));
+}
+
+/* Compra: en el celular el detalle sube como hoja de vidrio sobre el afiche;
+   en escritorio la hoja desaparece y las entradas van en una tarjeta de vidrio. */
+.anc-liquid .anc-buy-sheet {
+  background: var(--anc-surface);
+  border-top: 1px solid var(--anc-border);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-edge);
+}
+@media (min-width: 1024px) {
+  .anc-liquid .anc-buy-sheet {
+    background: transparent;
+    border-top: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .anc-liquid .anc-buy-card {
+    padding: 1.5rem;
+    border-radius: 1.75rem;
+    border: 1px solid var(--anc-border);
+    background: var(--anc-surface);
+    -webkit-backdrop-filter: var(--lg-blur);
+    backdrop-filter: var(--lg-blur);
+    box-shadow: var(--anc-shadow);
+  }
+}
+
+/* Hojas (acciones del evento, avisos) y barras fijas: vidrio más denso para que el
+   texto se lea aunque debajo haya tarjetas. */
+.anc-liquid .anc-sheet {
+  background: var(--lg-sheet);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: var(--lg-edge), 0 -20px 50px -20px rgba(0, 0, 0, 0.35);
+}
+.anc-liquid .sticky[class*="bg-[var(--anc-bg)]"]:not(.anc-side) {
+  background: var(--lg-bar);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+.anc-panel.anc-liquid {
+  --lg-sheet: rgba(255, 250, 247, 0.82);
+}
+@media (prefers-color-scheme: dark) {
+  .anc-panel.anc-liquid {
+    --lg-sheet: rgba(24, 22, 32, 0.86);
+  }
+}
