@@ -305,26 +305,25 @@ body:has(.anc-panel) {
 
 .anc-panel.anc-liquid {
   --anc-bg: transparent;
-  --anc-surface: rgba(255, 255, 255, 0.34);
-  --anc-surface-2: rgba(255, 255, 255, 0.24);
-  --anc-border: rgba(255, 255, 255, 0.6);
-  --anc-border-dark: rgba(255, 255, 255, 0.7);
-  --anc-fill: rgba(255, 255, 255, 0.42);
-  --anc-fill-soft: rgba(255, 255, 255, 0.26);
-  --anc-text-2: #2a2a33;
-  --anc-muted-text: #474754;
+  --anc-surface: rgba(255, 255, 255, 0.66);
+  --anc-surface-2: rgba(255, 255, 255, 0.52);
+  --anc-border: rgba(255, 255, 255, 0.95);
+  --anc-border-dark: rgba(60, 60, 67, 0.18);
+  --anc-fill: rgba(120, 120, 128, 0.1);
+  --anc-fill-soft: rgba(120, 120, 128, 0.06);
+  --anc-text-2: #2c2c33;
+  --anc-muted-text: #5d5d66;
   --anc-at: #b0300a;
   --anc-accent-light: #b0300a;
-  --lg-hl: rgba(255, 255, 255, 0.9);
-  --lg-track: rgba(255, 255, 255, 0.45);
-  --lg-bar: rgba(255, 255, 255, 0.58);
+  --lg-hl: #ffffff;
+  --lg-track: rgba(120, 120, 128, 0.16);
+  --lg-bar: rgba(255, 255, 255, 0.78);
   --lg-blur: blur(22px) saturate(190%);
-  --lg-edge: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.25),
-    inset 1px 0 0 rgba(255, 255, 255, 0.35), inset -1px 0 0 rgba(255, 255, 255, 0.2);
-  --anc-shadow: var(--lg-edge), 0 18px 40px -22px rgba(70, 20, 40, 0.45);
-  --lg-wall: radial-gradient(60vmax 50vmax at 8% 12%, #ff8a3d, transparent 62%),
-    radial-gradient(60vmax 55vmax at 92% 8%, #5b8cff, transparent 60%),
-    radial-gradient(70vmax 50vmax at 60% 100%, #ff4f9a, transparent 62%), #f7c6a8;
+  --lg-edge: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(255, 255, 255, 0.4);
+  --anc-shadow: var(--lg-edge), 0 1px 2px rgba(0, 0, 0, 0.04), 0 14px 34px -18px rgba(200, 70, 20, 0.32);
+  /* Fondo B «Esquina encendida»: blanco con el naranja saliendo de la esquina superior derecha. */
+  --lg-wall: radial-gradient(75vmax 65vmax at 105% -5%, #ff5a14 0%, rgba(255, 106, 31, 0.6) 30%, transparent 62%),
+    radial-gradient(60vmax 50vmax at -10% 105%, rgba(255, 150, 70, 0.35), transparent 60%), #ffffff;
   background: transparent;
 }
 
@@ -346,9 +345,9 @@ body:has(.anc-panel) {
     --lg-edge: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.05),
       inset 1px 0 0 rgba(255, 255, 255, 0.08);
     --anc-shadow: var(--lg-edge), 0 24px 50px -24px rgba(0, 0, 0, 0.8);
-    --lg-wall: radial-gradient(60vmax 50vmax at 8% 12%, rgba(255, 106, 40, 0.55), transparent 62%),
-      radial-gradient(60vmax 55vmax at 92% 8%, rgba(70, 100, 255, 0.5), transparent 60%),
-      radial-gradient(70vmax 50vmax at 60% 100%, rgba(255, 50, 140, 0.42), transparent 62%), #0b0a12;
+    /* Fondo B en oscuro: casi negro con la misma esquina naranja. */
+    --lg-wall: radial-gradient(75vmax 65vmax at 105% -5%, rgba(255, 90, 20, 0.78) 0%, rgba(255, 106, 31, 0.36) 30%, transparent 62%),
+      radial-gradient(60vmax 50vmax at -10% 105%, rgba(255, 120, 50, 0.22), transparent 60%), #0b0a12;
   }
 }
 
@@ -378,17 +377,19 @@ body:has(.anc-panel) {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(255, 245, 240, 0.42);
+  background: rgba(8, 6, 14, 0.55);
 }
-@media (prefers-color-scheme: dark) {
+/* En claro el fondo es siempre el blanco con naranja (sin el afiche difuminado). */
+@media (prefers-color-scheme: light) {
+  .anc-liquid-wall[data-photo]::before,
   .anc-liquid-wall[data-photo]::after {
-    background: rgba(8, 6, 14, 0.55);
+    display: none;
   }
 }
 /* El color va en <html> (rebote del scroll en iOS); <body> queda transparente para
    no tapar la capa fija del fondo, que se pinta debajo del contenido normal. */
 html:has(.anc-liquid) {
-  background: #f7c6a8;
+  background: #ffffff;
 }
 body:has(.anc-liquid) {
   background: transparent;

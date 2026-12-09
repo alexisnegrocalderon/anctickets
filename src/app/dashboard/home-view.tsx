@@ -22,6 +22,7 @@ import {
   type HomeOrder,
 } from "@/lib/producer-home";
 import InstallBanner from "@/components/pwa/install-banner";
+import HomeStack, { type HomeStackItem } from "@/components/dashboard/home-stack";
 import ShareEventButton from "@/components/dashboard/share-event-button";
 import Tico from "@/components/tico";
 
@@ -62,12 +63,165 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
 
   const scanHref = next && published ? `/scan/${next.id}` : "/dashboard/entradas?tab=escaner";
 
+  // Contenido de cada sección: el mismo en el bento de escritorio y en las tarjetas apiladas del celular.
+  const nextBody = next ? (
+    <>
+      <Link href={`/dashboard/events/${next.id}/edit`} className="lg-hl flex gap-3.5 rounded-[18px] p-2.5">
+        <Poster event={next} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
+          <div className="flex flex-wrap gap-1.5">
+            <Tag tone={published ? "accent" : "muted"}>{STATUS_LABEL[next.status]}</Tag>
+            <Tag tone="muted">{daysUntilText(next.event_date, now)}</Tag>
+          </div>
+          <p className="truncate text-[15px] font-bold">{next.title}</p>
+          <p className="truncate text-[12.5px] text-[var(--anc-muted-text)]">
+            {chileShortDate(next.event_date)} · {chileTime(next.event_date)}
+            {next.venue ? ` · ${next.venue}` : ""}
+          </p>
+          <Bar percent={occ.percent} className="mt-auto" />
+          <p className="text-[12px] text-[var(--anc-muted-text)]">
+            <b className="text-[var(--anc-text)]">{occ.sold}</b> de {occ.total} vendidas
+          </p>
+        </div>
+      </Link>
+      <Link
+        href={`/dashboard/events/${next.id}/edit?tab=entradas`}
+        className="mt-2.5 flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--anc-border-dark)] text-[12.5px] font-medium text-[var(--anc-muted-text)]"
+      >
+        <PlusGlyph className="h-4 w-4" /> Agregar tanda o código de descuento
+      </Link>
+    </>
+  ) : (
+    <Empty text="No tienes eventos próximos." href="/dashboard/events/new" cta="Crear evento" />
+  );
+
+  const feedBody = (max: number) =>
+    feed.length === 0 ? (
+      <Empty text="Aquí vas a ver cada compra apenas ocurra." />
+    ) : (
+      <ul className="flex flex-col gap-2">
+        {feed.slice(0, max).map((item, i) => (
+          <li key={item.id} className={`rounded-2xl px-3.5 py-2.5 ${i === 0 ? "lg-hl shadow-[0_14px_30px_-18px_rgba(0,0,0,.35)]" : ""}`}>
+            <div className="flex items-center justify-between gap-2">
+              <p className="flex min-w-0 items-center gap-2 truncate text-[13.5px] font-bold">
+                <span className={`h-2 w-2 shrink-0 rounded-full ${item.tone === "ok" ? "bg-[#34C759]" : "bg-[#FF9F0A]"}`} />
+                <span className="truncate">{item.title}</span>
+              </p>
+              {item.amount !== null ? <span className="shrink-0 text-[13px] font-semibold">{clp(item.amount)}</span> : null}
+            </div>
+            <p className="mt-0.5 flex justify-between gap-2 text-[12px] text-[var(--anc-muted-text)]">
+              <span className="truncate">{item.detail}</span>
+              <span className="shrink-0">{item.when}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    );
+
+  const tiersBody =
+    nextTiers.length === 0 ? (
+      <Empty text="Tu próximo evento aún no tiene tandas." />
+    ) : (
+      <ul className="flex flex-col gap-1">
+        {nextTiers.slice(0, 4).map((t) => {
+          const pct = occupancy([t]).percent;
+          const st = tierStatus(t, now);
+          const isOn = st === "on_sale";
+          return (
+            <li key={t.id} className={`grid grid-cols-[1fr_1.3fr] items-center gap-3 rounded-2xl px-3 py-2.5 ${isOn ? "lg-hl shadow-[0_14px_28px_-18px_rgba(0,0,0,.35)]" : ""}`}>
+              <div className="min-w-0">
+                <p className="truncate text-[13.5px] font-bold">{t.name}</p>
+                <p className="truncate text-[11.5px] text-[var(--anc-muted-text)]">
+                  {clp(t.base_price)} · {TIER_LABEL[st]}
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Bar percent={pct} className="flex-1" />
+                <span className="w-14 shrink-0 text-right text-[12px] font-semibold tabular-nums">
+                  {t.sold_count}/{t.quantity}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    );
+
+  const agendaBody = (max: number) => (
+    <>
+      <div className="grid grid-cols-7 text-center">
+        {weekDays.map((d) => (
+          <div key={d.key}>
+            <span className="block text-[10.5px] text-[var(--anc-muted-text)]">{d.weekday}</span>
+            <span
+              className={`relative mt-1.5 inline-grid h-8 w-8 place-items-center rounded-full text-[13px] font-semibold ${
+                d.today ? "anc-fab anc-on-dark text-white" : ""
+              }`}
+            >
+              {d.day}
+              {eventDays.has(d.key) && !d.today ? <span className="absolute -bottom-0.5 h-1.5 w-1.5 rounded-full bg-[var(--anc-vermilion)]" /> : null}
+            </span>
+          </div>
+        ))}
+      </div>
+      {upcoming.length === 0 ? (
+        <p className="mt-4 text-[12.5px] text-[var(--anc-muted-text)]">Nada agendado en las próximas 2 semanas.</p>
+      ) : (
+        <ul className="mt-3 flex flex-col">
+          {upcoming.slice(0, max).map((item) => (
+            <li key={`${item.kind}-${item.at}-${item.title}`}>
+              <p className="flex items-center gap-2 py-1.5 text-[11.5px] font-semibold text-[var(--anc-muted-text)]">
+                {chileShortDate(item.at)} · {chileTime(item.at)}
+                <span className="flex-1 border-t border-dashed border-[var(--anc-border-dark)]" />
+              </p>
+              <Link href={`/dashboard/events/${item.eventId}/edit`} className="flex items-center gap-3 pb-1.5">
+                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--anc-fill)] ${item.kind === "event" ? "text-[var(--anc-vermilion)]" : "text-[var(--anc-muted-text)]"}`}>
+                  {item.kind === "event" ? <StarGlyph /> : <TicketGlyph />}
+                </span>
+                <span className="min-w-0">
+                  <b className="block truncate text-[13.5px]">{item.title}</b>
+                  <span className="block truncate text-[12px] text-[var(--anc-muted-text)]">{item.detail}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+
+  // Tarjetas apiladas del celular: título + resumen corto; se abre una a la vez.
+  const stack: HomeStackItem[] = [
+    {
+      id: "evento",
+      title: "Próximo evento",
+      summary: next ? `${next.title} · ${daysUntilText(next.event_date, now)}` : "Sin eventos",
+      icon: <StarGlyph />,
+      content: nextBody,
+    },
+    { id: "actividad", title: "Actividad", summary: feed[0]?.when ?? "Sin ventas aún", icon: <PulseGlyph />, content: feedBody(3) },
+    {
+      id: "tandas",
+      title: "Entradas por tanda",
+      summary: onSale ? `${onSale.name} · ${occupancy([onSale]).percent}%` : nextTiers.length > 0 ? `${occ.percent}% vendido` : "Sin tandas",
+      icon: <TicketGlyph />,
+      content: tiersBody,
+    },
+    {
+      id: "agenda",
+      title: "Agenda",
+      summary: upcoming[0] ? `${chileShortDate(upcoming[0].at)} · ${chileTime(upcoming[0].at)}` : "Nada próximo",
+      icon: <CalendarGlyph />,
+      content: agendaBody(2),
+    },
+  ];
+
   return (
     <div className="anc-home">
       <InstallBanner />
 
       {/* ---------- Saludo + accesos rápidos ---------- */}
-      <div className="grid gap-3.5 lg:grid-cols-[1.45fr_repeat(4,1fr)]">
+      <div className="grid gap-3 lg:grid-cols-[1.45fr_repeat(4,1fr)] lg:gap-3.5">
         <header className="flex items-center justify-between gap-4 lg:flex-col lg:items-start lg:justify-center lg:pr-2">
           <div className="min-w-0">
             <p className="text-[13px] font-medium text-[var(--anc-muted-text)]">{todayLabel(now)}</p>
@@ -101,23 +255,23 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
         </header>
 
         {/* Ventas de la semana (celular; en escritorio va en el saludo) */}
-        <section className="lg relative overflow-hidden rounded-[26px] px-5 py-4 lg:hidden" aria-label="Ventas de la semana">
+        <section className="lg relative overflow-hidden rounded-[24px] px-5 py-3.5 lg:hidden" aria-label="Ventas de la semana">
           <p className="font-mono text-[10.5px] font-bold uppercase tracking-[.12em] text-[var(--anc-at)]">Ventas esta semana</p>
-          <p className="mt-1 text-[34px] font-bold leading-none tracking-[-0.04em]">{clp(week.total)}</p>
+          <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.04em]">{clp(week.total)}</p>
           <p className={`mt-2 text-[12.5px] font-semibold ${week.total > 0 ? "text-[var(--anc-ok)]" : "text-[var(--anc-muted-text)]"}`}>
             {week.change === null ? `${week.tickets} entradas en 7 días` : `${week.change >= 0 ? "▲" : "▼"} ${Math.abs(week.change)}% vs semana pasada`}
           </p>
-          <Spark values={week.days} className="absolute right-5 top-5 h-14" />
+          <Spark values={week.days} className="absolute right-5 top-4 h-12" />
         </section>
 
-        <div className="grid grid-cols-4 gap-2.5 lg:contents">
+        <div className="grid grid-cols-4 gap-2 lg:contents">
           <QuickAction href="/dashboard/events/new" label="Nuevo" longLabel="Nuevo evento" hint="Arma y publica en minutos" icon={<PlusGlyph />} primary />
           <QuickAction href={scanHref} label="Escanear" hint="Abre la puerta en 1 toque" icon={<ScanGlyph />} />
           {next && published ? (
             <ShareEventButton
               slug={next.slug}
               title={next.title}
-              className="lg anc-qa group relative flex h-[92px] flex-col justify-end rounded-[22px] p-3 text-left lg:h-[172px] lg:p-4"
+              className="lg anc-qa group relative flex h-[72px] flex-col justify-end rounded-[20px] p-2.5 text-left lg:h-[172px] lg:rounded-[22px] lg:p-4"
               copiedLabel={<span className="text-[13px] font-semibold text-[var(--anc-ok)]">Link copiado ✓</span>}
             >
               <QaBody label="Compartir" hint="Link, WhatsApp e historia" icon={<ShareGlyph />} />
@@ -147,162 +301,64 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
           </Link>
         </section>
       ) : (
-        <div className="mt-3.5 grid gap-3.5 lg:grid-cols-3">
-          {/* ---------- Próximo evento ---------- */}
-          <Card title="Próximo evento" action={next ? { href: `/dashboard/events/${next.id}/edit`, label: "Editar" } : undefined} className="lg:col-start-2 lg:row-start-1">
-            {next ? (
-              <>
-                <Link href={`/dashboard/events/${next.id}/edit`} className="lg-hl flex gap-3.5 rounded-[18px] p-2.5">
-                  <Poster event={next} />
-                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5">
-                    <div className="flex flex-wrap gap-1.5">
-                      <Tag tone={published ? "accent" : "muted"}>{STATUS_LABEL[next.status]}</Tag>
-                      <Tag tone="muted">{daysUntilText(next.event_date, now)}</Tag>
-                    </div>
-                    <p className="truncate text-[15px] font-bold">{next.title}</p>
-                    <p className="truncate text-[12.5px] text-[var(--anc-muted-text)]">
-                      {chileShortDate(next.event_date)} · {chileTime(next.event_date)}
-                      {next.venue ? ` · ${next.venue}` : ""}
-                    </p>
-                    <Bar percent={occ.percent} className="mt-auto" />
-                    <p className="text-[12px] text-[var(--anc-muted-text)]">
-                      <b className="text-[var(--anc-text)]">{occ.sold}</b> de {occ.total} vendidas
-                    </p>
-                  </div>
-                </Link>
-                <Link
-                  href={`/dashboard/events/${next.id}/edit?tab=entradas`}
-                  className="mt-2.5 flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--anc-border-dark)] text-[12.5px] font-medium text-[var(--anc-muted-text)]"
-                >
-                  <PlusGlyph className="h-4 w-4" /> Agregar tanda o código de descuento
-                </Link>
-              </>
-            ) : (
-              <Empty text="No tienes eventos próximos." href="/dashboard/events/new" cta="Crear evento" />
-            )}
-          </Card>
-
-          {/* ---------- Actividad ---------- */}
-          <Card title="Actividad" action={{ href: "/dashboard/entradas", label: "Ver todo" }} className="lg:col-start-1 lg:row-start-1">
-            {feed.length === 0 ? (
-              <Empty text="Aquí vas a ver cada compra apenas ocurra." />
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {feed.map((item, i) => (
-                  <li key={item.id} className={`rounded-2xl px-3.5 py-2.5 ${i === 0 ? "lg-hl shadow-[0_14px_30px_-18px_rgba(0,0,0,.35)]" : ""}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="flex min-w-0 items-center gap-2 truncate text-[13.5px] font-bold">
-                        <span className={`h-2 w-2 shrink-0 rounded-full ${item.tone === "ok" ? "bg-[#34C759]" : "bg-[#FF9F0A]"}`} />
-                        <span className="truncate">{item.title}</span>
-                      </p>
-                      {item.amount !== null ? <span className="shrink-0 text-[13px] font-semibold">{clp(item.amount)}</span> : null}
-                    </div>
-                    <p className="mt-0.5 flex justify-between gap-2 text-[12px] text-[var(--anc-muted-text)]">
-                      <span className="truncate">{item.detail}</span>
-                      <span className="shrink-0">{item.when}</span>
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-
-          {/* ---------- Anillos ---------- */}
-          <div className="grid grid-cols-2 gap-3.5 lg:col-start-3 lg:row-start-2 lg:grid-cols-1">
-            <RingCard
-              percent={occ.percent}
-              color="var(--anc-vermilion)"
-              labelColor="var(--anc-at)"
-              label="Ocupación"
-              value={next ? `${occ.sold} de ${occ.total}` : "—"}
-              detail={next ? next.title : "Sin evento próximo"}
-            />
-            <RingCard
-              percent={onSale ? occupancy([onSale]).percent : 0}
-              color="#34C759"
-              labelColor="var(--anc-ok)"
-              label="En venta"
-              value={onSale ? `${onSale.sold_count} de ${onSale.quantity}` : "—"}
-              detail={onSale ? onSale.name : "Ninguna a la venta"}
-            />
+        <>
+          {/* ---------- Celular: tarjetas apiladas (todo en una pantalla) ---------- */}
+          <div className="mt-3 flex flex-col gap-2 lg:hidden">
+            {!mpConnected ? (
+              <Link
+                href="/dashboard/mercadopago/connect"
+                className="anc-promo anc-on-dark flex min-h-[52px] items-center justify-between gap-3 rounded-[22px] px-4 text-white"
+              >
+                <span className="min-w-0">
+                  <b className="block truncate text-[14px]">Conecta Mercado Pago</b>
+                  <span className="block truncate text-[11.5px] text-white/90">Para recibir el dinero de tus ventas</span>
+                </span>
+                <span className="shrink-0 rounded-full bg-white/95 px-3.5 py-1.5 text-[12px] font-semibold text-[#111]">Conectar</span>
+              </Link>
+            ) : null}
+            <HomeStack items={stack} initial="evento" />
           </div>
 
-          {/* ---------- Entradas por tanda ---------- */}
-          <Card title="Entradas por tanda" action={next ? { href: `/dashboard/events/${next.id}/edit?tab=ventas`, label: "Ventas" } : undefined} className="lg:col-start-1 lg:row-start-2">
-            {nextTiers.length === 0 ? (
-              <Empty text="Tu próximo evento aún no tiene tandas." />
-            ) : (
-              <ul className="flex flex-col gap-1">
-                {nextTiers.slice(0, 4).map((t) => {
-                  const pct = occupancy([t]).percent;
-                  const st = tierStatus(t, now);
-                  const isOn = st === "on_sale";
-                  return (
-                    <li key={t.id} className={`grid grid-cols-[1fr_1.3fr] items-center gap-3 rounded-2xl px-3 py-2.5 ${isOn ? "lg-hl shadow-[0_14px_28px_-18px_rgba(0,0,0,.35)]" : ""}`}>
-                      <div className="min-w-0">
-                        <p className="truncate text-[13.5px] font-bold">{t.name}</p>
-                        <p className="truncate text-[11.5px] text-[var(--anc-muted-text)]">
-                          {clp(t.base_price)} · {TIER_LABEL[st]}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2.5">
-                        <Bar percent={pct} className="flex-1" />
-                        <span className="w-14 shrink-0 text-right text-[12px] font-semibold tabular-nums">
-                          {t.sold_count}/{t.quantity}
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </Card>
+          {/* ---------- Escritorio: bento ---------- */}
+          <div className="mt-3.5 hidden gap-3.5 lg:grid lg:grid-cols-3">
+            <Card title="Próximo evento" action={next ? { href: `/dashboard/events/${next.id}/edit`, label: "Editar" } : undefined} className="lg:col-start-2 lg:row-start-1">
+              {nextBody}
+            </Card>
 
-          {/* ---------- Calendario ---------- */}
-          <Card title={monthLabel(now)} className="lg:col-start-3 lg:row-start-1">
-            <div className="grid grid-cols-7 text-center">
-              {weekDays.map((d) => (
-                <div key={d.key}>
-                  <span className="block text-[10.5px] text-[var(--anc-muted-text)]">{d.weekday}</span>
-                  <span
-                    className={`relative mt-1.5 inline-grid h-8 w-8 place-items-center rounded-full text-[13px] font-semibold ${
-                      d.today ? "anc-fab anc-on-dark text-white" : ""
-                    }`}
-                  >
-                    {d.day}
-                    {eventDays.has(d.key) && !d.today ? <span className="absolute -bottom-0.5 h-1.5 w-1.5 rounded-full bg-[var(--anc-vermilion)]" /> : null}
-                  </span>
-                </div>
-              ))}
+            <Card title="Actividad" action={{ href: "/dashboard/entradas", label: "Ver todo" }} className="lg:col-start-1 lg:row-start-1">
+              {feedBody(6)}
+            </Card>
+
+            <div className="grid grid-cols-2 gap-3.5 lg:col-start-3 lg:row-start-2 lg:grid-cols-1">
+              <RingCard
+                percent={occ.percent}
+                color="var(--anc-vermilion)"
+                labelColor="var(--anc-at)"
+                label="Ocupación"
+                value={next ? `${occ.sold} de ${occ.total}` : "—"}
+                detail={next ? next.title : "Sin evento próximo"}
+              />
+              <RingCard
+                percent={onSale ? occupancy([onSale]).percent : 0}
+                color="#34C759"
+                labelColor="var(--anc-ok)"
+                label="En venta"
+                value={onSale ? `${onSale.sold_count} de ${onSale.quantity}` : "—"}
+                detail={onSale ? onSale.name : "Ninguna a la venta"}
+              />
             </div>
-            {upcoming.length === 0 ? (
-              <p className="mt-4 text-[12.5px] text-[var(--anc-muted-text)]">Nada agendado en las próximas 2 semanas.</p>
-            ) : (
-              <ul className="mt-3 flex flex-col">
-                {upcoming.map((item) => (
-                  <li key={`${item.kind}-${item.at}-${item.title}`}>
-                    <p className="flex items-center gap-2 py-1.5 text-[11.5px] font-semibold text-[var(--anc-muted-text)]">
-                      {chileShortDate(item.at)} · {chileTime(item.at)}
-                      <span className="flex-1 border-t border-dashed border-[var(--anc-border-dark)]" />
-                    </p>
-                    <Link href={`/dashboard/events/${item.eventId}/edit`} className="flex items-center gap-3 pb-1.5">
-                      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--anc-fill)] ${item.kind === "event" ? "text-[var(--anc-vermilion)]" : "text-[var(--anc-muted-text)]"}`}>
-                        {item.kind === "event" ? <StarGlyph /> : <TicketGlyph />}
-                      </span>
-                      <span className="min-w-0">
-                        <b className="block truncate text-[13.5px]">{item.title}</b>
-                        <span className="block truncate text-[12px] text-[var(--anc-muted-text)]">{item.detail}</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
 
-          {/* ---------- Tarjeta destacada ---------- */}
-          <Promo next={next && published ? next : null} mpConnected={mpConnected} />
-        </div>
+            <Card title="Entradas por tanda" action={next ? { href: `/dashboard/events/${next.id}/edit?tab=ventas`, label: "Ventas" } : undefined} className="lg:col-start-1 lg:row-start-2">
+              {tiersBody}
+            </Card>
+
+            <Card title={monthLabel(now)} className="lg:col-start-3 lg:row-start-1">
+              {agendaBody(6)}
+            </Card>
+
+            <Promo next={next && published ? next : null} mpConnected={mpConnected} />
+          </div>
+        </>
       )}
     </div>
   );
@@ -363,13 +419,13 @@ function QaBody({ label, longLabel, hint, icon, primary }: { label: string; long
   return (
     <>
       <span
-        className={`absolute left-3 top-3 grid h-10 w-10 place-items-center rounded-[13px] lg:left-4 lg:top-4 lg:h-[52px] lg:w-[52px] lg:rounded-2xl ${
+        className={`absolute left-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-[11px] lg:left-4 lg:top-4 lg:h-[52px] lg:w-[52px] lg:rounded-2xl ${
           primary ? "anc-fab anc-on-dark text-white" : "border border-[var(--anc-border)] bg-[var(--anc-fill)] text-[var(--anc-vermilion)]"
         }`}
       >
         {icon}
       </span>
-      <span className="text-[13px] font-semibold lg:text-[14.5px]">
+      <span className="text-[12.5px] font-semibold lg:text-[14.5px]">
         <span className="lg:hidden">{label}</span>
         <span className="hidden lg:inline">{longLabel ?? label}</span>
       </span>
@@ -395,7 +451,7 @@ function QuickAction({
   primary?: boolean;
   download?: boolean;
 }) {
-  const className = "lg anc-qa group relative flex h-[92px] flex-col justify-end rounded-[22px] p-3 transition-transform active:scale-[.97] lg:h-[172px] lg:p-4";
+  const className = "lg anc-qa group relative flex h-[72px] flex-col justify-end rounded-[20px] p-2.5 transition-transform active:scale-[.97] lg:h-[172px] lg:rounded-[22px] lg:p-4";
   if (download) {
     return (
       <a href={href} download className={className}>
@@ -554,7 +610,7 @@ function Promo({ next, mpConnected }: { next: EventRow | null; mpConnected: bool
 
 /* ---------- Íconos ---------- */
 
-function Svg({ className = "h-5 w-5 lg:h-6 lg:w-6", children }: { className?: string; children: ReactNode }) {
+function Svg({ className = "h-[18px] w-[18px] lg:h-6 lg:w-6", children }: { className?: string; children: ReactNode }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
       {children}
@@ -600,6 +656,20 @@ function TicketGlyph() {
   return (
     <Svg className="h-[18px] w-[18px]">
       <path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a1.5 1.5 0 0 0 0 3v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a1.5 1.5 0 0 0 0-3V8Z" />
+    </Svg>
+  );
+}
+function PulseGlyph() {
+  return (
+    <Svg className="h-[18px] w-[18px]">
+      <path d="M3 12h4l2.5-6 5 12 2.5-6H21" />
+    </Svg>
+  );
+}
+function CalendarGlyph() {
+  return (
+    <Svg className="h-[18px] w-[18px]">
+      <path d="M7 3v3M17 3v3M4 9h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
     </Svg>
   );
 }
