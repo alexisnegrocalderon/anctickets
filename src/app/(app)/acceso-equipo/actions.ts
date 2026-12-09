@@ -27,7 +27,7 @@ const MAX_PASSWORD = 200;
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function signInTeam(email: unknown, password: unknown, code: unknown, next: unknown): Promise<TeamActionState> {
-  const target = safeNextPath(typeof next === "string" ? next : null, "/admin");
+  const target = safeNextPath(typeof next === "string" ? next : null, "/ingreso");
 
   if (typeof email !== "string" || typeof password !== "string" || typeof code !== "string") {
     await failureDelay();

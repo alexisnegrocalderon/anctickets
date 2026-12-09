@@ -18,9 +18,8 @@ export * from "@/lib/admin-core";
  *    Auth) y se exige correo verificado.
  *  - Quien no cumple recibe 404 (nunca 403 ni redirección), para no revelar que
  *    /admin existe.
- *  - Método de ingreso (ver decideAdminAccess): entrar con Google basta; entrar
- *    con correo y clave exige además el código de 6 dígitos, que se verifica en
- *    el mismo paso (aal2). La clave sola (aal1) nunca abre el panel.
+ *  - /admin solo abre con el ingreso único (clave + Face ID): ver decideAdminAccess.
+ *    Google y clave + código siguen sirviendo para el panel de la productora, no para /admin.
  */
 
 /**

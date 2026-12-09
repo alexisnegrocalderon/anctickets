@@ -67,41 +67,28 @@ describe("hasVerifiedEmail / isAdminUser", () => {
   });
 });
 
-describe("decideAdminAccess (tabla de decisión)", () => {
+describe("decideAdminAccess (solo el ingreso único abre /admin)", () => {
   const amrCases: (string[] | null | undefined)[] = [["oauth"], ["password"], ["password", "totp"], ["totp"], [], undefined, null];
   const aalCases: (string | null | undefined)[] = ["aal1", "aal2", "aal3", null, undefined];
 
-  it("exhaustivo: allow solo si es admin Y (amr incluye oauth O aal === aal2)", () => {
+  it("exhaustivo: allow solo si es admin Y tiene el pase del ingreso único", () => {
     for (const amrMethods of amrCases) {
       for (const aal of aalCases) {
         for (const isAdmin of [true, false]) {
-          const expected = isAdmin && (!!amrMethods?.includes("oauth") || aal === "aal2") ? "allow" : "deny";
-          expect(decideAdminAccess({ isAdmin, amrMethods, aal })).toBe(expected);
+          for (const ingresoUnico of [true, false, undefined]) {
+            const expected = isAdmin && ingresoUnico === true ? "allow" : "deny";
+            expect(decideAdminAccess({ isAdmin, amrMethods, aal, ingresoUnico })).toBe(expected);
+          }
         }
       }
     }
   });
-  it("no admin: deny aunque tenga oauth o aal2", () => {
-    expect(decideAdminAccess({ isAdmin: false, amrMethods: ["oauth"], aal: "aal2" })).toBe("deny");
+  it("Google (oauth) o clave + código (aal2) ya NO abren /admin sin el pase", () => {
+    expect(decideAdminAccess({ isAdmin: true, amrMethods: ["oauth"], aal: "aal1" })).toBe("deny");
+    expect(decideAdminAccess({ isAdmin: true, amrMethods: ["password", "totp"], aal: "aal2" })).toBe("deny");
   });
-  it("oauth (Google): allow con cualquier aal", () => {
-    for (const aal of aalCases) expect(decideAdminAccess({ isAdmin: true, amrMethods: ["oauth"], aal })).toBe("allow");
-  });
-  it("aal2 sin oauth (clave + código): allow, también con amr vacío o ausente", () => {
-    for (const amrMethods of [["password", "totp"], [], undefined, null]) {
-      expect(decideAdminAccess({ isAdmin: true, amrMethods, aal: "aal2" })).toBe("allow");
-    }
-  });
-  it("clave sola (aal1) o sin garantías: deny", () => {
-    for (const aal of ["aal1", null, undefined]) {
-      for (const amrMethods of [["password"], [], undefined, null]) {
-        expect(decideAdminAccess({ isAdmin: true, amrMethods, aal })).toBe("deny");
-      }
-    }
-  });
-  it("método parecido a oauth o aal desconocido no cuenta", () => {
-    expect(decideAdminAccess({ isAdmin: true, amrMethods: ["OAuth", "oauth2", "google"], aal: "aal1" })).toBe("deny");
-    expect(decideAdminAccess({ isAdmin: true, amrMethods: ["password"], aal: "aal3" })).toBe("deny");
+  it("no admin: deny aunque traiga el pase", () => {
+    expect(decideAdminAccess({ isAdmin: false, ingresoUnico: true })).toBe("deny");
   });
 });
 

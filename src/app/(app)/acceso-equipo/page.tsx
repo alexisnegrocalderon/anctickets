@@ -17,7 +17,7 @@ export default async function TeamAccessPage({ searchParams }: { searchParams: P
         <h1 className="text-2xl font-black tracking-tight text-[#f5f4f1]">Acceso del equipo</h1>
         <p className="mt-2 text-sm text-neutral-400">Correo, clave y el código de 6 dígitos de tu app, todo en un solo paso.</p>
       </div>
-      <TeamLoginForm next={safeNextPath(next, "/admin")} />
+      <TeamLoginForm next={safeNextPath(next, "/ingreso")} />
     </div>
   );
 }

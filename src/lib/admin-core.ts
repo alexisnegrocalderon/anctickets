@@ -49,30 +49,37 @@ export function isAdminUser(user: Partial<VerifiableUser> | null | undefined): b
 export type AdminAccessDecision = "allow" | "deny";
 
 /**
- * Decisión PURA de acceso al panel según cómo se inició la sesión.
- *  - No es admin: deny.
- *  - amr incluye 'oauth' (Google): allow.
- *  - Sesión aal2 (clave + código TOTP verificados en el mismo ingreso): allow.
- *  - Todo lo demás (clave sola, aal1; amr/aal ausentes): deny. La clave sola nunca basta.
+ * Decisión PURA de acceso al PANEL DE ADMINISTRACIÓN (/admin).
+ * Solo se entra por el ingreso único (clave + Face ID): hace falta el pase "ok"
+ * vigente de este usuario. Google y clave + código ya NO abren /admin.
  */
 export function decideAdminAccess(input: {
   isAdmin: boolean;
-  amrMethods: readonly string[] | null | undefined;
-  aal: string | null | undefined;
+  /** Ya no deciden el acceso a /admin (se conservan por compatibilidad con quien llama). */
+  amrMethods?: readonly string[] | null | undefined;
+  aal?: string | null | undefined;
   /** Pase "ok" del ingreso único (clave + Face ID) vigente y de este usuario. */
   ingresoUnico?: boolean;
 }): AdminAccessDecision {
-  if (!input.isAdmin) return "deny";
-  if (input.ingresoUnico) return "allow";
-  if (input.amrMethods?.includes("oauth")) return "allow";
-  if (input.aal === "aal2") return "allow";
-  return "deny";
+  return input.isAdmin && input.ingresoUnico === true ? "allow" : "deny";
+}
+
+/**
+ * Sesión "normal" de un correo admin, la que sigue permitida para usar el panel de
+ * la productora: Google (amr oauth) o clave + código (aal2). NO abre /admin.
+ */
+export function isStandardSession(input: {
+  amrMethods: readonly string[] | null | undefined;
+  aal: string | null | undefined;
+}): boolean {
+  return !!input.amrMethods?.includes("oauth") || input.aal === "aal2";
 }
 
 /**
  * Seguro de defensa en profundidad: ¿es una sesión de un correo admin que NO
- * es Google ni aal2 (clave sola)? Con el flujo de un solo paso no debería
- * existir; si aparece se cierra. Los no admin nunca caen aquí.
+ * es Google, ni aal2, ni parte del ingreso único (clave sola)? Si aparece se cierra.
+ * Los no admin nunca caen aquí. Esto protege las sesiones; el acceso a /admin lo
+ * decide decideAdminAccess.
  */
 export function isWeakAdminSession(input: {
   email: string | null | undefined;
@@ -83,7 +90,7 @@ export function isWeakAdminSession(input: {
 }): boolean {
   if (!isAdminEmail(input.email)) return false;
   if (input.pasoIngresoUnico) return false;
-  return decideAdminAccess({ isAdmin: true, amrMethods: input.amrMethods, aal: input.aal }) !== "allow";
+  return !isStandardSession({ amrMethods: input.amrMethods, aal: input.aal });
 }
 
 /** Nombres de método del claim amr (acepta strings RFC-8176 u objetos { method }). */

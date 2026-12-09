@@ -124,7 +124,7 @@ export default async function DashboardAccountPage() {
                 <h2 className="text-2xl uppercase text-white">Administración</h2>
                 <p className="mt-1 text-sm text-[var(--anc-muted-text)]">Productoras, ventas, comisiones y salud del sistema.</p>
               </div>
-              <LinkButton href="/admin">Panel de administración</LinkButton>
+              <LinkButton href="/ingreso">Panel de administración</LinkButton>
             </div>
           </Card>
         ) : null}
