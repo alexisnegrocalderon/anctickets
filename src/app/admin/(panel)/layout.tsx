@@ -14,7 +14,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const { decision } = await getAdminAccess();
   // Quien no puede entrar (no admin, o clave sola) no recibe nada: la 404 sale igual para todos.
-  return decision === "allow" ? { title: "Administración ANC", robots: { index: false, follow: false, nocache: true } } : {};
+  return decision === "allow" ? { title: "Administración ANC", manifest: "/admin/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent" as const, title: "ANC Admin" }, robots: { index: false, follow: false, nocache: true } } : {};
 }
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
