@@ -10,11 +10,12 @@ import Image from "next/image";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ComponentType } from "react";
+import AdminSearch from "@/components/admin/admin-search";
 import "./nav-feedback.css";
 
 type IconProps = { className?: string };
 
-type NavItem = { label: string; href: string; icon: ComponentType<IconProps>; match: (path: string) => boolean };
+type NavItem = { label: string; href: string; icon: ComponentType<IconProps>; match: (path: string) => boolean; action?: "search" };
 
 const HOME: NavItem = { label: "Inicio", href: "/dashboard", icon: HomeIcon, match: (path) => path === "/dashboard" };
 const EVENTS: NavItem = {
@@ -56,27 +57,32 @@ const ADMIN_ORGS: NavItem = {
   icon: BuildingIcon,
   match: (path) => path.startsWith("/admin/productoras") || path.startsWith("/admin/eventos"),
 };
-const ADMIN_SEARCH: NavItem = { label: "Buscar", href: "/admin/productoras?buscar=1", icon: SearchIcon, match: () => false };
+const ADMIN_SEARCH: NavItem = { label: "Buscar", href: "/admin/productoras", icon: SearchIcon, match: () => false, action: "search" };
 const ADMIN_INTEREST: NavItem = { label: "Interés", href: "/admin/interes", icon: HeartIcon, match: (path) => path.startsWith("/admin/interes") };
 const ADMIN_HEALTH: NavItem = { label: "Salud", href: "/admin/salud", icon: PulseIcon, match: (path) => path.startsWith("/admin/salud") };
 const ADMIN_SECURITY: NavItem = { label: "Seguridad", href: "/admin/seguridad", icon: ShieldIcon, match: (path) => path.startsWith("/admin/seguridad") };
+/** Los dos saltos entre paneles viven abajo del menú, junto a Colapsar y Cerrar sesión. */
 const ADMIN_PANEL: NavItem = { label: "Mi panel", href: "/dashboard", icon: UserIcon, match: () => false };
+const GO_ADMIN: NavItem = { label: "Panel de administrador", href: "/ingreso", icon: ShieldIcon, match: () => false };
 
 const AREAS = {
-  producer: { label: "Panel del productor", bottom: BOTTOM, side: SIDE, fab: { item: SCAN, label: "Abrir escáner", icon: ScanIcon } },
+  producer: { label: "Panel del productor", bottom: BOTTOM, side: SIDE, footer: null, fab: { item: SCAN, label: "Abrir escáner", icon: ScanIcon } },
   admin: {
     label: "Administración",
     bottom: [ADMIN_HOME, ADMIN_ORGS, "fab", ADMIN_INTEREST, ADMIN_HEALTH] as (NavItem | "fab")[],
-    side: [ADMIN_HOME, ADMIN_ORGS, ADMIN_SEARCH, ADMIN_INTEREST, ADMIN_HEALTH, ADMIN_SECURITY, ADMIN_PANEL],
+    side: [ADMIN_HOME, ADMIN_ORGS, ADMIN_SEARCH, ADMIN_INTEREST, ADMIN_HEALTH, ADMIN_SECURITY],
+    footer: ADMIN_PANEL,
     fab: { item: ADMIN_SEARCH, label: "Buscar productora", icon: SearchIcon },
   },
 } as const;
 
-export default function DashboardNav({ area = "producer" }: { area?: keyof typeof AREAS }) {
+export default function DashboardNav({ area = "producer", isAdmin = false }: { area?: keyof typeof AREAS; isAdmin?: boolean }) {
   const pathname = usePathname();
   // auto: riel en tablet, abierta en escritorio. "open"/"closed": el usuario decidió.
   const [mode, setMode] = useState<"auto" | "open" | "closed">("auto");
+  const [searchOpen, setSearchOpen] = useState(false);
   const config = AREAS[area];
+  const footerLink: NavItem | null = area === "producer" ? (isAdmin ? GO_ADMIN : null) : config.footer;
   const Fab = config.fab.icon;
 
   return (
@@ -91,11 +97,19 @@ export default function DashboardNav({ area = "producer" }: { area?: keyof typeo
             if (item === "fab") {
               return (
                 <li key="fab" className="flex justify-center">
-                  <Link href={config.fab.item.href} aria-label={config.fab.label} className="anc-nav-item group block">
-                    <span className="anc-fab anc-on-dark anc-nav-press flex h-14 w-14 items-center justify-center rounded-full bg-[var(--anc-btn)] text-white">
-                      <Fab className="h-7 w-7" />
-                    </span>
-                  </Link>
+                  {config.fab.item.action === "search" ? (
+                    <button type="button" onClick={() => setSearchOpen(true)} aria-label={config.fab.label} className="anc-nav-item group block">
+                      <span className="anc-fab anc-on-dark anc-nav-press flex h-14 w-14 items-center justify-center rounded-full bg-[var(--anc-btn)] text-white">
+                        <Fab className="h-7 w-7" />
+                      </span>
+                    </button>
+                  ) : (
+                    <Link href={config.fab.item.href} aria-label={config.fab.label} className="anc-nav-item group block">
+                      <span className="anc-fab anc-on-dark anc-nav-press flex h-14 w-14 items-center justify-center rounded-full bg-[var(--anc-btn)] text-white">
+                        <Fab className="h-7 w-7" />
+                      </span>
+                    </Link>
+                  )}
                 </li>
               );
             }
@@ -131,8 +145,18 @@ export default function DashboardNav({ area = "producer" }: { area?: keyof typeo
         </div>
 
         <nav aria-label={config.label} className="flex flex-1 flex-col gap-1 px-3 py-2">
-          {config.side.map(({ label, href, icon: Icon, match }) => {
+          {config.side.map(({ label, href, icon: Icon, match, action }) => {
             const active = match(pathname);
+            if (action === "search") {
+              return (
+                <button key={href + label} type="button" title={label} onClick={() => setSearchOpen(true)} className="anc-nav-item group block text-left">
+                  <span className="anc-nav-press flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold text-[var(--anc-muted-text)] group-hover:bg-white/5 group-hover:text-white">
+                    <Icon className="h-5 w-5 shrink-0" />
+                    <span className="anc-side-label truncate">{label}</span>
+                  </span>
+                </button>
+              );
+            }
             return (
               <Link
                 key={href}
@@ -147,7 +171,12 @@ export default function DashboardNav({ area = "producer" }: { area?: keyof typeo
           })}
         </nav>
 
-        <div className="border-t border-[var(--anc-border)] p-3">
+        <div className="flex flex-col gap-1 border-t border-[var(--anc-border)] p-3">
+          {footerLink ? (
+            <Link href={footerLink.href} title={footerLink.label} className="anc-nav-item group block">
+              <NavItemBody label={footerLink.label} icon={footerLink.icon} active={false} variant="side" />
+            </Link>
+          ) : null}
           <button
             type="button"
             onClick={() => setMode((value) => (value === "open" || (value === "auto" && isWide()) ? "closed" : "open"))}
@@ -157,8 +186,19 @@ export default function DashboardNav({ area = "producer" }: { area?: keyof typeo
             <ChevronIcon className="h-5 w-5 shrink-0" />
             <span className="anc-side-label">Colapsar</span>
           </button>
+          <form action="/auth/signout" method="post">
+            <button
+              type="submit"
+              title="Cerrar sesión"
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3.5 text-sm font-semibold text-[var(--anc-muted-text)] transition-colors hover:bg-white/5 hover:text-white"
+            >
+              <LogoutIcon className="h-5 w-5 shrink-0" />
+              <span className="anc-side-label">Cerrar sesión</span>
+            </button>
+          </form>
         </div>
       </aside>
+      {area === "admin" ? <AdminSearch open={searchOpen} onClose={() => setSearchOpen(false)} /> : null}
     </>
   );
 }
@@ -316,6 +356,14 @@ function ShieldIcon({ className }: IconProps) {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
       <path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6l-7-2.5Z" strokeLinejoin="round" />
       <path d="m9 12 2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function LogoutIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
+      <path d="M14 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h9" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getAdminUser } from "@/lib/admin";
 import { getOrganizerProfile, getVerifiedUser } from "@/lib/auth";
 import { getOwnSuspendedAt, SUSPENDED_ACCOUNT_MESSAGE } from "@/lib/suspension";
 import DashboardNav from "@/components/dashboard/dashboard-nav";
@@ -25,13 +26,13 @@ export default async function DashboardLayout({
     redirect("/onboarding");
   }
 
-  const suspendedAt = await getOwnSuspendedAt(user.id);
+  const [suspendedAt, admin] = await Promise.all([getOwnSuspendedAt(user.id), getAdminUser()]);
 
   return (
     <div className="anc-panel anc-liquid min-h-dvh bg-[var(--anc-bg)] text-[var(--anc-text)] md:flex">
       <LiquidWallpaper />
       <div className="anc-progress" aria-hidden="true" />
-      <DashboardNav />
+      <DashboardNav isAdmin={!!admin} />
       <main className="min-w-0 flex-1 px-4 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))] md:px-8 md:pb-12 md:pt-10 lg:px-12">
         <div className="mx-auto w-full max-w-6xl">
           <div className="mb-6 empty:hidden">
