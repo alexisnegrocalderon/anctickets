@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAdminAccess } from "@/lib/admin";
+import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 import IngresoForm from "./ingreso-form";
 import "../panel-theme.css";
 
@@ -19,8 +20,9 @@ export default async function IngresoPage() {
   const { decision } = await getAdminAccess();
   if (decision === "allow") redirect("/admin");
   return (
-    <div className="anc-panel flex min-h-dvh items-center justify-center bg-[var(--anc-bg)] px-4 text-[var(--anc-text)]">
-      <main className="w-full max-w-sm">
+    <div className="anc-panel anc-liquid flex min-h-dvh items-center justify-center bg-[var(--anc-bg)] px-4 text-[var(--anc-text)]">
+      <LiquidWallpaper />
+      <main className="lg w-full max-w-sm rounded-[28px] p-6">
         <h1 className="mb-1">Ingreso</h1>
         <p className="mb-6 text-sm text-[var(--anc-muted-text)]">Administración ANC Tickets</p>
         <IngresoForm />

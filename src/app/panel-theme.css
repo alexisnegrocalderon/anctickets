@@ -299,8 +299,8 @@ body:has(.anc-panel) {
 /* =====================================================================
    LIQUID GLASS (estilo 6 elegido por la productora): vidrio muy transparente con
    brillo en los bordes sobre un fondo de color. Claro y oscuro automático.
-   Se activa con .anc-liquid junto a .anc-panel (panel de la productora y compra);
-   el admin no lo usa. El fondo de color lo pinta <LiquidWallpaper/> (capa fija).
+   Se activa con .anc-liquid junto a .anc-panel (panel de la productora, compra,
+   administración e /ingreso). El fondo de color lo pinta <LiquidWallpaper/> (capa fija).
    ===================================================================== */
 
 .anc-panel.anc-liquid {
@@ -517,5 +517,16 @@ body:has(.anc-liquid) {
 @media (prefers-color-scheme: dark) {
   .anc-panel.anc-liquid {
     --lg-sheet: rgba(24, 22, 32, 0.86);
+  }
+}
+
+/* Texto que usaba el color del fondo (chips activos sobre --anc-text): con el fondo
+   transparente del vidrio queda invisible, así que va con el color sólido equivalente. */
+.anc-liquid .text-\[var\(--anc-bg\)\] {
+  color: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  .anc-liquid .text-\[var\(--anc-bg\)\] {
+    color: #0b0a12;
   }
 }

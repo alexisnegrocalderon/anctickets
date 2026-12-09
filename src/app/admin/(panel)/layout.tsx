@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getAdminAccess, requireAdmin } from "@/lib/admin";
 import AdminTabs from "@/components/admin/admin-tabs";
 import { LinkButton } from "@/components/dashboard/ui";
+import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 import "../../panel-theme.css";
 
 export const dynamic = "force-dynamic";
@@ -24,13 +25,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   await requireAdmin();
 
   return (
-    <div className="anc-panel min-h-dvh bg-[var(--anc-bg)] text-[var(--anc-text)]">
+    <div className="anc-panel anc-liquid min-h-dvh bg-[var(--anc-bg)] text-[var(--anc-text)]">
+      <LiquidWallpaper />
       <div className="anc-progress" aria-hidden="true" />
       <main className="min-w-0 px-4 pb-12 pt-[calc(1.25rem+env(safe-area-inset-top))] md:px-8 md:pt-8 lg:px-12">
         <div className="mx-auto w-full max-w-6xl">
           <header className="mb-5 flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[.18em] text-white">
+              <span className="lg inline-flex items-center rounded-full px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[.18em] text-white">
                 Admin
               </span>
               <h1 className="mt-2 text-[clamp(1.9rem,8vw,2.75rem)] uppercase leading-[.98] text-white">
