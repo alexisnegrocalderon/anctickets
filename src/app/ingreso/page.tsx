@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getAdminAccess } from "@/lib/admin";
+import IngresoForm from "./ingreso-form";
+import "../panel-theme.css";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Ingreso",
+  manifest: "/admin/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent" as const, title: "ANC Admin" },
+  robots: { index: false, follow: false, nocache: true },
+};
+
+/** Ingreso único de administración (clave + Face ID). Sin enlaces desde el sitio. */
+export default async function IngresoPage() {
+  // Si ya entraste (pase vigente), la app de inicio pasa directo al panel.
+  const { decision } = await getAdminAccess();
+  if (decision === "allow") redirect("/admin");
+  return (
+    <div className="anc-panel flex min-h-dvh items-center justify-center bg-[var(--anc-bg)] px-4 text-[var(--anc-text)]">
+      <main className="w-full max-w-sm">
+        <h1 className="mb-1">Ingreso</h1>
+        <p className="mb-6 text-sm text-[var(--anc-muted-text)]">Administración ANC Tickets</p>
+        <IngresoForm />
+      </main>
+    </div>
+  );
+}

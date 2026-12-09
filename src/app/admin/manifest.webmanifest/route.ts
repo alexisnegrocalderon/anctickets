@@ -1,6 +1,6 @@
 /**
  * Manifest propio del admin: al "Agregar a pantalla de inicio" desde /admin, la app
- * abre el ingreso de administración y no el panel de la productora (el manifest
+ * abre /ingreso (el ingreso de administración) y no el panel de la productora (el manifest
  * general apunta a /dashboard/events). Es público a propósito: el navegador lo pide
  * sin sesión, y solo contiene nombre, íconos y la dirección de inicio.
  */
@@ -13,8 +13,8 @@ export function GET() {
     description: "Administración de ANC Tickets.",
     lang: "es-CL",
     id: "/admin",
-    start_url: "/admin/ingreso",
-    scope: "/admin/",
+    start_url: "/ingreso",
+    scope: "/",
     display: "standalone",
     orientation: "portrait",
     background_color: "#000000",
