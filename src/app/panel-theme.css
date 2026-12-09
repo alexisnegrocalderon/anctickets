@@ -359,32 +359,9 @@ body:has(.anc-panel) {
   pointer-events: none;
   background: var(--lg-wall);
 }
-/* En la compra, el fondo sale del afiche del evento (difuminado y velado). */
+/* La compra usa el mismo fondo B que el panel (antes era el afiche difuminado). */
 .anc-liquid-wall[data-photo] {
   background: var(--lg-wall);
-}
-.anc-liquid-wall[data-photo]::before {
-  content: "";
-  position: absolute;
-  inset: -12%;
-  background-image: var(--lg-photo);
-  background-size: cover;
-  background-position: center;
-  filter: blur(70px) saturate(1.7);
-  opacity: 0.9;
-}
-.anc-liquid-wall[data-photo]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(8, 6, 14, 0.55);
-}
-/* En claro el fondo es siempre el blanco con naranja (sin el afiche difuminado). */
-@media (prefers-color-scheme: light) {
-  .anc-liquid-wall[data-photo]::before,
-  .anc-liquid-wall[data-photo]::after {
-    display: none;
-  }
 }
 /* El color va en <html> (rebote del scroll en iOS); <body> queda transparente para
    no tapar la capa fija del fondo, que se pinta debajo del contenido normal. */
