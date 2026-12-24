@@ -1,0 +1,45 @@
+/* Planes: entradas con su línea para cortar. Full, el más completo, va lleno en el verde de TIDO. */
+.planes { --page: #e5e6e2; width: 100%; max-width: 72rem; margin-inline: auto; padding: 3rem 1rem 6rem; color: var(--anc-text); }
+.planes h1 { max-width: 20ch; font-size: clamp(2.3rem, 6vw, 4rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
+.planes header p { max-width: 48ch; margin-top: 1.1rem; font-size: 1.15rem; line-height: 1.6; color: var(--anc-text-2); }
+.planes h2 { font-size: 1.9rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.plan { --plan-pad: 1.5rem; position: relative; display: flex; flex-direction: column; padding: 1.75rem var(--plan-pad) 2rem; border-radius: 1.75rem; background: var(--anc-surface); box-shadow: var(--anc-shadow); }
+.plan--free { gap: 1.75rem; margin-top: 2.5rem; }
+.planes-paid { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+.plan--full { background: #8edb3c; color: #14180d; }
+.plan-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.plan-top span { padding: 0.3rem 0.85rem; border-radius: 99px; background: #14180d; color: #fff; font-size: 0.875rem; font-weight: 600; }
+.plan-for { margin-top: 0.35rem; line-height: 1.5; }
+.plan-price { margin-top: 1.25rem; font-size: 2.7rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.plan-price small { font-size: 1rem; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.plan-alt { margin-top: 0.7rem; line-height: 1.5; }
+.plan-devices { margin-top: 0.35rem; font-weight: 700; }
+.plan-btn { display: flex; align-items: center; justify-content: center; min-height: 3.5rem; margin-top: 1.4rem; padding: 0.6rem 1.25rem; border-radius: 1.15rem; background: var(--anc-text); color: var(--page); font-size: 1.05rem; font-weight: 700; text-align: center; transition: transform 0.1s; }
+.plan-btn:active { transform: scale(0.98); }
+.plan-btn:focus-visible { outline: 3px solid var(--anc-at); outline-offset: 3px; }
+.plan-tear { position: relative; margin: 1.5rem 0; border-top: 2px dashed color-mix(in srgb, currentColor 32%, transparent); }
+.plan-tear::before, .plan-tear::after { content: ""; position: absolute; top: -0.8rem; left: calc(-1 * var(--plan-pad) - 0.8rem); width: 1.6rem; height: 1.6rem; border-radius: 99px; background: var(--page); }
+.plan-tear::after { right: calc(-1 * var(--plan-pad) - 0.8rem); left: auto; }
+.plan-plus { margin-bottom: 0.9rem; font-weight: 700; }
+.plan ul { display: grid; gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
+.plan li { display: flex; gap: 0.7rem; line-height: 1.4; }
+.plan li svg { flex: none; width: 1.1rem; height: 1.1rem; margin-top: 0.15rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.planes-note { max-width: 70ch; margin-top: 1.5rem; line-height: 1.6; color: var(--anc-text-2); }
+.planes-fee { display: flex; align-items: center; gap: 1.5rem; margin-top: 4rem; }
+.planes-fee h2 { font-size: 1.5rem; }
+.planes-fee p { max-width: 60ch; margin-top: 0.5rem; line-height: 1.6; color: var(--anc-text-2); }
+@media (min-width: 700px) {
+  .planes { padding: 5rem 2rem 7rem; }
+  .plan { --plan-pad: 2rem; padding-block: 2rem 2.25rem; }
+  .plan--free { display: grid; grid-template-columns: 1fr 1.25fr; align-items: center; gap: 3.5rem; margin-top: 3rem; }
+}
+@media (min-width: 960px) {
+  .planes-paid { grid-template-columns: 1fr 1.2fr; }
+  .planes-paid .plan-for { min-height: 3em; }
+}
+@media (max-width: 520px) {
+  .planes-fee { align-items: flex-start; flex-direction: column; gap: 0.75rem; }
+}
+@media (prefers-color-scheme: dark) {
+  .planes { --page: #1e1f1d; }
+}

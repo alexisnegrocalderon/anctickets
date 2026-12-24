@@ -98,6 +98,7 @@ export default async function ProductoresPage() {
           <a href="#productos" className="transition-colors hover:text-white">Productos</a>
           <a href="#crear" className="transition-colors hover:text-white">Cómo funciona</a>
           <a href="#reparto" className="transition-colors hover:text-white">Precio</a>
+          <Link href="/planes" className="transition-colors hover:text-white">Planes</Link>
           <a href="#preguntas" className="transition-colors hover:text-white">Preguntas</a>
         </nav>
 
@@ -224,6 +225,9 @@ export default async function ProductoresPage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-3 border-t border-[var(--anc-border)] pt-8 text-sm text-[var(--anc-muted-text)] sm:flex-row sm:items-center sm:justify-between">
           <p>TIDO Tickets · Chile</p>
           <nav className="flex flex-wrap gap-x-5">
+            <Link href="/planes" className="inline-flex min-h-11 items-center hover:text-white">
+              Planes
+            </Link>
             {SEO_PAGES.map((p) => (
               <Link key={p.path} href={p.path} className="inline-flex min-h-11 items-center hover:text-white">
                 {p.label}
