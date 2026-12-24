@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Event, Profile, TicketType } from "@/lib/database.types";
 import EventPublicView from "@/components/event-public-view";
+import { eventPalette } from "@/lib/flyer-palette";
 import { serverClock } from "@/lib/tiers";
 import { readSuspendedAt } from "@/lib/suspension";
 import { readCheckoutMode } from "@/lib/checkout-mode";
@@ -107,6 +108,7 @@ export default async function EventPublicPage({
       ) : null}
     <EventPublicView
       event={event}
+      palette={await eventPalette(event)}
       ticketTypes={ticketTypes}
       isLoggedIn={!!user}
       organizerName={organizerProfile?.organizer_name ?? null}

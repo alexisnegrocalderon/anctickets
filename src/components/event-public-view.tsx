@@ -8,10 +8,12 @@ import ScrollReveal from "@/components/scroll-reveal";
 import Tido from "@/components/tido";
 import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 import { resolveEventTheme } from "@/lib/event-themes";
+import type { FlyerPalette } from "@/lib/flyer-color";
 import { eventDateParts } from "@/lib/event-date";
 
 export default function EventPublicView({
   event,
+  palette = null,
   ticketTypes,
   isLoggedIn,
   organizerName,
@@ -20,6 +22,8 @@ export default function EventPublicView({
   guestCheckout = false,
 }: {
   event: Event;
+  /** Colores sacados del flyer (o elegidos por la productora). Sin ellos, el verde de TIDO. */
+  palette?: FlyerPalette | null;
   ticketTypes: TicketType[] | null;
   isLoggedIn: boolean;
   organizerName: string | null;
@@ -34,13 +38,26 @@ export default function EventPublicView({
   const theme = resolveEventTheme(event.theme, event.accent_color);
 
   return (
-    <main className="anc-panel anc-liquid min-h-screen overflow-x-clip bg-[var(--anc-bg)] text-[var(--anc-text)]">
+    <main
+      className={`anc-panel anc-liquid min-h-screen overflow-x-clip bg-[var(--anc-bg)] text-[var(--anc-text)] ${palette ? "anc-flyer" : ""}`}
+      style={
+        palette
+          ? ({
+              "--flyer-accent": palette.accent,
+              "--flyer-hover": palette.hover,
+              "--flyer-ink": palette.ink,
+              "--flyer-on-light": palette.onLight,
+              "--flyer-on-dark": palette.onDark,
+            } as CSSProperties)
+          : undefined
+      }
+    >
       <LiquidWallpaper photo={event.image_url} />
       <ScrollReveal />
 
       {/* ---------- Portada: el flyer entero al frente y su color llenando el fondo ---------- */}
       <section
-        className={`anc-on-dark anc-hero relative isolate flex items-end overflow-hidden bg-black lg:min-h-[calc(100svh-4.5rem)] lg:items-center ${event.image_url ? "anc-reel" : ""}`}
+        className={`anc-on-dark anc-hero relative isolate flex items-end overflow-hidden bg-black lg:min-h-svh lg:items-center ${event.image_url ? "anc-reel" : ""}`}
       >
         {event.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -64,7 +81,7 @@ export default function EventPublicView({
         />
 
         <div
-          className={`mx-auto grid w-full max-w-6xl gap-7 px-4 pb-12 pt-6 sm:px-8 lg:items-center lg:gap-16 lg:py-14 ${
+          className={`mx-auto grid w-full max-w-6xl gap-7 px-4 pb-12 pt-28 sm:px-8 lg:items-center lg:gap-16 lg:pb-12 ${
             event.image_url ? "lg:grid-cols-[minmax(0,1fr)_auto]" : "pt-40 lg:pt-40"
           }`}
         >
