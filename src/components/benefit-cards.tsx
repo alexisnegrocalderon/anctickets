@@ -46,7 +46,7 @@ const BENEFITS: { dato: string; titulo: string; detalle: string; icon: ReactNode
   {
     dato: "Real",
     titulo: "Soporte en español",
-    detalle: "Un equipo real, no un bot, cuando lo necesites.",
+    detalle: "Te responde una persona cuando lo necesites.",
     icon: (
       <svg {...common} className="bi bi-chat">
         <path d="M8 12a5 5 0 0 1 5-5h22a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H21l-9 8v-8h-1a3 3 0 0 1-3-3Z" />

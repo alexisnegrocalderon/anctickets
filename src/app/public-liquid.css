@@ -380,6 +380,11 @@ body:has(.anc-cw) {
   line-height: 1.02;
   letter-spacing: -0.035em !important;
 }
+@media (min-width: 1024px) {
+  .anc-panel.anc-liquid .hero h1 {
+    font-size: clamp(3rem, 4.6vw, 4.2rem);
+  }
+}
 .anc-panel.anc-liquid .fs-copy h2,
 .anc-panel.anc-liquid #reparto h2,
 .anc-panel.anc-liquid #preguntas h2,

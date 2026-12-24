@@ -166,10 +166,8 @@ body:has(.anc-panel) {
   font-family: inherit;
   font-variant-numeric: tabular-nums;
 }
-.anc-panel .font-mono.uppercase {
-  font-size: max(0.8125rem, 1em);
-  letter-spacing: 0;
-  text-transform: none;
+.anc-panel .font-mono.text-xs {
+  font-size: 0.8125rem;
 }
 
 /* Botón principal: lleno, sin el cristal neón de la portada. */
