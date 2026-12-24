@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { EVENTS_FOR_MONTHLY, PRO_EVENT_PRICE, PRO_MONTH_PRICE, ticketsToPayPro } from "./plans";
+import { PAID_PLANS } from "./plans";
 
 describe("planes", () => {
-  it("dice cuántas entradas pagan Pro", () => {
-    expect(ticketsToPayPro(10_000)).toBe(2);
-    expect(ticketsToPayPro(PRO_EVENT_PRICE)).toBe(1);
+  it("cada plan cuesta más que el anterior y nunca admite menos equipos", () => {
+    for (let i = 1; i < PAID_PLANS.length; i++) {
+      expect(PAID_PLANS[i].eventPrice).toBeGreaterThan(PAID_PLANS[i - 1].eventPrice);
+      expect(PAID_PLANS[i].monthPrice).toBeGreaterThan(PAID_PLANS[i - 1].monthPrice);
+      expect(PAID_PLANS[i].devices).toBeGreaterThanOrEqual(PAID_PLANS[i - 1].devices);
+    }
   });
-  it("la mensualidad conviene justo desde los eventos que se anuncian", () => {
-    expect(EVENTS_FOR_MONTHLY * PRO_EVENT_PRICE).toBeGreaterThan(PRO_MONTH_PRICE);
-    expect((EVENTS_FOR_MONTHLY - 1) * PRO_EVENT_PRICE).toBeLessThanOrEqual(PRO_MONTH_PRICE);
+  it("la mensualidad conviene desde dos eventos al mes, como dice la página", () => {
+    for (const p of PAID_PLANS) {
+      expect(p.monthPrice).toBeGreaterThan(p.eventPrice);
+      expect(p.monthPrice).toBeLessThan(p.eventPrice * 2);
+    }
   });
 });

@@ -2,105 +2,78 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Tido from "@/components/tido";
 import { calculateFees } from "@/lib/fees";
-import { EVENTS_FOR_MONTHLY, PLAN_ROWS, PRO_EVENT_PRICE, PRO_MONTH_PRICE, ticketsToPayPro } from "@/lib/plans";
+import { EXTRA_DEVICE_PRICE, FREE_FEATURES, PAID_PLANS } from "@/lib/plans";
 import "./planes.css";
 
 export const metadata: Metadata = {
-  title: "Planes: gratis para vender, Pro para vender más | TIDO Tickets",
-  description: "Vende y escanea entradas gratis. Embajadores, descuentos y cortesías sin límite. Con Pro sumas tu marca, recordatorios y lista de espera.",
+  title: "Planes: entradas gratis, y caja para tu barra | TIDO",
+  description: "Vende y escanea entradas gratis, sin límites. Muy pronto: caja para la barra, guardarropía, cocina y TIDO dentro de tus máquinas de pago.",
   alternates: { canonical: "/planes" },
 };
 
 const clp = (n: number) => `$${n.toLocaleString("es-CL")}`;
-const SAMPLE = 10_000;
 
-function Check() {
+function List({ items }: { items: string[] }) {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.8" /></svg>
+    <ul>
+      {items.map((t) => (
+        <li key={t}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.8" /></svg>
+          {t}
+        </li>
+      ))}
+    </ul>
   );
 }
 
-function List({ items }: { items: string[] }) {
-  return <ul>{items.map((t) => <li key={t}><Check />{t}</li>)}</ul>;
-}
-
-const cell = (v: string | boolean) => (v === true ? <><Check /><span className="sr-only">Incluido</span></> : v === false ? <><span aria-hidden="true">–</span><span className="sr-only">No incluido</span></> : v);
-
 export default function PlanesPage() {
-  const fees = calculateFees(SAMPLE);
+  const fees = calculateFees(10_000);
   return (
     <main className="planes">
       <header>
-        <h1>Parte gratis. Pasa a Pro cuando quieras vender más.</h1>
-        <p>En los dos planes recibes el 100% del precio de tu entrada, directo en tu Mercado Pago.</p>
+        <h1>Las entradas, gratis. La barra, cuando la necesites.</h1>
+        <p>Cada plan incluye todo lo del anterior. Elige por evento o por mes.</p>
       </header>
 
-      <div className="planes-pair">
-        <section className="plan" aria-labelledby="plan-gratis">
+      <section className="plan plan--free" aria-labelledby="plan-gratis">
+        <div>
           <h2 id="plan-gratis">Gratis</h2>
-          <p className="plan-for">Todo para vender y controlar la puerta.</p>
+          <p className="plan-for">Todo para vender entradas y controlar la puerta.</p>
           <p className="plan-price">$0</p>
-          <p className="plan-alt">Siempre, sin tarjeta de crédito</p>
           <Link href="/login?next=/dashboard/events" className="plan-btn">Crear mi evento gratis</Link>
-          <div className="plan-tear" />
-          <List
-            items={[
-              "Eventos y entradas sin límite",
-              "Embajadores, descuentos y cortesías sin límite",
-              "Página con los colores de tu flyer",
-              "Escáner QR con tu equipo de puerta",
-              "Panel con vendidas, recaudado e ingresados",
-              "Lista de asistentes para descargar",
-            ]}
-          />
-        </section>
+        </div>
+        <List items={FREE_FEATURES} />
+      </section>
 
-        <section className="plan plan--pro" aria-labelledby="plan-pro">
-          <div className="plan-top">
-            <h2 id="plan-pro">Pro</h2>
-            <span>Muy pronto</span>
-          </div>
-          <p className="plan-for">Para llenar el evento con tu propia marca.</p>
-          <p className="plan-price">{clp(PRO_EVENT_PRICE)} <small>por evento</small></p>
-          <p className="plan-alt">
-            o {clp(PRO_MONTH_PRICE)} al mes con todos tus eventos. Conviene desde {EVENTS_FOR_MONTHLY} al mes. IVA incluido.
-          </p>
-          <p className="plan-pay">Se paga con {ticketsToPayPro(SAMPLE)} entradas extra de {clp(SAMPLE)}</p>
-          <div className="plan-tear" />
-          <p className="plan-plus">Todo lo de Gratis, y además:</p>
-          <List
-            items={[
-              "Tu logo en la página del evento",
-              "Correos con tu marca",
-              "Recordatorio automático antes del evento",
-              "Lista de espera cuando se agota",
-              "Medición de tus anuncios en Instagram y TikTok",
-              "Ventas por hora y por origen",
-            ]}
-          />
-        </section>
+      <div className="planes-paid">
+        {PAID_PLANS.map((p) => (
+          <section key={p.id} className={`plan plan--${p.id}`} aria-labelledby={`plan-${p.id}`}>
+            <div className="plan-top">
+              <h2 id={`plan-${p.id}`}>{p.name}</h2>
+              <span>Muy pronto</span>
+            </div>
+            <p className="plan-for">{p.blurb}</p>
+            <p className="plan-price">{clp(p.eventPrice)} <small>por evento</small></p>
+            <p className="plan-alt">o <strong>{clp(p.monthPrice)} al mes</strong>, con todos tus eventos</p>
+            <p className="plan-devices">Para {p.devices} {p.deviceLabel}</p>
+            <div className="plan-tear" />
+            <p className="plan-plus">{p.plus}</p>
+            <List items={p.features} />
+          </section>
+        ))}
       </div>
+      <p className="planes-note">
+        Precios con IVA incluido. La mensualidad conviene desde dos eventos al mes. Cada equipo extra suma {clp(EXTRA_DEVICE_PRICE)} por evento o por mes. Los celulares, tablets y máquinas de pago los pones tú.
+      </p>
 
       <section className="planes-fee" aria-labelledby="cargo">
         <Tido mood="guino" width={84} />
         <div>
-          <h2 id="cargo">El cargo es el mismo en los dos planes</h2>
+          <h2 id="cargo">El cargo de las entradas es igual en todos los planes</h2>
           <p>
-            Lo paga quien compra: es el 10% del total. En una entrada de {clp(fees.basePrice)}, el comprador paga {clp(fees.totalAmount)} y tú recibes {clp(fees.basePrice)}.
+            Lo paga quien compra: es el 10% del total. En una entrada de {clp(fees.basePrice)}, el comprador paga {clp(fees.totalAmount)} y tú recibes {clp(fees.basePrice)}, directo en tu Mercado Pago.
           </p>
         </div>
-      </section>
-
-      <section aria-labelledby="comparar">
-        <h2 id="comparar">Compara los planes</h2>
-        <table>
-          <thead><tr><th scope="col">Función</th><th scope="col">Gratis</th><th scope="col">Pro</th></tr></thead>
-          <tbody>
-            {PLAN_ROWS.map((r) => (
-              <tr key={r.feature}><th scope="row">{r.feature}</th><td>{cell(r.free)}</td><td>{cell(r.pro)}</td></tr>
-            ))}
-          </tbody>
-        </table>
       </section>
     </main>
   );
