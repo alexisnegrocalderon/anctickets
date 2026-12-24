@@ -223,7 +223,12 @@ export default async function ProductoresPage() {
 
       <footer className="relative z-[1] px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 border-t border-[var(--anc-border)] pt-8 text-sm text-[var(--anc-muted-text)] sm:flex-row sm:items-center sm:justify-between">
-          <p>TIDO · Chile</p>
+          <p className="shrink-0 whitespace-nowrap">
+            TIDO · Chile ·{" "}
+            <a href="https://www.ancdigital.cl" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center hover:text-white">
+              Powered by ANC
+            </a>
+          </p>
           <nav className="flex flex-wrap gap-x-5">
             <Link href="/planes" className="inline-flex min-h-11 items-center hover:text-white">
               Planes
