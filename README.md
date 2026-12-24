@@ -26,7 +26,8 @@ garantizar que el organizador reciba el 100% de su entrada.
 
 El sitio cambia de dirección con una variable. Hacerlo en este orden, o el ingreso y los pagos nuevos fallan:
 
-1. Agregar `tido.cl` y `www.tido.cl` al proyecto en Vercel y apuntar el DNS en NIC Chile.
+1. DNS en Cloudflare (los dominios ya están agregados en Vercel): `tido.cl` A `216.150.1.1` y `216.150.16.1`, `www` CNAME
+   `4a21b4bce78e6d32.vercel-dns-017.com`, sin proxy. En NIC Chile van los servidores de nombres de Cloudflare.
 2. Supabase, **Authentication → URL Configuration**: agregar `https://tido.cl/auth/callback` (sin borrar la anterior).
 3. Mercado Pago, en la aplicación: agregar la Redirect URI `https://tido.cl/api/mercadopago/oauth/callback`.
 4. Resend: verificar `tido.cl` si los correos van a salir desde ahí, y cambiar `RESEND_FROM_EMAIL`.
