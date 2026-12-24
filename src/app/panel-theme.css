@@ -834,21 +834,22 @@ body:has(.anc-liquid) {
   padding: max(10px, env(safe-area-inset-top)) 12px 0;
   pointer-events: none;
 }
-/* Casi transparente: el verde TIDO vive en el borde, como la luz en el canto de un vidrio. */
+/* Casi transparente: el color vive en el borde, como la luz en el canto de un vidrio.
+   Verde TIDO en todo el sitio; en la página de un evento, el color de su flyer (--bar-tint). */
 .anc-glass {
   position: relative;
   isolation: isolate;
   pointer-events: auto;
   border-radius: 28px;
   color: var(--anc-text);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.1)), rgba(142, 219, 60, 0.13);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.1)), color-mix(in srgb, var(--bar-tint, #8edb3c) var(--bar-fill, 13%), transparent);
   -webkit-backdrop-filter: blur(7px) saturate(1.25);
   backdrop-filter: blur(7px) saturate(1.25);
   box-shadow:
     inset 0 1px 0.5px rgba(255, 255, 255, 0.85),
     inset 1px 0 0.5px rgba(255, 255, 255, 0.35),
     inset -1px -1px 0.5px rgba(255, 255, 255, 0.45),
-    inset 0 0 16px rgba(142, 219, 60, 0.55),
+    inset 0 0 16px color-mix(in srgb, var(--bar-tint, #8edb3c) 55%, transparent),
     0 10px 30px -14px rgba(0, 0, 0, 0.5);
 }
 .anc-liquid .anc-glass a {
@@ -873,7 +874,7 @@ body:has(.anc-liquid) {
     backdrop-filter: none;
   }
   .anc-site:has(.anc-hero) .anc-glass {
-    background: #1e2a14;
+    background: var(--page-top, #1e2a14);
   }
 }
 /* La portada del evento pasa por debajo de la barra. */

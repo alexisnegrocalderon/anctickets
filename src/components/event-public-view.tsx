@@ -54,8 +54,8 @@ export default function EventPublicView({
           : undefined
       }
     >
-      {/* Safari pinta su barra de arriba con el fondo de la página: que siga al flyer. */}
-      {palette ? <style>{`html{--page-top:${darken(palette.accent, 0.62)}}`}</style> : null}
+      {/* Para lo que queda fuera de <main>: la barra del sitio y el fondo que Safari usa arriba siguen al flyer. */}
+      {palette ? <style>{`html{--page-top:${darken(palette.accent, 0.62)};--bar-tint:${palette.accent};--bar-fill:26%}`}</style> : null}
       <LiquidWallpaper photo={event.image_url} />
       <ScrollReveal />
 
