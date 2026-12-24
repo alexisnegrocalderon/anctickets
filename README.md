@@ -123,12 +123,11 @@ La barra vive en el mismo panel (`/dashboard/caja`) y en la misma base, en su pr
 npm run test:pos   # reglas de la caja en un Postgres temporal
 ```
 
-Para publicarla la primera vez, en este orden:
-1. Respaldo de la base (el plan gratis de Supabase no trae respaldos automáticos).
-2. Aplicar `0019_caja.sql` y ponerle clave al usuario: `alter role pos_server login password '…'`.
-3. En Vercel, producción: `POS_DATABASE_URL` (conexión con *pooler* de `pos_server`, **sin** `sslmode`), `POS_DATABASE_CA` (certificado que entrega Supabase) y
-   `POS_SECRET` (al azar; si se pierde hay que asignar de nuevo todos los PIN).
-4. Publicar esta rama. Recién ahí aparece «Caja» en el menú.
+Publicada el 24-dic-2026. Las tres variables están en Vercel, solo en producción; la versión de prueba de la rama `claude/caja` usa otra base (Neon) con ventas
+inventadas (`scripts/pos/demo.sql`). `POS_DATABASE_URL` va por el *pooler* (puerto 6543) y **sin** `sslmode`, para que valga el certificado de `POS_DATABASE_CA`.
+
+El respaldo de ese día quedó en el esquema `respaldo_20261224` de la misma base, cerrado a todos menos al dueño. Tiene datos personales: borrarlo cuando la caja lleve
+unos días estable (`drop schema respaldo_20261224 cascade`).
 
 ## Desarrollo local
 
