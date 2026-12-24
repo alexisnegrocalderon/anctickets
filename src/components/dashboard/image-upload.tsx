@@ -2,6 +2,7 @@
 
 /** TIDO dashboard: sube una imagen a Supabase Storage. La miniatura es el control para cambiarla. */
 import { useId, useRef, useState } from "react";
+import { cleanLogoUrl } from "@/lib/logo-clean";
 import { createClient } from "@/lib/supabase/client";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
@@ -111,9 +112,9 @@ export default function ImageUpload({
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={imageUrl}
+            src={isLogo ? cleanLogoUrl(imageUrl) : imageUrl}
             alt={isLogo ? "Logo cargado" : "Imagen cargada"}
-            className={`h-full w-full ${isLogo ? "object-contain p-2" : "object-cover"}`}
+            className={`h-full w-full ${isLogo ? "bg-[#1b1b1d] object-contain p-2" : "object-cover"}`}
           />
         ) : (
           <span className="flex flex-col items-center gap-1.5 px-3 text-center text-sm font-semibold text-neutral-300">

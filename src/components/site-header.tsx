@@ -3,7 +3,7 @@ import TidoLogo from "@/components/tido-logo";
 import { getVerifiedUser } from "@/lib/auth";
 
 const linkClass =
-  "inline-flex min-h-11 items-center transition-colors duration-200 hover:text-white active:text-[var(--anc-accent)]";
+  "min-h-11 items-center whitespace-nowrap transition-colors duration-200 hover:text-white active:text-[var(--anc-accent)]";
 
 export default async function SiteHeader() {
   const user = await getVerifiedUser();
@@ -19,23 +19,23 @@ export default async function SiteHeader() {
           <TidoLogo size={34} />
         </Link>
 
-        <nav className="flex items-center gap-x-4 font-mono text-sm font-semibold text-neutral-300 sm:gap-x-6">
-          <Link href="/eventos" className={`${linkClass} hidden sm:inline-flex`}>
+        <nav className="flex items-center gap-x-4 max-[339px]:gap-x-3 max-[339px]:text-xs font-mono text-sm font-semibold text-neutral-300 sm:gap-x-6">
+          <Link href="/eventos" className={`${linkClass} ${user ? "hidden sm:inline-flex" : "inline-flex max-[389px]:hidden"}`}>
             Eventos
           </Link>
           {user ? (
             <>
-              <Link href="/dashboard/events" className={linkClass}>
+              <Link href="/dashboard/events" className={`${linkClass} inline-flex`}>
                 Mis eventos
               </Link>
-              <Link href="/mis-entradas" className={linkClass}>
+              <Link href="/mis-entradas" className={`${linkClass} inline-flex`}>
                 Mis entradas
               </Link>
             </>
           ) : (
             <Link
               href="/login"
-              className="inline-flex min-h-11 items-center rounded-[18px] bg-white px-5 text-[var(--anc-ink)] transition duration-100 hover:bg-neutral-200 active:scale-95"
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-[18px] bg-white px-5 text-[var(--anc-ink)] transition duration-100 hover:bg-neutral-200 active:scale-95"
             >
               Ya tengo cuenta
             </Link>

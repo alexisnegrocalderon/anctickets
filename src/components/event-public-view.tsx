@@ -9,6 +9,8 @@ import Tido from "@/components/tido";
 import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 import { resolveEventTheme } from "@/lib/event-themes";
 import type { FlyerPalette } from "@/lib/flyer-color";
+import { darken } from "@/lib/color";
+import { cleanLogoUrl } from "@/lib/logo-clean";
 import { eventDateParts } from "@/lib/event-date";
 
 export default function EventPublicView({
@@ -52,6 +54,8 @@ export default function EventPublicView({
           : undefined
       }
     >
+      {/* Safari pinta su barra de arriba con el fondo de la página: que siga al flyer. */}
+      {palette ? <style>{`html{--page-top:${darken(palette.accent, 0.62)}}`}</style> : null}
       <LiquidWallpaper photo={event.image_url} />
       <ScrollReveal />
 
@@ -95,7 +99,7 @@ export default function EventPublicView({
               <p className="mb-3 flex items-center gap-2.5 font-mono text-[11px] font-bold text-white/85">
                 {event.organizer_logo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={event.organizer_logo_url} alt="" className="h-7 max-w-[7rem] object-contain" />
+                  <img src={cleanLogoUrl(event.organizer_logo_url)} alt="" className="anc-brand-logo" />
                 ) : null}
                 <span className="truncate">Una producción de {organizerName}</span>
               </p>
@@ -154,6 +158,7 @@ export default function EventPublicView({
 
       {/* ---------- Detalle y compra: en el celular es la boleta de TIDO, con su borde ondulado, que sube sobre el afiche ---------- */}
       <div className="anc-buy-sheet anc-on-dark relative z-10 pb-28">
+        {palette ? <span aria-hidden="true" className="anc-edge" /> : null}
         <div
           className={`mx-auto grid w-full gap-10 px-4 pt-7 sm:px-8 lg:pt-12 ${
             event.description ? "max-w-6xl lg:grid-cols-[1fr_26rem] lg:gap-16" : "max-w-xl"
