@@ -7,7 +7,7 @@ import { eventTotals, recentTotal } from "@/lib/pos/totals";
 import type { HomeOrder } from "@/lib/producer-home";
 import HomeView, { type HomeEventRow as EventRow, type HomeTierRow as TierRow } from "./home-view";
 
-export const metadata: Metadata = { title: "Inicio | TIDO Tickets" };
+export const metadata: Metadata = { title: "Inicio | TIDO" };
 
 const ORDER_FIELDS = "id, event_id, created_at, holder_name, kind, order_items(ticket_type_id, quantity, unit_base_price)";
 

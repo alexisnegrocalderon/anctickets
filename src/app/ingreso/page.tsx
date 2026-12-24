@@ -24,7 +24,7 @@ export default async function IngresoPage() {
       <LiquidWallpaper />
       <main className="lg w-full max-w-sm rounded-[28px] p-6">
         <h1 className="mb-1">Ingreso</h1>
-        <p className="mb-6 text-sm text-[var(--anc-muted-text)]">Administración TIDO Tickets</p>
+        <p className="mb-6 text-sm text-[var(--anc-muted-text)]">Administración TIDO</p>
         <IngresoForm />
       </main>
     </div>

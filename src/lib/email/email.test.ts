@@ -217,18 +217,18 @@ describe("cabeceras", () => {
     const evil = `Fiesta "VIP" <ceo@banco.cl>\r\nBcc: x@y.cl: urgente`;
     const name = safeSenderName(evil);
     expect(name).not.toMatch(/["<>\r\n:@]/);
-    expect(name.endsWith(" vía TIDO Tickets")).toBe(true);
+    expect(name.endsWith(" vía TIDO")).toBe(true);
     expect(Array.from(name).length).toBeLessThanOrEqual(60);
     expect(safeSenderName("A".repeat(200)).length).toBeLessThanOrEqual(60);
-    expect(safeSenderName("")).toBe("TIDO Tickets");
-    expect(safeSenderName(null)).toBe("TIDO Tickets");
+    expect(safeSenderName("")).toBe("TIDO");
+    expect(safeSenderName(null)).toBe("TIDO");
   });
   it("la dirección real sale de RESEND_FROM_EMAIL o del valor por defecto", () => {
     expect(senderAddress("ANC <tickets@ancdigital.cl>")).toBe("tickets@ancdigital.cl");
     expect(senderAddress("test@example.com")).toBe("test@example.com");
     expect(senderAddress("")).toBe("tickets@ancdigital.cl");
     expect(senderAddress("basura <<>>")).toBe("tickets@ancdigital.cl");
-    expect(buildFromHeader(`Evil" <hack@x.cl>`, "ANC <tickets@ancdigital.cl>")).toBe("Evil hackx.cl vía TIDO Tickets <tickets@ancdigital.cl>");
+    expect(buildFromHeader(`Evil" <hack@x.cl>`, "ANC <tickets@ancdigital.cl>")).toBe("Evil hackx.cl vía TIDO <tickets@ancdigital.cl>");
     expect(fromHeaderForSender(`X"<a@b.cl>\nBcc: z`, "t@example.com")).not.toMatch(/[\r\n"]/);
   });
   it("el asunto es de una línea y solo usa el título", () => {
@@ -388,7 +388,7 @@ describe("renderTicketEmail: contenido", () => {
     expect(r.html).toContain(`${SITE}/mis-entradas`);
     expect(r.html).toContain(`${SITE}/api/qr/${QR}`);
     expect(r.html).toContain("Productora Demo");
-    expect(r.html).toContain("Entradas por TIDO Tickets");
+    expect(r.html).toContain("Entradas por TIDO");
     expect(r.subject).toBe("Tus entradas para Noche Neón");
   });
   it("bloques completos, saludo con {nombre} y nota por tipo de entrada", () => {
@@ -483,7 +483,7 @@ describe("avisos y correos de TIDO", () => {
     expect(r.html).toContain(`${SITE}/dashboard/events/evt-1/edit?tab=ventas`);
     expect(r.subject).toBe("Nueva venta: Noche Neón");
     expect(r.replyTo).toBeNull();
-    expect(r.senderName).toBe("TIDO Tickets");
+    expect(r.senderName).toBe("TIDO");
   });
   it("resumen diario suma entradas y monto", () => {
     const r = renderProducerSummaryEmail({

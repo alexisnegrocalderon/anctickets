@@ -14,7 +14,7 @@ export default async function SiteHeader() {
         <Link
           href="/"
           className="flex min-h-11 items-center text-white transition duration-100 active:scale-95"
-          aria-label="TIDO Tickets, inicio"
+          aria-label="TIDO, inicio"
         >
           <TidoLogo size={34} />
         </Link>
@@ -54,7 +54,7 @@ export function SiteHeaderFallback() {
         <Link
           href="/"
           className="flex min-h-11 items-center text-white"
-          aria-label="TIDO Tickets, inicio"
+          aria-label="TIDO, inicio"
         >
           <TidoLogo size={34} />
         </Link>

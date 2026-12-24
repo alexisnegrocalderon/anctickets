@@ -5,7 +5,7 @@ import { SHARE, getShareFonts, logoImage, tidoImage } from "@/lib/brand-assets";
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "TIDO Tickets: descubre eventos, compra entradas o crea el tuyo";
+export const alt = "TIDO: descubre eventos, compra entradas o crea el tuyo";
 
 /** Tarjeta al compartir el link principal (WhatsApp, Instagram, etc.): el logo, la frase y Tido. */
 export default async function Image() {

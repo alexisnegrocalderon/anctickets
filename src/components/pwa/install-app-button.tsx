@@ -72,7 +72,7 @@ export function InstallAppButton({
                 Desliza hacia abajo en el menú si no la ves.
               </Step>
               <Step n={3} icon={<CheckIcon className="h-6 w-6" />} title="Toca «Agregar»">
-                TIDO Tickets queda en tu pantalla de inicio, como cualquier app.
+                TIDO queda en tu pantalla de inicio, como cualquier app.
               </Step>
             </ol>
           </>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Política de Privacidad | TIDO Tickets",
-  description: "Cómo TIDO Tickets recopila, usa y protege tus datos.",
+  title: "Política de Privacidad | TIDO",
+  description: "Cómo TIDO recopila, usa y protege tus datos.",
 };
 
 export default function PrivacyPage() {
@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-bold text-[#f5f4f1]">1. Quiénes somos</h2>
           <p className="mt-2">
-            TIDO Tickets, antes ANC Tickets (&ldquo;TIDO&rdquo;, &ldquo;nosotros&rdquo;), es una plataforma que permite a productores de
+            TIDO, antes ANC Tickets (&ldquo;TIDO&rdquo;, &ldquo;nosotros&rdquo;), es una plataforma que permite a productores de
             eventos en Chile crear páginas de venta y vender entradas directo a su
             cuenta de Mercado Pago. Esta política explica qué datos recopilamos de
             compradores y productores, y cómo los usamos.

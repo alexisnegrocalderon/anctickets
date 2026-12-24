@@ -390,7 +390,7 @@ export default function CarteleraWall({
   return (
     <main className="cw-app anc-cw">
       <div className="cw-top">
-        <Link href="/" className="cw-logo cw-glass" aria-label="TIDO Tickets, inicio">
+        <Link href="/" className="cw-logo cw-glass" aria-label="TIDO, inicio">
           <TidoLogo size={30} />
         </Link>
         <div className="flex items-center gap-2">

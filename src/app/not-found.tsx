@@ -4,7 +4,7 @@ import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 import Tido from "@/components/tido";
 import "./panel-theme.css";
 
-export const metadata: Metadata = { title: "No encontramos esta página | TIDO Tickets" };
+export const metadata: Metadata = { title: "No encontramos esta página | TIDO" };
 
 export default function NotFound() {
   return (

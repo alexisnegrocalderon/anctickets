@@ -53,7 +53,7 @@ export default function DoorsScreen() {
           href="/productores"
           className="doors-logo glass"
           style={{ ["--gr" as string]: "9999px" }}
-          aria-label="TIDO Tickets, cómo funciona para productoras"
+          aria-label="TIDO, cómo funciona para productoras"
         >
           <TidoLogo size={30} />
         </Link>

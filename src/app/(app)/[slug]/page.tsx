@@ -34,10 +34,10 @@ export async function generateMetadata({
     event.description?.slice(0, 160) ??
     `${new Date(event.event_date).toLocaleDateString("es-CL", { dateStyle: "long" })}${
       event.venue ? ` · ${event.venue}` : ""
-    } — entradas con TIDO Tickets.`;
+    } — entradas con TIDO.`;
 
   return {
-    title: `${event.title} | TIDO Tickets`,
+    title: `${event.title} | TIDO`,
     description,
     alternates: { canonical: `/${event.slug}` },
     openGraph: {

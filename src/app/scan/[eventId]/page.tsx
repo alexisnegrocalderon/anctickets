@@ -7,7 +7,7 @@ import ScannerClient from "./scanner-client";
 import "./scan-theme.css";
 
 export const metadata: Metadata = {
-  title: "Control de acceso | TIDO Tickets",
+  title: "Control de acceso | TIDO",
   robots: { index: false },
 };
 

@@ -41,9 +41,9 @@ import "../panel-theme.css";
 import "../public-liquid.css";
 
 export const metadata: Metadata = {
-  title: "TIDO Tickets: vende entradas con QR, gratis para productoras",
+  title: "TIDO: la plataforma para productores de fiestas y eventos",
   description:
-    "Vende entradas con código QR, controla la puerta con el celular de tu staff y cobra directo en tu Mercado Pago. Publicar tu evento en TIDO Tickets es gratis.",
+    "Vende entradas con código QR, controla la puerta con el celular de tu staff y cobra directo en tu Mercado Pago. Publicar tu evento en TIDO es gratis.",
   alternates: { canonical: "/productores" },
 };
 
@@ -87,7 +87,7 @@ export default async function ProductoresPage() {
           <Link
             href="/"
             className={`${hasChosenSide ? "hidden md:flex" : "flex"} min-h-11 items-center gap-2`}
-            aria-label="TIDO Tickets, inicio"
+            aria-label="TIDO, inicio"
           >
             <TidoLogo size={34} className="text-white" />
           </Link>
@@ -223,7 +223,7 @@ export default async function ProductoresPage() {
 
       <footer className="relative z-[1] px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 border-t border-[var(--anc-border)] pt-8 text-sm text-[var(--anc-muted-text)] sm:flex-row sm:items-center sm:justify-between">
-          <p>TIDO Tickets · Chile</p>
+          <p>TIDO · Chile</p>
           <nav className="flex flex-wrap gap-x-5">
             <Link href="/planes" className="inline-flex min-h-11 items-center hover:text-white">
               Planes

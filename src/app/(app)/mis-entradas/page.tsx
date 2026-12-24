@@ -12,7 +12,7 @@ import { attendeeKey, type AttendeeInfo } from "@/lib/identity";
 import ResendEmailButton from "./resend-button";
 import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 
-export const metadata: Metadata = { title: "Mis entradas | TIDO Tickets" };
+export const metadata: Metadata = { title: "Mis entradas | TIDO" };
 
 interface OrderRow {
   id: string;

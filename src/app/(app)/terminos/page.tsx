@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Términos del Servicio | TIDO Tickets",
-  description: "Condiciones de uso de TIDO Tickets para compradores y productores.",
+  title: "Términos del Servicio | TIDO",
+  description: "Condiciones de uso de TIDO para compradores y productores.",
 };
 
 export default function TermsPage() {
@@ -18,9 +18,9 @@ export default function TermsPage() {
 
       <div className="mt-10 flex flex-col gap-8 text-[15px] leading-7 text-neutral-300">
         <section>
-          <h2 className="text-lg font-bold text-[#f5f4f1]">1. Qué es TIDO Tickets</h2>
+          <h2 className="text-lg font-bold text-[#f5f4f1]">1. Qué es TIDO</h2>
           <p className="mt-2">
-            TIDO Tickets (antes ANC Tickets) es una plataforma tecnológica que permite a productores de
+            TIDO (antes ANC Tickets) es una plataforma tecnológica que permite a productores de
             eventos (&ldquo;Productores&rdquo;) crear páginas de venta y vender entradas
             directamente a compradores (&ldquo;Compradores&rdquo;), con el pago procesado por
             Mercado Pago y depositado en la cuenta del Productor.
@@ -72,7 +72,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-lg font-bold text-[#f5f4f1]">6. Cuentas y acceso</h2>
           <p className="mt-2">
-            El acceso a TIDO Tickets es mediante inicio de sesión con Google. Eres
+            El acceso a TIDO es mediante inicio de sesión con Google. Eres
             responsable de mantener el acceso a tu cuenta de Google segura;
             cualquier actividad realizada desde tu cuenta se entiende hecha por ti.
           </p>

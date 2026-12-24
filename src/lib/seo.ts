@@ -6,7 +6,7 @@ import { eventInstant } from "@/lib/event-date";
 import { siteUrl } from "@/lib/site";
 import type { Faq } from "@/lib/faqs";
 
-export const SITE_NAME = "TIDO Tickets";
+export const SITE_NAME = "TIDO";
 
 /** URL absoluta de una ruta del sitio. */
 export function absoluteUrl(path: string): string {
@@ -38,7 +38,7 @@ export function websiteJsonLd(): Record<string, unknown> {
   };
 }
 
-/** TIDO Tickets como aplicación, con precio 0 para la productora. */
+/** TIDO como aplicación, con precio 0 para la productora. */
 export function softwareJsonLd(): Record<string, unknown> {
   return {
     "@context": "https://schema.org",

@@ -5,7 +5,7 @@ import RetryButton from "./retry-button";
 import "../panel-theme.css";
 
 export const metadata: Metadata = {
-  title: "Sin conexión | TIDO Tickets",
+  title: "Sin conexión | TIDO",
   robots: { index: false },
 };
 

@@ -22,7 +22,7 @@ export default async function LoginPage({
     <div className="mx-auto flex min-h-[70vh] w-full max-w-sm flex-col justify-center px-4">
       <div className="lg flex flex-col items-center gap-6 rounded-[28px] px-6 py-8 text-center">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-[#f5f4f1]">TIDO Tickets</h1>
+          <h1 className="text-2xl font-black tracking-tight text-[#f5f4f1]">TIDO</h1>
           <p className="mt-2 text-sm text-neutral-400">
             Inicia sesión para comprar entradas o crear tus propios eventos.
           </p>
