@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import type { TicketType } from "@/lib/database.types";
 import { priceOrder } from "@/lib/pricing";
@@ -20,13 +19,6 @@ import { entryId, expectedEntries, FULL_NAME_ERROR, splitFullName, validateAtten
 import { payButtonLabel } from "@/lib/pay-button";
 
 /** Cada tipo de entrada toma un color del sistema "Retro Future", en orden de aparición. */
-const TIER_ACCENTS = [
-  { base: "#FF206E", light: "#FF6FA0", ink: "#f5f4f1" }, // magenta -> texto claro
-  { base: "#FBFF12", light: "#FFFF75", ink: "#160f00" }, // amarillo -> texto oscuro
-  { base: "#41EAD4", light: "#8FF6EA", ink: "#062622" }, // turquesa -> texto oscuro
-  { base: "#222222", light: "#4a4a4a", ink: "#f5f4f1" }, // charcoal -> texto claro
-] as const;
-
 interface PreviewTotals {
   baseTotal: number;
   discountTotal: number;
@@ -360,83 +352,61 @@ export default function BuyForm({
         </p>
       ) : null}
 
-      {ticketTypes.map((tt, index) => {
+      {ticketTypes.map((tt) => {
         const status = statusById.get(tt.id) ?? "on_sale";
         const onSale = status === "on_sale" && !salesSuspended;
         const remaining = remainingTickets(tt);
         const qty = onSale ? (quantities[tt.id] ?? 0) : 0;
         const last = onSale && isLastTickets(tt);
-        // Con flyer, todas las entradas van en su color; sin él, cada una con el suyo.
-        const own = TIER_ACCENTS[index % TIER_ACCENTS.length];
-        const accent = {
-          base: `var(--flyer-accent, ${own.base})`,
-          light: `var(--flyer-hover, ${own.light})`,
-          ink: `var(--flyer-ink, ${own.ink})`,
-        };
-        const ink = qty > 0 ? accent.ink : "var(--anc-text)";
-        const tierStyle = {
-          "--tier-accent": accent.base,
-          "--tier-accent-light": accent.light,
-          "--tier-ink": ink,
-          borderLeftColor: onSale ? accent.base : "var(--anc-border)",
-          ...(qty > 0 ? { backgroundColor: accent.base, borderColor: accent.base } : {}),
-        } as CSSProperties;
-        const nameColor = qty > 0 ? accent.ink : onSale ? "var(--anc-text)" : "var(--anc-text-2)";
-        const priceColor = qty > 0 ? accent.ink : undefined;
         const detail = statusDetail(tt, status);
         return (
           <div
             key={tt.id}
-            style={tierStyle}
             data-tier-status={status}
-            className={`flex items-center justify-between gap-3 rounded-xl border border-l-4 px-4 py-3.5 transition ${
-              qty > 0 ? "" : onSale ? "border-[var(--anc-border)] bg-[var(--anc-surface)]" : "border-[var(--anc-border)] bg-[var(--anc-fill-soft)]"
-            }`}
+            data-picked={qty > 0 ? "" : undefined}
+            data-off={onSale ? undefined : ""}
+            className="anc-tier"
           >
             <div className="min-w-0 flex-1">
-              <div className="mb-1.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <p className="break-words text-lg font-bold leading-tight text-[var(--anc-text)]">{tt.name}</p>
                 <TierStatusBadge status={status} />
               </div>
-              <p className="break-words font-semibold" style={{ color: nameColor }}>
-                {tt.name}
-              </p>
-              <p className={qty > 0 ? "text-sm" : "text-sm text-neutral-400"} style={priceColor ? { color: priceColor } : undefined}>
+              <p className="mt-1.5 text-[1.75rem] font-extrabold leading-none tabular-nums text-[var(--anc-text)]">
                 {Number(tt.base_price) === 0 ? "Gratis" : `$${Number(tt.base_price).toLocaleString("es-CL", { maximumFractionDigits: 0 })}`}
-                {onSale && !last ? ` · ${remaining} disponibles` : ""}
               </p>
               {onSale ? (
-                <div className="mt-1 flex flex-col gap-0.5 text-sm" style={{ color: qty > 0 ? accent.ink : undefined }}>
+                <div className="mt-2.5 flex flex-col gap-0.5 text-sm text-[var(--anc-text-2)]">
                   {last ? (
-                    <span className="font-bold" style={{ color: qty > 0 ? accent.ink : "var(--anc-accent)" }}>
+                    <span className="font-bold text-[var(--anc-at)]">
                       {remaining === 1 ? "¡Última entrada!" : `¡Últimas ${remaining} entradas!`}
                     </span>
-                  ) : null}
-                  {tt.sales_end ? (
-                    <TierCountdown endIso={tt.sales_end} now={now} className={qty > 0 ? "font-semibold" : "font-semibold text-neutral-200"} />
-                  ) : null}
+                  ) : (
+                    <span>{remaining} disponibles</span>
+                  )}
+                  {tt.sales_end ? <TierCountdown endIso={tt.sales_end} now={now} className="font-semibold" /> : null}
                 </div>
               ) : detail ? (
-                <p className="mt-1 text-sm text-neutral-300">{detail}</p>
+                <p className="mt-2.5 text-sm text-[var(--anc-text-2)]">{detail}</p>
               ) : null}
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="anc-stepper">
               <button
                 type="button"
                 aria-label={`Quitar una entrada de ${tt.name}`}
                 onClick={() => setQty(tt.id, qty - 1, remaining)}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--tier-ink)]/30 text-lg text-[var(--tier-ink)] transition duration-100 hover:border-[var(--tier-ink)] active:scale-90 disabled:opacity-30 disabled:active:scale-100"
                 disabled={!onSale || qty === 0}
               >
                 −
               </button>
-              <span key={qty} className="anc-qty-pop w-5 text-center font-black" style={{ color: onSale ? ink : "var(--anc-muted-text)" }}>
+              <span key={qty} className="anc-qty-pop w-6 text-center text-lg font-black tabular-nums">
                 {qty}
               </span>
               <button
                 type="button"
+                data-add=""
                 aria-label={`Agregar una entrada de ${tt.name}`}
                 onClick={() => setQty(tt.id, qty + 1, remaining)}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--tier-ink)]/30 text-lg text-[var(--tier-ink)] transition duration-100 hover:border-[var(--tier-ink)] active:scale-90 disabled:opacity-30 disabled:active:scale-100"
                 disabled={!onSale}
               >
                 +
@@ -488,7 +458,7 @@ export default function BuyForm({
       ) : null}
 
       {totalQty > 0 ? (
-        <div className="rounded-xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4 font-mono text-xs text-neutral-400">
+        <div className="anc-tear text-[0.95rem] text-[var(--anc-text-2)]">
           <div className="flex justify-between">
             <span className="">Subtotal entradas</span>
             <span className="text-[var(--anc-text)]">${(totals.baseTotal + totals.discountTotal).toLocaleString("es-CL", { maximumFractionDigits: 0 })}</span>
@@ -505,9 +475,9 @@ export default function BuyForm({
               <span className="text-[var(--anc-text)]">${totals.serviceFeeAmount.toLocaleString("es-CL", { maximumFractionDigits: 0 })}</span>
             </div>
           ) : null}
-          <div className="mt-3 flex justify-between border-t border-white/10 pt-3 text-sm font-bold text-[var(--anc-text)]">
-            <span className="" style={{ color: "var(--anc-text)" }}>Total a pagar</span>
-            <span>{isFree ? "Gratis" : `$${totals.totalAmount.toLocaleString("es-CL", { maximumFractionDigits: 0 })}`}</span>
+          <div className="mt-3 flex items-baseline justify-between text-[var(--anc-text)]">
+            <span className="text-lg font-bold">Total a pagar</span>
+            <span className="text-4xl font-extrabold leading-none tabular-nums">{isFree ? "Gratis" : `$${totals.totalAmount.toLocaleString("es-CL", { maximumFractionDigits: 0 })}`}</span>
           </div>
         </div>
       ) : null}
@@ -544,7 +514,7 @@ export default function BuyForm({
       {error ? <p className="text-sm text-red-400">{error}</p> : null}
 
       {/* Botón principal: grande, de ancho completo y pegado abajo mientras se llena el formulario. */}
-      <div className="sticky bottom-0 z-20 -mx-1 bg-gradient-to-t from-[var(--anc-bg)] from-70% to-transparent px-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-5">
+      <div className="anc-pay-bar sticky bottom-0 z-20 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-5">
         <button
           type="button"
           onClick={handleCheckout}
