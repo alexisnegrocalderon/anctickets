@@ -34,7 +34,7 @@ import { slugify } from "@/lib/slug";
 import { TICKET_TEMPLATES, buildTemplateTiers, templateError, type TemplateId } from "@/lib/ticket-templates";
 import type { EventTheme } from "@/lib/database.types";
 
-const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "") || "tickets.ancdigital.cl";
+const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "") || "tido.cl";
 
 /** Una tanda ya guardada en la base como parte del borrador (id real). */
 type DraftTicketType = {

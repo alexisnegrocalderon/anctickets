@@ -31,7 +31,7 @@ El sitio cambia de dirección con una variable. Hacerlo en este orden, o el ingr
 2. Supabase, **Authentication → URL Configuration**: agregar `https://tido.cl/auth/callback` (sin borrar la anterior).
 3. Mercado Pago, en la aplicación: agregar la Redirect URI `https://tido.cl/api/mercadopago/oauth/callback`.
 4. Resend: verificar `tido.cl` si los correos van a salir desde ahí, y cambiar `RESEND_FROM_EMAIL`.
-5. Vercel: `NEXT_PUBLIC_SITE_URL=https://tido.cl` en producción y volver a publicar.
+5. Vercel: `NEXT_PUBLIC_SITE_URL=https://tido.cl` en producción y volver a publicar. **Hecho el 24-dic-2026**; quedan los pasos 3 y 4.
 6. **No quitar** `tickets.ancdigital.cl` del proyecto: redirige sola a la nueva (ver `next.config.ts`) y ahí siguen llegando
    los avisos de Mercado Pago de las compras anteriores.
 7. Google Search Console: agregar `tido.cl` y avisar el cambio de dirección.
