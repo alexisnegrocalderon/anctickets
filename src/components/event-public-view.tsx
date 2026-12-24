@@ -76,7 +76,7 @@ export default function EventPublicView({
           className="anc-stage-shade absolute inset-0 -z-10"
           style={{
             backgroundImage:
-              "linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.08) 35%, rgba(0,0,0,.55) 78%, #000 100%)",
+              "linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.08) 35%, rgba(0,0,0,.55) 78%, var(--ground) 100%)",
           }}
         />
 
@@ -146,8 +146,6 @@ export default function EventPublicView({
                   Entradas disponibles pronto
                 </p>
               )}
-              {/* Tido se asoma por detrás de la boleta (solo celular). */}
-              {event.image_url ? <Tido mood="feliz" width={92} sheet className="anc-reel-tido" /> : null}
             </div>
           </div>
 
@@ -155,7 +153,7 @@ export default function EventPublicView({
       </section>
 
       {/* ---------- Detalle y compra: en el celular es la boleta de TIDO, con su borde ondulado, que sube sobre el afiche ---------- */}
-      <div className="anc-buy-sheet relative z-10 pb-28">
+      <div className="anc-buy-sheet anc-on-dark relative z-10 pb-28">
         <div
           className={`mx-auto grid w-full gap-10 px-4 pt-7 sm:px-8 lg:pt-12 ${
             event.description ? "max-w-6xl lg:grid-cols-[1fr_26rem] lg:gap-16" : "max-w-xl"
@@ -180,7 +178,6 @@ export default function EventPublicView({
                 <p className="font-mono text-[11px] font-bold text-[var(--anc-muted-text)]">Tu acceso</p>
                 <h2 className="mt-1 text-4xl leading-none text-white">Entradas</h2>
               </div>
-              <Tido mood="feliz" width={78} className="-mb-1 shrink-0" />
             </div>
 
             <div className="mt-5">
