@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { Event, TicketType } from "@/lib/database.types";
 import BuyForm from "@/app/(app)/events/[id]/buy-form";
+import EventPoster from "@/components/event-poster";
 import FloatingAccessButton from "@/components/floating-access-button";
 import ScrollReveal from "@/components/scroll-reveal";
 import Tido from "@/components/tido";
@@ -36,16 +38,11 @@ export default function EventPublicView({
       <LiquidWallpaper photo={event.image_url} />
       <ScrollReveal />
 
-      {/* ---------- Hero fusionado: imagen de fondo + título, datos y compra encima ---------- */}
-      <section className="anc-on-dark anc-hero relative isolate flex min-h-[72svh] items-end overflow-hidden lg:min-h-[calc(100svh-4.5rem)]">
+      {/* ---------- Portada: el flyer entero al frente y su color llenando el fondo ---------- */}
+      <section className="anc-on-dark anc-hero relative isolate flex items-end overflow-hidden bg-black lg:min-h-[calc(100svh-4.5rem)] lg:items-center">
         {event.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={event.image_url}
-            alt=""
-            fetchPriority="high"
-            className="absolute inset-0 -z-20 h-full w-full object-cover lg:scale-110 lg:opacity-50 lg:blur-2xl"
-          />
+          <img src={event.image_url} alt="" aria-hidden="true" className="anc-stage-light" />
         ) : (
           <div
             className="absolute inset-0 -z-20"
@@ -60,12 +57,21 @@ export default function EventPublicView({
           className="absolute inset-0 -z-10"
           style={{
             backgroundImage:
-              "linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.15) 28%, rgba(0,0,0,.78) 70%, #000 100%)",
+              "linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.08) 35%, rgba(0,0,0,.55) 78%, #000 100%)",
           }}
         />
 
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-10 pt-24 sm:px-8 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-14 lg:pb-16">
-          <div className="min-w-0">
+        <div
+          className={`mx-auto grid w-full max-w-6xl gap-7 px-4 pb-12 pt-6 sm:px-8 lg:items-center lg:gap-16 lg:py-14 ${
+            event.image_url ? "lg:grid-cols-[minmax(0,1fr)_auto]" : "pt-40 lg:pt-40"
+          }`}
+        >
+          {event.image_url ? (
+            <div className="lg:order-2">
+              <EventPoster src={event.image_url} title={event.title} />
+            </div>
+          ) : null}
+          <div className="anc-stage-text min-w-0">
             {organizerName ? (
               <p className="mb-3 flex items-center gap-2.5 font-mono text-[11px] font-bold text-white/70">
                 {event.organizer_logo_url ? (
@@ -76,7 +82,11 @@ export default function EventPublicView({
               </p>
             ) : null}
 
-            <h1 className="text-[clamp(3rem,13vw,8.5rem)] leading-[.92] text-white [overflow-wrap:anywhere]">
+            <h1
+              className="text-white"
+              // El título crece según su palabra más larga, para llenar el espacio sin cortarla.
+              style={{ "--chars": Math.max(7, ...event.title.split(/\s+/).map((w) => w.length)) } as CSSProperties}
+            >
               {event.title}
             </h1>
 
@@ -84,7 +94,7 @@ export default function EventPublicView({
               <div>
                 <dt className="sr-only">Fecha</dt>
                 <dd className="text-lg font-bold capitalize text-white sm:text-xl">
-                  {weekday} {day} <span style={{ color: theme.from === "#3a3a3a" ? "#fff" : theme.from }}>{month}</span>
+                  {weekday} {day} {month}
                   <span className="text-white/60"> · {time}</span>
                 </dd>
               </div>
@@ -120,17 +130,6 @@ export default function EventPublicView({
             </div>
           </div>
 
-          {/* Flyer: chico y nítido al lado en escritorio; en celular ya es el fondo. */}
-          {event.image_url ? (
-            <div className="hidden w-72 shrink-0 lg:block xl:w-80">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={event.image_url}
-                alt={`Flyer de ${event.title}`}
-                className="aspect-[4/5] w-full rounded-2xl border border-white/15 object-cover shadow-[0_30px_70px_-20px_rgba(0,0,0,.8)]"
-              />
-            </div>
-          ) : null}
         </div>
       </section>
 

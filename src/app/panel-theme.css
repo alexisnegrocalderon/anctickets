@@ -343,6 +343,96 @@ body:has(.anc-panel) {
   overflow-wrap: anywhere;
 }
 
+/* Portada del evento. La luz del fondo es el mismo flyer, saturado: cada evento tiene su propio color. */
+.anc-stage-light {
+  position: absolute;
+  inset: -12%;
+  z-index: -20;
+  width: 124%;
+  height: 124%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(60px) saturate(1.9) brightness(0.8);
+}
+.anc-poster-stage {
+  display: flex;
+  justify-content: center;
+  perspective: 1100px;
+  touch-action: pan-y;
+}
+.anc-poster {
+  position: relative;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: anc-poster-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.anc-poster[data-live] {
+  transition-duration: 0.08s;
+}
+.anc-poster-art {
+  position: relative;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 50svh;
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 40px 80px -28px rgba(0, 0, 0, 0.85);
+}
+.anc-poster-glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(46px) saturate(2.2);
+  opacity: 0.75;
+  transform: translateY(6%) scale(1.04);
+}
+.anc-poster-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.28), transparent 55%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.anc-poster[data-live] .anc-poster-shine {
+  opacity: 1;
+}
+@keyframes anc-poster-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) rotateX(12deg) scale(0.96);
+  }
+}
+.anc-stage-text {
+  container-type: inline-size;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+.anc-stage-text .neon {
+  text-shadow: none;
+}
+.anc-panel .anc-hero .anc-stage-text h1 {
+  font-size: clamp(2.2rem, calc(128cqi / var(--chars, 8)), 7.5rem);
+  line-height: 0.95;
+}
+@media (min-width: 1024px) {
+  .anc-poster-stage {
+    width: min(30rem, 40vw);
+  }
+  .anc-poster-art {
+    max-height: calc(100svh - 11rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anc-poster {
+    animation: none;
+  }
+}
+
 /* =====================================================================
    RELIEVE: el material de TIDO. Tarjetas y botones son la misma superficie, con luz
    arriba a la izquierda y sombra abajo a la derecha. Sin desenfoques: liviano en
