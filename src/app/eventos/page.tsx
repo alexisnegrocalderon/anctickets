@@ -9,6 +9,7 @@ import CarteleraWall, { type WallEvent } from "@/components/cartelera/cartelera-
 import { getVerifiedUser } from "@/lib/auth";
 import { isReactionKey, type ReactionKey } from "@/lib/cartelera";
 import type { Event, TicketType } from "@/lib/database.types";
+import { eventInstant, wallNowIso } from "@/lib/event-date";
 import { resolveEventTheme } from "@/lib/event-themes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -42,7 +43,7 @@ export default async function EventosPage({
       .from("events")
       .select("id, title, slug, venue, event_date, image_url, theme, accent_color, organizer_id")
       .eq("status", "published")
-      .gte("event_date", new Date(serverNow).toISOString())
+      .gte("event_date", wallNowIso(serverNow))
       .order("event_date", { ascending: true })
       .limit(60)
       .returns<EventRow[]>(),
@@ -105,7 +106,7 @@ export default async function EventosPage({
     title: e.title,
     slug: e.slug,
     venue: e.venue,
-    eventDate: e.event_date,
+    eventDate: eventInstant(e.event_date),
     imageUrl: e.image_url,
     theme: resolveEventTheme(e.theme, e.accent_color),
     tiers: (tiersByEvent.get(e.id) ?? []).sort((a, b) => a.base_price - b.base_price),

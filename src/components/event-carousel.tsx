@@ -31,7 +31,7 @@ export default function EventCarousel({ events }: { events: Event[] }) {
             className="block w-[260px] shrink-0 snap-start rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-6 transition duration-300 [transition-timing-function:var(--ease-out)] hover:bg-[var(--anc-surface-2)] active:scale-[.98] sm:w-[300px]"
           >
             <p className="font-mono text-xs font-bold text-[var(--anc-accent)]">
-              {new Date(event.event_date).toLocaleDateString("es-CL", { day: "2-digit", month: "short" })}
+              {new Date(event.event_date).toLocaleDateString("es-CL", { day: "2-digit", month: "short", timeZone: "UTC" })}
             </p>
             <p className="mt-3 font-display text-3xl leading-[1] text-white">{event.title}</p>
             {event.venue ? <p className="mt-2 text-sm text-[var(--anc-muted-text)]">{event.venue}</p> : null}

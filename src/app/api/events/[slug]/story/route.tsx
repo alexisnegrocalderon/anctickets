@@ -3,6 +3,7 @@ import { ImageResponse } from "next/og";
 import { createClient } from "@supabase/supabase-js";
 import { SHARE, fetchPosterDataUri, getShareFonts, logoImage } from "@/lib/brand-assets";
 import type { Event } from "@/lib/database.types";
+import { eventInstant } from "@/lib/event-date";
 import { resolveEventTheme } from "@/lib/event-themes";
 import { formatChileDate } from "@/lib/tiers";
 
@@ -37,7 +38,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const photo = await fetchPosterDataUri(data.image_url, SIZE);
   const theme = resolveEventTheme(data.theme, data.accent_color);
   const poster = { fontFamily: "Poster", fontWeight: 800, fontStyle: "italic" as const, textTransform: "uppercase" as const, letterSpacing: "-0.02em" };
-  const when = formatChileDate(data.event_date);
+  const when = formatChileDate(eventInstant(data.event_date));
   const title = data.title;
   const titleSize = title.length > 34 ? 78 : title.length > 20 ? 100 : 128;
   const host = new URL(request.url).host;
@@ -64,7 +65,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
             position: "absolute",
             inset: 0,
             display: "flex",
-            backgroundImage: "linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,.35) 52%, rgba(0,0,0,.94) 100%)",
+            backgroundImage: "linear-gradient(180deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,.25) 48%, rgba(0,0,0,.84) 66%, rgba(0,0,0,.96) 100%)",
           }}
         />
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "120px 80px 150px", height: "100%", width: "100%" }}>

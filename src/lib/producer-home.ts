@@ -4,7 +4,6 @@
  * Los días se cuentan en hora de Chile.
  */
 import { addDays, chileDayKey } from "@/lib/admin-stats";
-import { chileLocalToIso } from "@/lib/datetime";
 import { tierStatus, type TierLike } from "@/lib/tiers";
 
 const TZ = "America/Santiago";
@@ -37,17 +36,7 @@ export interface HomeTier extends TierLike {
   created_at?: string | null;
 }
 
-/**
- * `events.event_date` guarda la hora "de pared" que ingresó la productora como si
- * fuera UTC (ver event-date.ts); las tandas, en cambio, guardan el instante real.
- * Para comparar y mostrar todo en hora de Chile, el Inicio pasa la fecha del evento
- * a su instante real. Si no se puede leer, la deja como está.
- */
-export function eventInstant(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return chileLocalToIso(d.toISOString().slice(0, 16)) ?? iso;
-}
+export { eventInstant } from "@/lib/event-date";
 
 /** Lo que recibe la productora por una orden: precio base de las entradas (mismo cálculo que Entradas). */
 export function orderBase(order: Pick<HomeOrder, "order_items">): number {

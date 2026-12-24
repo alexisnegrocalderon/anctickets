@@ -1,3 +1,5 @@
+import { chileLocalToIso, isoToChileInput } from "@/lib/datetime";
+
 /**
  * Fecha del evento tal como la muestra la página pública. El evento guarda la
  * hora "de pared" que ingresó la productora como si fuera UTC, y TODAS las
@@ -19,4 +21,20 @@ export function formatEventWhen(iso: string): string {
   if (Number.isNaN(new Date(iso).getTime())) return "";
   const { weekday, day, month, time } = eventDateParts(iso);
   return `${weekday} ${day} ${month} · ${time}`;
+}
+
+/**
+ * El instante real de un evento. Úsalo para todo lo que compara con "ahora" o muestra la
+ * hora con zona de Chile (cartelera, cuenta regresiva, imágenes al compartir, Google).
+ * Si no se puede leer, devuelve lo mismo.
+ */
+export function eventInstant(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return chileLocalToIso(d.toISOString().slice(0, 16)) ?? iso;
+}
+
+/** "Ahora" en la misma escala en que se guarda `event_date`, para filtrar en la base. */
+export function wallNowIso(now: number): string {
+  return `${isoToChileInput(new Date(now).toISOString())}:00.000Z`;
 }

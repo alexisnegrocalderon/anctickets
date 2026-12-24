@@ -2,6 +2,7 @@
  * SEO y AEO: construye los datos estructurados (schema.org) del sitio.
  * Todo son funciones puras: reciben datos y devuelven objetos, así se prueban sin servidor.
  */
+import { eventInstant } from "@/lib/event-date";
 import { siteUrl } from "@/lib/site";
 import type { Faq } from "@/lib/faqs";
 
@@ -109,7 +110,7 @@ export function eventJsonLd(
   organizerName: string | null,
   salesSuspended = false,
 ): Record<string, unknown> | null {
-  const start = new Date(event.event_date);
+  const start = new Date(eventInstant(event.event_date));
   if (Number.isNaN(start.getTime()) || !event.venue) return null;
   const url = absoluteUrl(`/${event.slug}`);
   const available = (t: TierLike) => !t.paused && t.quantity - t.sold_count - t.reserved_count > 0;

@@ -3,6 +3,7 @@ import { ImageResponse } from "next/og";
 import { createClient } from "@supabase/supabase-js";
 import { SHARE, fetchPosterDataUri, getShareFonts, logoImage, tidoImage } from "@/lib/brand-assets";
 import type { Event } from "@/lib/database.types";
+import { eventInstant } from "@/lib/event-date";
 import { resolveEventTheme } from "@/lib/event-themes";
 import { formatChileDate } from "@/lib/tiers";
 
@@ -39,7 +40,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     ? resolveEventTheme(data.theme, data.accent_color)
     : { from: "#2f312d", to: SHARE.graphite, ink: SHARE.bone, text: SHARE.green };
   const photo = data ? await fetchPosterDataUri(data.image_url) : null;
-  const when = data ? formatChileDate(data.event_date) : "";
+  const when = data ? formatChileDate(eventInstant(data.event_date)) : "";
   const titleSize = title.length > 34 ? 60 : title.length > 20 ? 76 : 98;
 
   return new ImageResponse(
@@ -62,7 +63,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             position: "absolute",
             inset: 0,
             display: "flex",
-            backgroundImage: "linear-gradient(180deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.5) 52%, rgba(0,0,0,.92) 100%)",
+            backgroundImage: "linear-gradient(180deg, rgba(0,0,0,.74) 0%, rgba(0,0,0,.05) 30%, rgba(0,0,0,.35) 44%, rgba(0,0,0,.86) 68%, rgba(0,0,0,.96) 100%)",
           }}
         />
 

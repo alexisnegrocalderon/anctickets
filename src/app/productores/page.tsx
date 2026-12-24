@@ -34,6 +34,8 @@ import { SEO_PAGES } from "@/lib/seo-pages";
 import { breadcrumbJsonLd, faqJsonLd, softwareJsonLd } from "@/lib/seo";
 import { SIDE_COOKIE, parseSide } from "@/lib/entry-routing";
 import { createClient } from "@/lib/supabase/server";
+import { wallNowIso } from "@/lib/event-date";
+import { serverClock } from "@/lib/tiers";
 import type { Event } from "@/lib/database.types";
 import "../panel-theme.css";
 import "../public-liquid.css";
@@ -54,7 +56,7 @@ export default async function ProductoresPage() {
       .from("events")
       .select("*")
       .eq("status", "published")
-      .gte("event_date", new Date().toISOString())
+      .gte("event_date", wallNowIso(serverClock()))
       .order("event_date", { ascending: true })
       .returns<Event[]>(),
     supabase.auth.getUser(),
