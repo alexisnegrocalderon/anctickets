@@ -783,6 +783,243 @@ body:has(.anc-liquid) {
   }
 }
 
+/* ---------- Página del evento: detalle y compra ---------- */
+/* La luz del flyer sigue detrás de la información; nace y se apaga sin cortes. */
+.anc-sheet-light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 22rem, #000 40%, transparent 92%);
+  mask-image: linear-gradient(transparent, #000 22rem, #000 40%, transparent 92%);
+}
+.anc-sheet-light img {
+  width: 130%;
+  max-width: none;
+  height: 100%;
+  margin-left: -15%;
+  object-fit: cover;
+  transform: scaleY(-1);
+  filter: blur(70px) saturate(1.7) brightness(0.42);
+}
+@media (min-width: 1024px) {
+  .anc-panel .anc-hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 7rem;
+    background: linear-gradient(transparent, var(--ground));
+    pointer-events: none;
+  }
+}
+.anc-poster-title {
+  font-family: var(--font-poster), var(--font-hanken), sans-serif;
+  font-size: 2.5rem;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+}
+.anc-date-day {
+  font-family: var(--font-poster), var(--font-hanken), sans-serif;
+  font-size: 9rem;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.05em;
+  color: var(--anc-at);
+}
+
+/* La compra es la entrada misma: el flyer arriba, la línea para cortar y el total. */
+.anc-panel.anc-liquid .anc-buy-card {
+  --hole: var(--ground);
+}
+@media (min-width: 1024px) {
+  .anc-panel.anc-liquid .anc-buy-card {
+    padding: 0 1.75rem 1.25rem;
+    border: 0;
+    border-radius: 2rem;
+    background: linear-gradient(165deg, color-mix(in srgb, var(--anc-accent) 26%, #17171a), color-mix(in srgb, var(--anc-accent) 9%, #17171a) 55%);
+    box-shadow:
+      inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.28),
+      inset -1px -1px 1px rgba(255, 255, 255, 0.08),
+      0 40px 80px -30px rgba(0, 0, 0, 0.85);
+  }
+  .anc-ticket-head {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 10.5rem;
+    margin: 0 -1.75rem;
+    padding: 0 1.75rem 0.25rem;
+    overflow: hidden;
+    border-radius: 2rem 2rem 0 0;
+  }
+  .anc-ticket-head img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 42%;
+    -webkit-mask-image: linear-gradient(#000 30%, transparent);
+    mask-image: linear-gradient(#000 30%, transparent);
+  }
+  .anc-ticket-head h2 {
+    position: relative;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75), 0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+}
+
+.anc-tier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.1rem 1.1rem 1.1rem 1.25rem;
+  border-radius: 1.35rem;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  transition: background-color 0.25s, box-shadow 0.25s;
+}
+.anc-tier[data-picked] {
+  background: color-mix(in srgb, var(--anc-accent) 24%, transparent);
+  box-shadow: inset 0 0 0 2px var(--anc-accent), 0 14px 34px -18px var(--anc-accent);
+}
+.anc-tier[data-off] {
+  background: rgba(255, 255, 255, 0.035);
+}
+.anc-tier[data-off] > :first-child {
+  opacity: 0.75;
+}
+.anc-stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.32);
+  color: var(--anc-text);
+}
+.anc-stepper button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.1s, background-color 0.2s;
+}
+.anc-stepper button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+.anc-stepper button[data-add] {
+  background: var(--anc-accent);
+  color: var(--anc-on-accent);
+}
+.anc-stepper button[data-add]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--anc-accent) 84%, #fff);
+}
+.anc-stepper button:active:not(:disabled) {
+  transform: scale(0.9);
+}
+.anc-stepper button:focus-visible {
+  outline: 3px solid var(--anc-at);
+  outline-offset: 2px;
+}
+.anc-stepper button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+/* Línea para cortar, con las dos muescas de una entrada. */
+.anc-tear {
+  position: relative;
+  margin-top: 0.75rem;
+  padding: 1.5rem 0 0.5rem;
+  border-top: 2px dashed rgba(255, 255, 255, 0.26);
+}
+@media (min-width: 1024px) {
+  .anc-tear::before,
+  .anc-tear::after {
+    content: "";
+    position: absolute;
+    top: -0.85rem;
+    left: -2.6rem;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 9999px;
+    background: var(--hole);
+    box-shadow: inset -1.5px 0 1px rgba(255, 255, 255, 0.16);
+  }
+  .anc-tear::after {
+    right: -2.6rem;
+    left: auto;
+    box-shadow: inset 1.5px 0 1px rgba(255, 255, 255, 0.16);
+  }
+}
+
+/* Datos: casillas grandes y claras, sin cajas dentro de cajas. */
+.anc-panel.anc-liquid .anc-buy-card fieldset {
+  margin-top: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.anc-panel.anc-liquid .anc-buy-card legend {
+  margin-bottom: 0.75rem;
+  padding: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--anc-text);
+}
+.anc-panel.anc-liquid .anc-buy-card fieldset label {
+  font-size: 0.95rem;
+  color: var(--anc-text-2);
+}
+.anc-panel.anc-liquid .anc-buy-card input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]) {
+  min-height: 3.4rem;
+  padding-inline: 1rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  border-radius: 1rem;
+  background-color: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
+  font-size: 1.05rem;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.anc-panel.anc-liquid .anc-buy-card input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]):focus {
+  border-color: var(--anc-at);
+  background-color: rgba(255, 255, 255, 0.13);
+}
+.anc-panel.anc-liquid .anc-buy-card input[aria-invalid="true"]:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]) {
+  border-color: var(--anc-bad);
+}
+.anc-pay-bar {
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  padding-top: 1.75rem;
+  /* Abajo se funde con la barra de Safari, que va en el color del flyer. */
+  background:
+    linear-gradient(to top, var(--flyer-accent, transparent), transparent 1.1rem),
+    linear-gradient(to top, var(--ground) 62%, transparent);
+}
+@media (min-width: 1024px) {
+  .anc-pay-bar {
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+    background: linear-gradient(to top, color-mix(in srgb, var(--anc-accent) 9%, #17171a) 62%, transparent);
+  }
+}
+.anc-pay-bar .neon {
+  min-height: 62px;
+  font-size: 1.2rem;
+  box-shadow: inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.5), inset -1.5px -1.5px 2px rgba(0, 0, 0, 0.18), 0 16px 34px -16px var(--anc-accent) !important;
+}
+
 /* Hojas (acciones del evento, avisos) y barras fijas: lisas para que el
    texto se lea aunque debajo haya tarjetas. */
 .anc-liquid .anc-sheet {

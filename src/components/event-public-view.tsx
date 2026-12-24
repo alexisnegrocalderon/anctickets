@@ -38,6 +38,11 @@ export default function EventPublicView({
   const { weekday, day, month, time } = eventDateParts(event.event_date);
   const hasTickets = !!ticketTypes && ticketTypes.length > 0;
   const theme = resolveEventTheme(event.theme, event.accent_color);
+  // El primer párrafo, si es corto, abre en grande; el resto va como texto.
+  const [first = "", ...others] = (event.description ?? "").trim().split(/\n\s*\n/);
+  const opens = first.length > 0 && first.length <= 160 && others.length > 0;
+  const lead = opens ? first : null;
+  const body = opens ? others.join("\n\n") : (event.description ?? "").trim();
 
   return (
     <main
@@ -156,33 +161,46 @@ export default function EventPublicView({
         </div>
       </section>
 
-      {/* ---------- Detalle y compra: en el celular es la boleta de TIDO, con su borde ondulado, que sube sobre el afiche ---------- */}
+      {/* ---------- Detalle y compra: a un lado el evento, al otro la entrada. Detrás sigue la luz del flyer ---------- */}
       <div className="anc-buy-sheet anc-on-dark relative z-10 pb-28">
         {palette ? <span aria-hidden="true" className="anc-edge" /> : null}
+        {event.image_url ? (
+          <div aria-hidden="true" className="anc-sheet-light">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={event.image_url} alt="" loading="lazy" />
+          </div>
+        ) : null}
         <div
-          className={`mx-auto grid w-full gap-10 px-4 pt-7 sm:px-8 lg:pt-12 ${
-            event.description ? "max-w-6xl lg:grid-cols-[1fr_26rem] lg:gap-16" : "max-w-xl"
+          className={`relative mx-auto grid w-full gap-12 px-4 pt-9 sm:px-8 lg:pt-16 ${
+            event.description ? "max-w-6xl lg:grid-cols-[1fr_28rem] lg:gap-16" : "max-w-xl"
           }`}
         >
-          <div className="min-w-0">
-            {event.description ? (
-              <div className="reveal">
-                <p className="font-mono text-[11px] font-bold text-[var(--anc-at)]">
-                  Sobre el evento
-                </p>
-                <p className="mt-3 max-w-[62ch] whitespace-pre-line text-base leading-7 text-neutral-300">
-                  {event.description}
-                </p>
+          {event.description ? (
+            <div className="reveal min-w-0 self-start lg:sticky lg:top-28">
+              {/* En el celular la fecha y el lugar ya están justo arriba, en la portada. */}
+              <div className="mb-10 hidden items-center gap-7 lg:flex">
+                <p className="anc-date-day" aria-hidden="true">{day}</p>
+                <div className="min-w-0">
+                  <p className="text-2xl font-bold capitalize leading-tight text-white">
+                    {weekday} {day} {month}
+                  </p>
+                  <p className="mt-1 text-lg text-white/80">{time}</p>
+                  {event.venue ? <p className="mt-1 text-lg text-white/80">{event.venue}</p> : null}
+                </div>
               </div>
-            ) : null}
-          </div>
+              <h2 className="anc-poster-title">El evento</h2>
+              {lead ? <p className="mt-5 max-w-[34ch] whitespace-pre-line text-2xl font-semibold leading-snug text-white">{lead}</p> : null}
+              {body ? <p className="mt-5 max-w-[60ch] whitespace-pre-line text-lg leading-8 text-white/85">{body}</p> : null}
+            </div>
+          ) : null}
 
           <section id="entradas" className="anc-buy-card reveal min-w-0 scroll-mt-24">
-            <div className="flex items-end justify-between gap-3">
-              <div>
-                <p className="font-mono text-[11px] font-bold text-[var(--anc-muted-text)]">Tu acceso</p>
-                <h2 className="mt-1 text-4xl leading-none text-white">Entradas</h2>
-              </div>
+            <div className="anc-ticket-head">
+              {event.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={event.image_url} alt="" aria-hidden="true" loading="lazy" className="hidden lg:block" />
+              ) : null}
+              <h2 className="anc-poster-title">Entradas</h2>
             </div>
 
             <div className="mt-5">
