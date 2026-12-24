@@ -343,6 +343,204 @@ body:has(.anc-panel) {
   overflow-wrap: anywhere;
 }
 
+/* Portada del evento. La luz del fondo es el mismo flyer, saturado: cada evento tiene su propio color. */
+.anc-stage-light {
+  position: absolute;
+  inset: -12%;
+  z-index: -20;
+  width: 124%;
+  height: 124%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(60px) saturate(1.9) brightness(0.8);
+}
+.anc-poster-stage {
+  display: flex;
+  justify-content: center;
+  perspective: 1100px;
+  touch-action: pan-y;
+}
+.anc-poster {
+  position: relative;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: anc-poster-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.anc-poster[data-live] {
+  transition-duration: 0.08s;
+}
+.anc-poster-art {
+  position: relative;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 68svh;
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 40px 80px -28px rgba(0, 0, 0, 0.85);
+}
+.anc-poster-glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(46px) saturate(2.2);
+  opacity: 0.75;
+  transform: translateY(6%) scale(1.04);
+}
+.anc-poster-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.28), transparent 55%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.anc-poster[data-live] .anc-poster-shine {
+  opacity: 1;
+}
+@keyframes anc-poster-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) rotateX(12deg) scale(0.96);
+  }
+}
+.anc-stage-text {
+  container-type: inline-size;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+.anc-stage-text .neon {
+  text-shadow: none;
+}
+.anc-panel .anc-hero .anc-stage-text h1 {
+  font-size: clamp(2.2rem, calc(128cqi / var(--chars, 8)), 7.5rem);
+  line-height: 0.95;
+}
+/* Celular: el flyer de borde a borde, como un reel, con el nombre y la compra encima.
+   No se recorta a los lados; donde termina la imagen, se funde con su propia luz. */
+@media (max-width: 1023.98px) {
+  .anc-reel {
+    min-height: calc(100svh - 2.5rem);
+  }
+  .anc-reel-art {
+    position: absolute;
+    inset: calc(var(--bar) + 10px) 0 0;
+    z-index: -15;
+  }
+  .anc-reel-art .anc-poster-stage {
+    height: 100%;
+    perspective: none;
+  }
+  .anc-reel-art .anc-poster {
+    width: 100%;
+    height: 100%;
+    transform: none;
+    animation-name: anc-reel-in;
+  }
+  .anc-reel-art .anc-poster-art {
+    width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-mask-image: linear-gradient(transparent, #000 22px, #000 86%, transparent);
+    mask-image: linear-gradient(transparent, #000 22px, #000 86%, transparent);
+  }
+  .anc-reel-art .anc-poster-glow,
+  .anc-reel-art .anc-poster-shine {
+    display: none;
+  }
+  /* Solo una viñeta suave: el flyer se ve tal cual y las letras se leen. */
+  .anc-reel .anc-stage-shade {
+    background-image:
+      radial-gradient(120% 75% at 50% 38%, transparent 62%, rgba(0, 0, 0, 0.28)),
+      linear-gradient(transparent 56%, rgba(0, 0, 0, 0.34) 74%, var(--ground)) !important;
+  }
+  /* Texto compacto y abajo: el flyer manda. */
+  .anc-reel > .grid {
+    padding-bottom: 1.25rem;
+  }
+  .anc-panel .anc-hero.anc-reel .anc-stage-text h1 {
+    font-size: clamp(1.9rem, calc(98cqi / var(--chars, 8)), 4.5rem);
+  }
+  .anc-reel .anc-stage-text > p {
+    margin-bottom: 0.4rem;
+  }
+  .anc-reel .anc-stage-text dl {
+    margin-top: 0.6rem;
+    gap: 0.15rem 1rem;
+  }
+  .anc-reel .anc-stage-text dd {
+    font-size: 1rem;
+  }
+  .anc-reel #hero-cta {
+    margin-top: 1rem;
+  }
+  .anc-reel .anc-stage-text :is(h1, dl) {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 2px 22px rgba(0, 0, 0, 0.6);
+  }
+  .anc-reel .anc-stage-text > p {
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.55), 0 1px 14px rgba(0, 0, 0, 0.9);
+  }
+}
+/* La página del evento sigue en oscuro, teñida apenas con el color del flyer: sin corte ni borde. */
+.anc-panel .anc-hero,
+.anc-panel.anc-liquid .anc-buy-sheet {
+  --ground: color-mix(in srgb, var(--anc-accent) 9%, #0a0a0b);
+}
+.anc-panel.anc-liquid .anc-buy-sheet {
+  --anc-surface: color-mix(in srgb, var(--anc-accent) 7%, #1b1b1d);
+  --anc-shadow: none;
+  --relief-out: 0 0 #0000;
+  --relief-out-small: 0 0 #0000;
+  border-top: 0;
+  background: var(--ground);
+  color: var(--anc-text);
+}
+/* Comprar, sobre el flyer: el relieve de los botones del panel, en vidrio teñido con el color del evento. */
+.anc-panel.anc-liquid .anc-hero .neon {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 0, 0, 0.4);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 50%),
+    color-mix(in srgb, color-mix(in srgb, var(--anc-accent) 72%, #000) 62%, transparent);
+  -webkit-backdrop-filter: blur(6px) saturate(1.3) brightness(0.7);
+  backdrop-filter: blur(6px) saturate(1.3) brightness(0.7);
+  box-shadow:
+    -2px -2px 8px rgba(255, 255, 255, 0.2),
+    5px 6px 14px rgba(0, 0, 0, 0.5),
+    inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.6),
+    inset -1.5px -1.5px 2px rgba(0, 0, 0, 0.2);
+}
+.anc-panel.anc-liquid .anc-hero .neon:hover {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 60%),
+    color-mix(in srgb, color-mix(in srgb, var(--anc-accent) 78%, #000) 78%, transparent);
+}
+@keyframes anc-reel-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+@media (min-width: 1024px) {
+  .anc-poster-stage {
+    width: min(30rem, 40vw);
+  }
+  .anc-poster-art {
+    max-height: calc(100svh - 11rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anc-poster {
+    animation: none;
+  }
+}
+
 /* =====================================================================
    RELIEVE: el material de TIDO. Tarjetas y botones son la misma superficie, con luz
    arriba a la izquierda y sombra abajo a la derecha. Sin desenfoques: liviano en
@@ -569,22 +767,72 @@ body:has(.anc-liquid) {
   outline-offset: 2px;
 }
 
-/* Encabezado del sitio público (Eventos / Ya tengo cuenta) sobre el fondo B. */
-.anc-liquid .anc-header-material {
-  background: var(--lg-bar);
-  border-bottom: 1px solid var(--anc-border);
-  -webkit-backdrop-filter: var(--lg-blur);
-  backdrop-filter: var(--lg-blur);
-  box-shadow: none;
+/* Encabezado del sitio público: una cápsula de vidrio verde TIDO que flota sobre la página.
+   Es la única pieza con desenfoque; lo que pasa por debajo se ve a través. */
+.anc-glass-bar {
+  padding: max(10px, env(safe-area-inset-top)) 12px 0;
+  pointer-events: none;
 }
-.anc-liquid .anc-header-material nav {
-  color: var(--anc-muted-text);
+/* Casi transparente: el verde TIDO vive en el borde, como la luz en el canto de un vidrio. */
+.anc-glass {
+  position: relative;
+  isolation: isolate;
+  pointer-events: auto;
+  border-radius: 28px;
+  color: var(--anc-text);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.1)), rgba(142, 219, 60, 0.13);
+  -webkit-backdrop-filter: blur(7px) saturate(1.25);
+  backdrop-filter: blur(7px) saturate(1.25);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.85),
+    inset 1px 0 0.5px rgba(255, 255, 255, 0.35),
+    inset -1px -1px 0.5px rgba(255, 255, 255, 0.45),
+    inset 0 0 16px rgba(142, 219, 60, 0.55),
+    0 10px 30px -14px rgba(0, 0, 0, 0.5);
 }
-.anc-liquid .anc-header-material nav a:hover {
+.anc-liquid .anc-glass a {
   color: var(--anc-text);
 }
-.anc-liquid .anc-header-material nav a.bg-white {
-  background: var(--anc-accent);
-  color: var(--anc-on-accent);
-  box-shadow: none;
+.anc-liquid .anc-glass nav a.bg-white {
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+/* Sobre la portada de un evento la letra va siempre clara. */
+.anc-site:has(.anc-hero) .anc-glass {
+  --anc-text: #fff;
+  --anc-at: #a4ee55;
+  -webkit-backdrop-filter: blur(7px) saturate(1.25) brightness(0.72);
+  backdrop-filter: blur(7px) saturate(1.25) brightness(0.72);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .anc-liquid .anc-glass {
+    background: var(--lg-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .anc-site:has(.anc-hero) .anc-glass {
+    background: #1e2a14;
+  }
+}
+/* La portada del evento pasa por debajo de la barra. */
+.anc-panel .anc-hero {
+  --bar: calc(70px + max(0px, env(safe-area-inset-top) - 10px));
+  margin-top: calc(-1 * var(--bar));
+}
+
+/* La página del evento toma el color del flyer. */
+.anc-panel.anc-flyer {
+  --anc-accent: var(--flyer-accent);
+  --anc-accent-hover: var(--flyer-hover);
+  --anc-on-accent: var(--flyer-ink);
+  --anc-at: var(--flyer-on-light);
+}
+.anc-panel.anc-flyer .anc-on-dark {
+  --anc-at: var(--flyer-on-dark);
+}
+@media (prefers-color-scheme: dark) {
+  .anc-panel.anc-flyer {
+    --anc-at: var(--flyer-on-dark);
+  }
 }

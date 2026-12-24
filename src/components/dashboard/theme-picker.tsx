@@ -28,6 +28,10 @@ export default function ThemePicker({
       <input type="hidden" name="theme" value={theme} />
       <input type="hidden" name="accent_color" value={theme === "custom" && isValidHex(accentColor) ? accentColor : ""} />
 
+      <p className="text-sm text-[var(--anc-muted-text)]">
+        Los botones de tu página toman solos el color de tu flyer. Si prefieres uno fijo, elige Personalizado y cambia el verde.
+      </p>
+
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
         {EVENT_THEME_OPTIONS.map((option) => {
           const style = EVENT_THEME_STYLES[option.value];

@@ -9,8 +9,8 @@ export default async function SiteHeader() {
   const user = await getVerifiedUser();
 
   return (
-    <header className="anc-header-material sticky top-0 z-50">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+    <header className="anc-glass-bar sticky top-0 z-50">
+      <div className="anc-glass mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 py-2 sm:px-4">
         <Link
           href="/"
           className="flex min-h-11 items-center text-white transition duration-100 active:scale-95"
@@ -49,8 +49,8 @@ export default async function SiteHeader() {
 /** Mismo encabezado sin sesión: se ve al instante mientras llega el estado del usuario. */
 export function SiteHeaderFallback() {
   return (
-    <header className="anc-header-material sticky top-0 z-50">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+    <header className="anc-glass-bar sticky top-0 z-50">
+      <div className="anc-glass mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 py-2 sm:px-4">
         <Link
           href="/"
           className="flex min-h-11 items-center text-white"

@@ -1,15 +1,19 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { Event, TicketType } from "@/lib/database.types";
 import BuyForm from "@/app/(app)/events/[id]/buy-form";
+import EventPoster from "@/components/event-poster";
 import FloatingAccessButton from "@/components/floating-access-button";
 import ScrollReveal from "@/components/scroll-reveal";
 import Tido from "@/components/tido";
 import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 import { resolveEventTheme } from "@/lib/event-themes";
+import type { FlyerPalette } from "@/lib/flyer-color";
 import { eventDateParts } from "@/lib/event-date";
 
 export default function EventPublicView({
   event,
+  palette = null,
   ticketTypes,
   isLoggedIn,
   organizerName,
@@ -18,6 +22,8 @@ export default function EventPublicView({
   guestCheckout = false,
 }: {
   event: Event;
+  /** Colores sacados del flyer (o elegidos por la productora). Sin ellos, el verde de TIDO. */
+  palette?: FlyerPalette | null;
   ticketTypes: TicketType[] | null;
   isLoggedIn: boolean;
   organizerName: string | null;
@@ -32,20 +38,30 @@ export default function EventPublicView({
   const theme = resolveEventTheme(event.theme, event.accent_color);
 
   return (
-    <main className="anc-panel anc-liquid min-h-screen overflow-x-clip bg-[var(--anc-bg)] text-[var(--anc-text)]">
+    <main
+      className={`anc-panel anc-liquid min-h-screen overflow-x-clip bg-[var(--anc-bg)] text-[var(--anc-text)] ${palette ? "anc-flyer" : ""}`}
+      style={
+        palette
+          ? ({
+              "--flyer-accent": palette.accent,
+              "--flyer-hover": palette.hover,
+              "--flyer-ink": palette.ink,
+              "--flyer-on-light": palette.onLight,
+              "--flyer-on-dark": palette.onDark,
+            } as CSSProperties)
+          : undefined
+      }
+    >
       <LiquidWallpaper photo={event.image_url} />
       <ScrollReveal />
 
-      {/* ---------- Hero fusionado: imagen de fondo + título, datos y compra encima ---------- */}
-      <section className="anc-on-dark anc-hero relative isolate flex min-h-[72svh] items-end overflow-hidden lg:min-h-[calc(100svh-4.5rem)]">
+      {/* ---------- Portada: el flyer entero al frente y su color llenando el fondo ---------- */}
+      <section
+        className={`anc-on-dark anc-hero relative isolate flex items-end overflow-hidden bg-black lg:min-h-svh lg:items-center ${event.image_url ? "anc-reel" : ""}`}
+      >
         {event.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={event.image_url}
-            alt=""
-            fetchPriority="high"
-            className="absolute inset-0 -z-20 h-full w-full object-cover lg:scale-110 lg:opacity-50 lg:blur-2xl"
-          />
+          <img src={event.image_url} alt="" aria-hidden="true" className="anc-stage-light" />
         ) : (
           <div
             className="absolute inset-0 -z-20"
@@ -57,17 +73,26 @@ export default function EventPublicView({
         )}
         {/* Degradado hacia el fondo de la página: el hero se funde con el contenido. */}
         <div
-          className="absolute inset-0 -z-10"
+          className="anc-stage-shade absolute inset-0 -z-10"
           style={{
             backgroundImage:
-              "linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.15) 28%, rgba(0,0,0,.78) 70%, #000 100%)",
+              "linear-gradient(180deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.08) 35%, rgba(0,0,0,.55) 78%, var(--ground) 100%)",
           }}
         />
 
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-10 pt-24 sm:px-8 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-14 lg:pb-16">
-          <div className="min-w-0">
+        <div
+          className={`mx-auto grid w-full max-w-6xl gap-7 px-4 pb-12 pt-28 sm:px-8 lg:items-center lg:gap-16 lg:pb-12 ${
+            event.image_url ? "lg:grid-cols-[minmax(0,1fr)_auto]" : "pt-40 lg:pt-40"
+          }`}
+        >
+          {event.image_url ? (
+            <div className="anc-reel-art lg:order-2">
+              <EventPoster src={event.image_url} title={event.title} />
+            </div>
+          ) : null}
+          <div className="anc-stage-text min-w-0">
             {organizerName ? (
-              <p className="mb-3 flex items-center gap-2.5 font-mono text-[11px] font-bold text-white/70">
+              <p className="mb-3 flex items-center gap-2.5 font-mono text-[11px] font-bold text-white/85">
                 {event.organizer_logo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={event.organizer_logo_url} alt="" className="h-7 max-w-[7rem] object-contain" />
@@ -76,7 +101,11 @@ export default function EventPublicView({
               </p>
             ) : null}
 
-            <h1 className="text-[clamp(3rem,13vw,8.5rem)] leading-[.92] text-white [overflow-wrap:anywhere]">
+            <h1
+              className="text-white"
+              // El título crece según su palabra más larga, para llenar el espacio sin cortarla.
+              style={{ "--chars": Math.max(7, ...event.title.split(/\s+/).map((w) => w.length)) } as CSSProperties}
+            >
               {event.title}
             </h1>
 
@@ -84,23 +113,23 @@ export default function EventPublicView({
               <div>
                 <dt className="sr-only">Fecha</dt>
                 <dd className="text-lg font-bold capitalize text-white sm:text-xl">
-                  {weekday} {day} <span style={{ color: theme.from === "#3a3a3a" ? "#fff" : theme.from }}>{month}</span>
-                  <span className="text-white/60"> · {time}</span>
+                  {weekday} {day} {month}
+                  <span className="text-white/90"> · {time}</span>
                 </dd>
               </div>
               {event.venue ? (
                 <div className="flex items-center gap-2">
                   <dt className="sr-only">Lugar</dt>
-                  <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-white/60" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-white/90" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                     <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" strokeLinejoin="round" />
                     <circle cx="12" cy="9.5" r="2.5" />
                   </svg>
-                  <dd className="text-lg text-white/85 sm:text-xl">{event.venue}</dd>
+                  <dd className="text-lg font-semibold text-white sm:text-xl">{event.venue}</dd>
                 </div>
               ) : null}
             </dl>
 
-            <div id="hero-cta" className="mt-7">
+            <div id="hero-cta" className="mt-6 flex items-center gap-3 lg:mt-7">
               {salesSuspended ? (
                 <p role="status" className="inline-flex min-h-12 items-center rounded-[18px] border border-white/25 bg-white/[.07] px-6 text-sm font-semibold text-white">
                   Ventas no disponibles por ahora
@@ -108,7 +137,7 @@ export default function EventPublicView({
               ) : hasTickets ? (
                 <a
                   href="#entradas"
-                  className="neon neon--lg w-full sm:w-auto"
+                  className="neon neon--lg min-w-0 flex-1 sm:flex-none"
                 >
                   Comprar entradas <span aria-hidden="true">→</span>
                 </a>
@@ -120,23 +149,11 @@ export default function EventPublicView({
             </div>
           </div>
 
-          {/* Flyer: chico y nítido al lado en escritorio; en celular ya es el fondo. */}
-          {event.image_url ? (
-            <div className="hidden w-72 shrink-0 lg:block xl:w-80">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={event.image_url}
-                alt={`Flyer de ${event.title}`}
-                className="aspect-[4/5] w-full rounded-2xl border border-white/15 object-cover shadow-[0_30px_70px_-20px_rgba(0,0,0,.8)]"
-              />
-            </div>
-          ) : null}
         </div>
       </section>
 
-      {/* ---------- Detalle y compra: en el celular sube como una hoja de vidrio sobre el afiche ---------- */}
-      <div className="anc-buy-sheet relative z-10 -mt-8 rounded-t-[30px] pb-28 lg:mt-0">
-        <span aria-hidden="true" className="mx-auto block h-[5px] w-10 translate-y-2.5 rounded-full bg-[var(--anc-border-dark)] lg:hidden" />
+      {/* ---------- Detalle y compra: en el celular es la boleta de TIDO, con su borde ondulado, que sube sobre el afiche ---------- */}
+      <div className="anc-buy-sheet anc-on-dark relative z-10 pb-28">
         <div
           className={`mx-auto grid w-full gap-10 px-4 pt-7 sm:px-8 lg:pt-12 ${
             event.description ? "max-w-6xl lg:grid-cols-[1fr_26rem] lg:gap-16" : "max-w-xl"
@@ -161,7 +178,6 @@ export default function EventPublicView({
                 <p className="font-mono text-[11px] font-bold text-[var(--anc-muted-text)]">Tu acceso</p>
                 <h2 className="mt-1 text-4xl leading-none text-white">Entradas</h2>
               </div>
-              <Tido mood="feliz" width={78} className="-mb-1 shrink-0" />
             </div>
 
             <div className="mt-5">

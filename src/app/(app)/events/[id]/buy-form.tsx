@@ -366,7 +366,13 @@ export default function BuyForm({
         const remaining = remainingTickets(tt);
         const qty = onSale ? (quantities[tt.id] ?? 0) : 0;
         const last = onSale && isLastTickets(tt);
-        const accent = TIER_ACCENTS[index % TIER_ACCENTS.length];
+        // Con flyer, todas las entradas van en su color; sin él, cada una con el suyo.
+        const own = TIER_ACCENTS[index % TIER_ACCENTS.length];
+        const accent = {
+          base: `var(--flyer-accent, ${own.base})`,
+          light: `var(--flyer-hover, ${own.light})`,
+          ink: `var(--flyer-ink, ${own.ink})`,
+        };
         const ink = qty > 0 ? accent.ink : "var(--anc-text)";
         const tierStyle = {
           "--tier-accent": accent.base,
