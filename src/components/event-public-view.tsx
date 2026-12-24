@@ -162,7 +162,7 @@ export default function EventPublicView({
       </section>
 
       {/* ---------- Detalle y compra: a un lado el evento, al otro la entrada. Detrás sigue la luz del flyer ---------- */}
-      <div className="anc-buy-sheet anc-on-dark relative z-10 pb-28">
+      <div className="anc-buy-sheet anc-on-dark relative z-10">
         {palette ? <span aria-hidden="true" className="anc-edge" /> : null}
         {event.image_url ? (
           <div aria-hidden="true" className="anc-sheet-light">
@@ -221,15 +221,18 @@ export default function EventPublicView({
           </section>
         </div>
 
-        <div className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-8">
-          <Link
-            href="/productores"
-            className="inline-flex min-h-11 items-center gap-1.5 border-t border-white/10 pt-4 font-mono text-xs text-neutral-500 transition-colors hover:text-neutral-300"
-          >
-            <Tido mood="atento" width={34} motion="none" className="opacity-90" />
+        {/* Cierre: el nombre y la fecha una última vez, mientras la página toma el color del flyer. */}
+        <footer className="anc-outro">
+          <p className="anc-poster-title">{event.title}</p>
+          <p className="mt-3 text-base font-semibold text-white/85">
+            <span className="capitalize">{weekday}</span> {day} {month} · {time}
+          </p>
+          {event.venue ? <p className="mt-1 text-base text-white/85">{event.venue}</p> : null}
+          <Link href="/productores" className="anc-outro-tido">
+            <Tido mood="atento" width={30} motion="none" />
             Con TIDO Tickets. Crea tu evento gratis
           </Link>
-        </div>
+        </footer>
       </div>
 
       {hasTickets ? <FloatingAccessButton /> : null}
