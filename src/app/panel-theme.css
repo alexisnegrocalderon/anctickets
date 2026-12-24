@@ -447,25 +447,21 @@ body:has(.anc-panel) {
     object-position: top;
     border-radius: 0;
     box-shadow: none;
-    -webkit-mask-image: linear-gradient(transparent, #000 22px, #000 74%, transparent);
-    mask-image: linear-gradient(transparent, #000 22px, #000 74%, transparent);
+    -webkit-mask-image: linear-gradient(transparent, #000 22px, #000 86%, transparent);
+    mask-image: linear-gradient(transparent, #000 22px, #000 86%, transparent);
   }
   .anc-reel-art .anc-poster-glow,
   .anc-reel-art .anc-poster-shine {
     display: none;
   }
+  /* Solo una viñeta suave: el flyer se ve tal cual y las letras se leen. */
   .anc-reel .anc-stage-shade {
-    background-image: linear-gradient(transparent 34%, rgba(0, 0, 0, 0.5) 68%, rgba(0, 0, 0, 0.82)) !important;
+    background-image:
+      radial-gradient(120% 75% at 50% 38%, transparent 62%, rgba(0, 0, 0, 0.28)),
+      linear-gradient(transparent 44%, rgba(0, 0, 0, 0.4) 66%, rgba(0, 0, 0, 0.72)) !important;
   }
-  /* Bajo el título el flyer se desenfoca de a poco: sus letras no compiten con el texto. */
-  .anc-reel .anc-stage-shade::before {
-    content: "";
-    position: absolute;
-    inset: 45% 0 0;
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    -webkit-mask-image: linear-gradient(transparent, #000 32%);
-    mask-image: linear-gradient(transparent, #000 32%);
+  .anc-reel .anc-stage-text :is(h1, dl) {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 2px 22px rgba(0, 0, 0, 0.6);
   }
   .anc-reel-tido {
     position: relative;

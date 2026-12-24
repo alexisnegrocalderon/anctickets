@@ -114,17 +114,17 @@ export default function EventPublicView({
                 <dt className="sr-only">Fecha</dt>
                 <dd className="text-lg font-bold capitalize text-white sm:text-xl">
                   {weekday} {day} {month}
-                  <span className="text-white/60"> · {time}</span>
+                  <span className="text-white/90"> · {time}</span>
                 </dd>
               </div>
               {event.venue ? (
                 <div className="flex items-center gap-2">
                   <dt className="sr-only">Lugar</dt>
-                  <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-white/60" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-white/90" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                     <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" strokeLinejoin="round" />
                     <circle cx="12" cy="9.5" r="2.5" />
                   </svg>
-                  <dd className="text-lg text-white/85 sm:text-xl">{event.venue}</dd>
+                  <dd className="text-lg font-semibold text-white sm:text-xl">{event.venue}</dd>
                 </div>
               ) : null}
             </dl>
