@@ -37,6 +37,12 @@ const TICKETS: NavItem = {
   match: (path) => path.startsWith("/dashboard/entradas"),
 };
 const SCAN: NavItem = { label: "Escáner", href: "/dashboard/entradas?tab=escaner", icon: ScanIcon, match: () => false };
+const CAJA: NavItem = {
+  label: "Caja",
+  href: "/dashboard/caja",
+  icon: RegisterIcon,
+  match: (path) => path.startsWith("/dashboard/caja"),
+};
 const ACCOUNT: NavItem = {
   label: "Cuenta",
   href: "/dashboard/account",
@@ -48,6 +54,10 @@ const ACCOUNT: NavItem = {
 const BOTTOM: (NavItem | "fab")[] = [HOME, EVENTS, "fab", TICKETS, ACCOUNT];
 /** Tablet y escritorio: todos los destinos. */
 const SIDE: NavItem[] = [HOME, EVENTS, NEW, TICKETS, SCAN, ACCOUNT];
+
+/** Con la caja, las entradas quedan a un toque del escáner (la misma página) y la caja toma su pestaña. */
+const BOTTOM_CAJA: (NavItem | "fab")[] = [HOME, EVENTS, "fab", CAJA, ACCOUNT];
+const SIDE_CAJA: NavItem[] = [HOME, EVENTS, NEW, TICKETS, SCAN, CAJA, ACCOUNT];
 
 /* ---------- Administración: mismas reglas, otros destinos ---------- */
 const ADMIN_HOME: NavItem = { label: "Inicio", href: "/admin", icon: HomeIcon, match: (path) => path === "/admin" };
@@ -76,19 +86,21 @@ const AREAS = {
   },
 } as const;
 
-export default function DashboardNav({ area = "producer", isAdmin = false }: { area?: keyof typeof AREAS; isAdmin?: boolean }) {
+/** caja "yes": la productora también usa la caja. "only": a esta persona le dieron acceso a la caja de otra y no tiene eventos. */
+export default function DashboardNav({ area = "producer", isAdmin = false, caja = "no" }: { area?: keyof typeof AREAS; isAdmin?: boolean; caja?: "no" | "yes" | "only" }) {
   const pathname = usePathname();
   // auto: riel en tablet, abierta en escritorio. "open"/"closed": el usuario decidió.
   const [mode, setMode] = useState<"auto" | "open" | "closed">("auto");
   const [searchOpen, setSearchOpen] = useState(false);
-  const config = AREAS[area];
+  const base = AREAS[area];
+  const config = caja === "no" ? base : { ...base, bottom: caja === "yes" ? BOTTOM_CAJA : [], side: caja === "yes" ? SIDE_CAJA : [CAJA] };
   const footerLink: NavItem | null = area === "producer" ? (isAdmin ? GO_ADMIN : null) : config.footer;
   const Fab = config.fab.icon;
 
   return (
     <>
       {/* Barra inferior (celular) */}
-      <nav
+      {config.bottom.length > 0 ? <nav
         aria-label={config.label}
         className="anc-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-[var(--anc-border)] bg-[var(--anc-bg)]/92 backdrop-blur-xl md:hidden"
       >
@@ -128,7 +140,7 @@ export default function DashboardNav({ area = "producer", isAdmin = false }: { a
             );
           })}
         </ul>
-      </nav>
+      </nav> : null}
 
       {/* Barra lateral (tablet y escritorio) */}
       <aside
@@ -136,10 +148,10 @@ export default function DashboardNav({ area = "producer", isAdmin = false }: { a
         data-mode={mode === "auto" ? "auto" : mode}
       >
         <div className="flex h-20 items-center gap-2 px-5">
-          <Link href={area === "admin" ? "/admin" : "/"} className="flex min-w-0 items-center gap-2.5" aria-label="TIDO Tickets, inicio">
+          <Link href={area === "admin" ? "/admin" : "/"} className="flex min-w-0 items-center gap-2.5" aria-label="TIDO, inicio">
             <TidoMark size={34} className="shrink-0 text-white" />
             <span className="anc-side-label truncate font-display text-xl text-white">
-              TIDO <span className="text-[var(--anc-accent)]">{area === "admin" ? "Admin" : "Tickets"}</span>
+              TIDO {area === "admin" || caja === "no" ? <span className="text-[var(--anc-accent)]">{area === "admin" ? "Admin" : "Tickets"}</span> : null}
             </span>
           </Link>
         </div>
@@ -260,6 +272,15 @@ function HomeIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
       <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function RegisterIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
+      <rect x="6" y="3.5" width="12" height="17" rx="2.5" />
+      <path d="M9 7.5h6M9.5 12h.01M12 12h.01M14.5 12h.01M9.5 15.5h.01M12 15.5h.01M14.5 15.5h.01" strokeLinecap="round" />
     </svg>
   );
 }

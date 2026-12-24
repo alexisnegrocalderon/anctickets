@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getClaimsUser, getOrganizerProfile, getSupabase } from "@/lib/auth";
 import { serverClock } from "@/lib/tiers";
+import { fromPos } from "@/lib/pos/server";
+import { eventTotals, recentTotal } from "@/lib/pos/totals";
 import type { HomeOrder } from "@/lib/producer-home";
 import HomeView, { type HomeEventRow as EventRow, type HomeTierRow as TierRow } from "./home-view";
 
@@ -25,9 +27,12 @@ export default async function DashboardHomePage() {
       .order("event_date", { ascending: true })
       .returns<EventRow[]>(),
   ]);
+  if (!profile?.organizer_name) redirect("/dashboard/caja"); // solo tiene acceso a la caja de otra productora
   const events = eventsData ?? [];
   const ids = events.map((e) => e.id);
-  const name = profile?.organizer_name ?? "";
+  const name = profile.organizer_name;
+
+  const barPromise = fromPos((query) => Promise.all([recentTotal(query, user.id, 7), eventTotals(query, user.id, ids)]));
 
   let tiers: TierRow[] = [];
   let weekOrders: HomeOrder[] = [];
@@ -63,6 +68,8 @@ export default async function DashboardHomePage() {
     recentOrders = r.data ?? [];
   }
 
+  const bar = await barPromise;
+
   return (
     <HomeView
       name={name}
@@ -72,6 +79,8 @@ export default async function DashboardHomePage() {
       weekOrders={weekOrders}
       recentOrders={recentOrders}
       now={now}
+      barWeek={bar?.[0] ?? 0}
+      barByEvent={Object.fromEntries((bar?.[1] ?? []).map((b) => [b.eventId, b.total]))}
     />
   );
 }

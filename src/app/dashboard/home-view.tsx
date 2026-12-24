@@ -41,12 +41,15 @@ export interface HomeViewProps {
   weekOrders: HomeOrder[];
   recentOrders: HomeOrder[];
   now: number;
+  /** Vendido en la caja en 7 días y por evento. Cero si no la usa. */
+  barWeek?: number;
+  barByEvent?: Record<string, number>;
 }
 
 const STATUS_LABEL: Record<Event["status"], string> = { draft: "Borrador", published: "Publicado", cancelled: "Cancelado" };
 
 /** Inicio del panel. Solo dibuja: los datos llegan listos desde page.tsx. */
-export default function HomeView({ name, mpConnected, events: rawEvents, tiers, weekOrders, recentOrders, now }: HomeViewProps) {
+export default function HomeView({ name, mpConnected, events: rawEvents, tiers, weekOrders, recentOrders, now, barWeek = 0, barByEvent = {} }: HomeViewProps) {
   // La fecha del evento viene como hora de pared; aquí se pasa al instante real (ver eventInstant).
   const events = rawEvents.map((e) => ({ ...e, event_date: eventInstant(e.event_date) }));
   const week = weekSales(weekOrders, now);
@@ -81,6 +84,7 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
           <Bar percent={occ.percent} className="mt-auto" />
           <p className="text-[12px] text-[var(--anc-muted-text)]">
             <b className="text-[var(--anc-text)]">{occ.sold}</b> de {occ.total} vendidas
+            {barByEvent[next.id] ? <> · <b className="text-[var(--anc-text)]">{clp(barByEvent[next.id])}</b> en la barra</> : null}
           </p>
         </div>
       </Link>
@@ -233,9 +237,10 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
               </span>
             </h1>
             <p className="mt-3 hidden text-sm leading-relaxed text-[var(--anc-muted-text)] lg:block">
-              {week.total > 0 ? (
+              {week.total + barWeek > 0 ? (
                 <>
-                  Vendiste <b className="text-[var(--anc-text)]">{clp(week.total)}</b> esta semana.{" "}
+                  Vendiste <b className="text-[var(--anc-text)]">{clp(week.total + barWeek)}</b> esta semana
+                  {barWeek > 0 ? <>, {clp(week.total)} en entradas y {clp(barWeek)} en la barra</> : null}.{" "}
                 </>
               ) : null}
               {next && days !== null && days > 1 ? (
@@ -257,9 +262,9 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
         {/* Ventas de la semana (celular; en escritorio va en el saludo) */}
         <section className="lg relative overflow-hidden rounded-[24px] px-5 py-3.5 lg:hidden" aria-label="Ventas de la semana">
           <p className="font-mono text-[10.5px] font-bold text-[var(--anc-at)]">Ventas esta semana</p>
-          <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.04em]">{clp(week.total)}</p>
+          <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.04em]">{clp(week.total + barWeek)}</p>
           <p className={`mt-2 text-[12.5px] font-semibold ${week.total > 0 ? "text-[var(--anc-ok)]" : "text-[var(--anc-muted-text)]"}`}>
-            {week.change === null ? `${week.tickets} entradas en 7 días` : `${week.change >= 0 ? "▲" : "▼"} ${Math.abs(week.change)}% vs semana pasada`}
+            {barWeek > 0 ? `Entradas ${clp(week.total)} · Barra ${clp(barWeek)}` : week.change === null ? `${week.tickets} entradas en 7 días` : `${week.change >= 0 ? "▲" : "▼"} ${Math.abs(week.change)}% vs semana pasada`}
           </p>
           <Spark values={week.days} className="absolute right-5 top-4 h-12" />
         </section>

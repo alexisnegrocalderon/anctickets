@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { getVerifiedUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { createHandler, type Route } from "./core";
+import { createHandler, type Query, type Route } from "./core";
 import { posEnabled, posQuery } from "./db";
 import { deviceRoutes } from "./device";
 import { sendInvitation } from "./invitation";
@@ -31,6 +31,17 @@ export function handlePos(request: Request): Promise<Response> {
   };
   handler ??= createHandler(posQuery, routes);
   return handler(request);
+}
+
+/** Para las páginas de entradas: si la caja no responde, se muestran igual, sin ella. */
+export async function fromPos<T>(work: (query: Query) => Promise<T>): Promise<T | null> {
+  if (!posEnabled()) return null;
+  try {
+    return await work(posQuery);
+  } catch (error) {
+    console.error("La caja no respondió:", error instanceof Error ? error.message : "");
+    return null;
+  }
 }
 
 /** Acceso a la caja de quien inició sesión, una vez por petición. Null si no tiene o si la base no responde. */

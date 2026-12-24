@@ -275,7 +275,7 @@ test('un negocio no puede tocar ni ver lo de otro', async () => {
 })
 
 test('los PIN no se repiten, no se muestran y se liberan', async () => {
-  let d = await a.call('POST', 'caja/cashier', { name: 'Ana', pin: '4821' })
+  const d = await a.call('POST', 'caja/cashier', { name: 'Ana', pin: '4821' })
   assert.doesNotMatch(JSON.stringify(d), /4821|pin/i)
   const ana = d.cashiers.find((c: Any) => c.name === 'Ana')
   assert.equal((await a.call('POST', 'caja/cashier', { name: 'Beto', pin: '4821' })).status, 409)

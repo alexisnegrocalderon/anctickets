@@ -28,6 +28,10 @@ import type { NoticeSheetData } from "./event-notice-sheet";
 import { validateContactEmail } from "@/lib/email/sanitize";
 import { MAX_NOTICE_RECIPIENTS } from "@/lib/email/send";
 import { NOTICE_MAX_PER_EVENT } from "@/lib/email/deliver";
+import BarSection, { EventTotalCard } from "./bar-section";
+import { posEnabled } from "@/lib/pos/db";
+import { fromPos } from "@/lib/pos/server";
+import { eventBar } from "@/lib/pos/totals";
 import SalesSection, { type SalesData } from "./sales-section";
 import TicketTypesSection from "./ticket-types-section";
 import { serverClock } from "@/lib/tiers";
@@ -105,6 +109,8 @@ export default async function EditEventPage({
       .returns<EventStaff[]>(),
     supabase.from("profiles").select("mp_connected").eq("id", user.id).single<{ mp_connected: boolean }>(),
   ]);
+
+  const barPromise = fromPos((query) => eventBar(query, user.id, id));
 
   const ticketTypes = ticketTypesRes.data ?? [];
   const codes = codesRes.data ?? [];
@@ -221,6 +227,8 @@ export default async function EditEventPage({
     })),
   };
 
+  const bar = await barPromise;
+
   const site = siteUrl();
   const siteHost = site.replace(/^https?:\/\//, "") || "tickets.ancdigital.cl";
   const hasPaidTypes = ticketTypes.some((tt) => Number(tt.base_price) > 0);
@@ -230,6 +238,7 @@ export default async function EditEventPage({
 
   const resumen = (
     <>
+      {bar ? <EventTotalCard tickets={sales.revenueBase} bar={bar.total} /> : null}
       <div className="mb-6 grid grid-cols-3 gap-3">
         <StatTile label="Recaudado" value={`$${Math.round(sales.revenueBase).toLocaleString("es-CL")}`} accent />
         <StatTile label="Vendidas" value={String(sales.paidTickets)} />
@@ -407,7 +416,7 @@ export default async function EditEventPage({
             ),
           },
           { id: "cortesias", label: "Cortesías", content: <CourtesySection eventId={id} ticketTypes={ticketTypes} /> },
-          { id: "ventas", label: "Ventas", content: <SalesSection eventId={id} data={sales} /> },
+          { id: "ventas", label: "Ventas", content: <><SalesSection eventId={id} data={sales} />{posEnabled() ? <BarSection bar={bar} /> : null}</> },
         ]}
       />
     </div>
