@@ -501,6 +501,67 @@ body:has(.anc-panel) {
   background: var(--ground);
   color: var(--anc-text);
 }
+/* Bordes del celular: Safari pinta sus barras con el color de la página (arriba) y con el de lo que
+   esté pegado al borde (abajo). La página se funde en esos mismos colores para que no se note el corte. */
+html:has(.anc-panel.anc-flyer),
+html:has(.anc-panel.anc-flyer) .anc-liquid-wall {
+  background-color: var(--page-top);
+}
+.anc-edge {
+  display: none;
+}
+@media (max-width: 767.98px) {
+  .anc-flyer .anc-reel::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -12;
+    height: 110px;
+    background: linear-gradient(var(--page-top), transparent);
+  }
+  .anc-edge {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 15;
+    height: 5px;
+    background-color: var(--flyer-accent);
+    pointer-events: none;
+  }
+  /* Lo que se toca para comprar queda por delante de esa luz. */
+  .anc-flyer .anc-buy-card {
+    position: relative;
+    z-index: 16;
+  }
+  .anc-edge::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: 84px;
+    background: linear-gradient(
+      to top,
+      var(--flyer-accent),
+      color-mix(in srgb, var(--flyer-accent) 62%, transparent) 28%,
+      color-mix(in srgb, var(--flyer-accent) 22%, transparent) 62%,
+      transparent
+    );
+  }
+}
+/* La marca de quien produce: sin fondo, grande y con una sombra que la separa del flyer. */
+.anc-brand-logo {
+  height: 3.75rem;
+  width: auto;
+  max-width: 11rem;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)) drop-shadow(0 4px 14px rgba(0, 0, 0, 0.5));
+}
+@media (min-width: 1024px) {
+  .anc-brand-logo {
+    height: 5rem;
+    max-width: 15rem;
+  }
+}
+
 /* Comprar, sobre el flyer: el relieve de los botones del panel, en vidrio teñido con el color del evento. */
 .anc-panel.anc-liquid .anc-hero .neon {
   color: #fff;
@@ -773,21 +834,22 @@ body:has(.anc-liquid) {
   padding: max(10px, env(safe-area-inset-top)) 12px 0;
   pointer-events: none;
 }
-/* Casi transparente: el verde TIDO vive en el borde, como la luz en el canto de un vidrio. */
+/* Casi transparente: el color vive en el borde, como la luz en el canto de un vidrio.
+   Verde TIDO en todo el sitio; en la página de un evento, el color de su flyer (--bar-tint). */
 .anc-glass {
   position: relative;
   isolation: isolate;
   pointer-events: auto;
   border-radius: 28px;
   color: var(--anc-text);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.1)), rgba(142, 219, 60, 0.13);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.1)), color-mix(in srgb, var(--bar-tint, #8edb3c) var(--bar-fill, 13%), transparent);
   -webkit-backdrop-filter: blur(7px) saturate(1.25);
   backdrop-filter: blur(7px) saturate(1.25);
   box-shadow:
     inset 0 1px 0.5px rgba(255, 255, 255, 0.85),
     inset 1px 0 0.5px rgba(255, 255, 255, 0.35),
     inset -1px -1px 0.5px rgba(255, 255, 255, 0.45),
-    inset 0 0 16px rgba(142, 219, 60, 0.55),
+    inset 0 0 16px color-mix(in srgb, var(--bar-tint, #8edb3c) 55%, transparent),
     0 10px 30px -14px rgba(0, 0, 0, 0.5);
 }
 .anc-liquid .anc-glass a {
@@ -812,7 +874,7 @@ body:has(.anc-liquid) {
     backdrop-filter: none;
   }
   .anc-site:has(.anc-hero) .anc-glass {
-    background: #1e2a14;
+    background: var(--page-top, #1e2a14);
   }
 }
 /* La portada del evento pasa por debajo de la barra. */
