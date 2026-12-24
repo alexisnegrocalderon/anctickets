@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Tido from "@/components/tido";
 import { calculateFees } from "@/lib/fees";
-import { EVENTS_FOR_MONTHLY, FREE_LIMITS, PLAN_ROWS, PRO_EVENT_PRICE, PRO_MONTH_PRICE, ticketsToPayPro } from "@/lib/plans";
+import { EVENTS_FOR_MONTHLY, PLAN_ROWS, PRO_EVENT_PRICE, PRO_MONTH_PRICE, ticketsToPayPro } from "@/lib/plans";
 import "./planes.css";
 
 export const metadata: Metadata = {
   title: "Planes: gratis para vender, Pro para vender más | TIDO Tickets",
-  description: "Vende y escanea entradas gratis. Con Pro sumas embajadores, descuentos y cortesías sin límite, y tu propia marca.",
+  description: "Vende y escanea entradas gratis. Embajadores, descuentos y cortesías sin límite. Con Pro sumas tu marca, recordatorios y lista de espera.",
   alternates: { canonical: "/planes" },
 };
 
@@ -38,7 +38,7 @@ export default function PlanesPage() {
       <div className="planes-pair">
         <section className="plan" aria-labelledby="plan-gratis">
           <h2 id="plan-gratis">Gratis</h2>
-          <p className="plan-for">Para vender y controlar la puerta.</p>
+          <p className="plan-for">Todo para vender y controlar la puerta.</p>
           <p className="plan-price">$0</p>
           <p className="plan-alt">Siempre, sin tarjeta de crédito</p>
           <Link href="/login?next=/dashboard/events" className="plan-btn">Crear mi evento gratis</Link>
@@ -46,11 +46,11 @@ export default function PlanesPage() {
           <List
             items={[
               "Eventos y entradas sin límite",
+              "Embajadores, descuentos y cortesías sin límite",
               "Página con los colores de tu flyer",
               "Escáner QR con tu equipo de puerta",
               "Panel con vendidas, recaudado e ingresados",
               "Lista de asistentes para descargar",
-              `Para probar: ${FREE_LIMITS.ambassadors} embajador, ${FREE_LIMITS.discountCodes} código y ${FREE_LIMITS.courtesies} cortesías por evento`,
             ]}
           />
         </section>
@@ -70,11 +70,12 @@ export default function PlanesPage() {
           <p className="plan-plus">Todo lo de Gratis, y además:</p>
           <List
             items={[
-              "Embajadores sin límite, cada uno con su enlace",
-              "Códigos de descuento sin límite",
-              "Cortesías sin límite",
               "Tu logo en la página del evento",
               "Correos con tu marca",
+              "Recordatorio automático antes del evento",
+              "Lista de espera cuando se agota",
+              "Medición de tus anuncios en Instagram y TikTok",
+              "Ventas por hora y por origen",
             ]}
           />
         </section>

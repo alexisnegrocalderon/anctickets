@@ -2,13 +2,12 @@
  * Planes de TIDO Tickets: una sola fuente para precios y límites. El cargo de servicio es el
  * mismo en todos (src/lib/fees.ts); Pro le suma una cuota fija, por evento o al mes.
  *
- * OJO: Pro todavía no se puede pagar y los límites de Gratis todavía no se aplican.
+ * Embajadores, descuentos y cortesías van sin límite en todos los planes (decisión del dueño, 24-dic-2026).
+ * OJO: Pro todavía no se puede pagar. De sus funciones solo existen el logo y los correos con marca,
+ * y hoy están abiertos a todas las productoras; el resto hay que construirlo antes de cobrar.
  */
 export const PRO_EVENT_PRICE = 14_990;
 export const PRO_MONTH_PRICE = 24_990;
-
-/** Lo que Gratis trae de prueba en cada evento. */
-export const FREE_LIMITS = { courtesies: 10, discountCodes: 1, ambassadors: 1 } as const;
 
 /** Cuántas entradas extra pagan el plan Pro de un evento. */
 export function ticketsToPayPro(ticketPrice: number): number {
@@ -27,9 +26,13 @@ export const PLAN_ROWS: { feature: string; free: string | boolean; pro: string |
   { feature: "Panel de ventas e ingresos", free: true, pro: true },
   { feature: "Descarga de asistentes", free: true, pro: true },
   { feature: "Avisos si el evento cambia", free: true, pro: true },
-  { feature: "Embajadores por evento", free: String(FREE_LIMITS.ambassadors), pro: "Sin límite" },
-  { feature: "Códigos de descuento por evento", free: String(FREE_LIMITS.discountCodes), pro: "Sin límite" },
-  { feature: "Cortesías por evento", free: String(FREE_LIMITS.courtesies), pro: "Sin límite" },
+  { feature: "Embajadores con su enlace", free: "Sin límite", pro: "Sin límite" },
+  { feature: "Códigos de descuento", free: "Sin límite", pro: "Sin límite" },
+  { feature: "Cortesías", free: "Sin límite", pro: "Sin límite" },
   { feature: "Tu logo en la página", free: false, pro: true },
   { feature: "Correos con tu marca", free: false, pro: true },
+  { feature: "Recordatorio antes del evento", free: false, pro: true },
+  { feature: "Lista de espera", free: false, pro: true },
+  { feature: "Medición de anuncios", free: false, pro: true },
+  { feature: "Ventas por hora y por origen", free: false, pro: true },
 ];
