@@ -222,7 +222,7 @@ export default async function EditEventPage({
   };
 
   const site = siteUrl();
-  const siteHost = site.replace(/^https?:\/\//, "") || "tickets.ancdigital.cl";
+  const siteHost = site.replace(/^https?:\/\//, "") || "tido.cl";
   const hasPaidTypes = ticketTypes.some((tt) => Number(tt.base_price) > 0);
 
   const statusText =
