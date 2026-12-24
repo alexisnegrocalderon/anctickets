@@ -14,15 +14,12 @@ export type PaidPlan = {
   /** Pesos chilenos, IVA incluido. */
   eventPrice: number;
   monthPrice: number;
-  /** Cuántos equipos se pueden conectar, y de qué tipo. El equipo no va incluido. */
-  devices: number;
-  deviceLabel: string;
+  /** Equipos vendiendo a la vez; null = sin límite. No cuentan el escáner de la puerta, quien mira el panel ni la
+   *  máquina de pago. El límite solo impide sumar otro equipo: nunca corta una venta ni apaga uno conectado. */
+  devices: number | null;
   plus: string;
   features: string[];
 };
-
-/** Por cada equipo sobre los del plan, por evento o por mes. */
-export const EXTRA_DEVICE_PRICE = 14_990;
 
 export const FREE_FEATURES = [
   "Eventos y entradas sin límite",
@@ -41,7 +38,6 @@ export const PAID_PLANS: PaidPlan[] = [
     eventPrice: 39_990,
     monthPrice: 59_990,
     devices: 2,
-    deviceLabel: "cajas",
     plus: "Todo lo de Gratis, y además:",
     features: [
       "Productos, precios y happy hour",
@@ -57,8 +53,7 @@ export const PAID_PLANS: PaidPlan[] = [
     blurb: "Todo tu evento conectado: vendes desde cualquier equipo y la máquina cobra e imprime.",
     eventPrice: 89_990,
     monthPrice: 129_990,
-    devices: 5,
-    deviceLabel: "equipos",
+    devices: null,
     plus: "Todo lo de Caja, y además:",
     features: [
       "Tus máquinas Point conectadas: el monto llega solo",

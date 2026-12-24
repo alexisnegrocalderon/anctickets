@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Tido from "@/components/tido";
 import { calculateFees } from "@/lib/fees";
-import { EXTRA_DEVICE_PRICE, FREE_FEATURES, PAID_PLANS } from "@/lib/plans";
+import { FREE_FEATURES, PAID_PLANS } from "@/lib/plans";
 import "./planes.css";
 
 export const metadata: Metadata = {
@@ -55,7 +55,7 @@ export default function PlanesPage() {
             <p className="plan-for">{p.blurb}</p>
             <p className="plan-price">{clp(p.eventPrice)} <small>por evento</small></p>
             <p className="plan-alt">o <strong>{clp(p.monthPrice)} al mes</strong>, con todos tus eventos</p>
-            <p className="plan-devices">Para {p.devices} {p.deviceLabel}</p>
+            <p className="plan-devices">{p.devices ? `Hasta ${p.devices} equipos vendiendo a la vez` : "Equipos sin límite"}</p>
             <div className="plan-tear" />
             <p className="plan-plus">{p.plus}</p>
             <List items={p.features} />
@@ -63,7 +63,7 @@ export default function PlanesPage() {
         ))}
       </div>
       <p className="planes-note">
-        Precios con IVA incluido. La mensualidad conviene desde dos eventos al mes. Cada equipo extra suma {clp(EXTRA_DEVICE_PRICE)} por evento o por mes. Los celulares, tablets y máquinas de pago los pones tú.
+        Precios con IVA incluido. La mensualidad conviene desde dos eventos al mes. Los celulares, tablets y máquinas de pago los pones tú.
       </p>
 
       <section className="planes-fee" aria-labelledby="cargo">
