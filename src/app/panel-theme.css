@@ -375,7 +375,7 @@ body:has(.anc-panel) {
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: 50svh;
+  max-height: 68svh;
   border-radius: 18px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 40px 80px -28px rgba(0, 0, 0, 0.85);
 }
@@ -418,6 +418,88 @@ body:has(.anc-panel) {
 .anc-panel .anc-hero .anc-stage-text h1 {
   font-size: clamp(2.2rem, calc(128cqi / var(--chars, 8)), 7.5rem);
   line-height: 0.95;
+}
+/* Celular: el flyer de borde a borde, como un reel, con el nombre y la compra encima.
+   No se recorta a los lados; donde termina la imagen, se funde con su propia luz. */
+@media (max-width: 1023.98px) {
+  .anc-reel {
+    min-height: calc(100svh - 7rem);
+  }
+  .anc-reel-art {
+    position: absolute;
+    inset: 0;
+    z-index: -15;
+  }
+  .anc-reel-art .anc-poster-stage {
+    height: 100%;
+    perspective: none;
+  }
+  .anc-reel-art .anc-poster {
+    width: 100%;
+    height: 100%;
+    transform: none;
+    animation-name: anc-reel-in;
+  }
+  .anc-reel-art .anc-poster-art {
+    width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-mask-image: linear-gradient(#000 74%, transparent);
+    mask-image: linear-gradient(#000 74%, transparent);
+  }
+  .anc-reel-art .anc-poster-glow,
+  .anc-reel-art .anc-poster-shine {
+    display: none;
+  }
+  .anc-reel .anc-stage-shade {
+    background-image: linear-gradient(transparent 34%, rgba(0, 0, 0, 0.5) 68%, rgba(0, 0, 0, 0.82)) !important;
+  }
+  /* Bajo el título el flyer se desenfoca de a poco: sus letras no compiten con el texto. */
+  .anc-reel .anc-stage-shade::before {
+    content: "";
+    position: absolute;
+    inset: 45% 0 0;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(transparent, #000 32%);
+    mask-image: linear-gradient(transparent, #000 32%);
+  }
+  .anc-reel-tido {
+    position: relative;
+    top: 1.9rem;
+    margin: -1.5rem 0;
+    color: #f2f3ef;
+  }
+  .anc-reel .anc-stage-text > p {
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.55), 0 1px 14px rgba(0, 0, 0, 0.9);
+  }
+  /* El borde ondulado de la boleta, como el papel de Tido. */
+  .anc-liquid .anc-buy-sheet {
+    border-top: 0;
+  }
+  .anc-buy-sheet::before {
+    content: "";
+    position: absolute;
+    inset: -13px 0 auto;
+    height: 14px;
+    background: var(--anc-surface);
+    -webkit-mask: radial-gradient(circle at 50% 100%, #000 13px, transparent 13.5px) 50% 0 / 26px 14px repeat-x;
+    mask: radial-gradient(circle at 50% 100%, #000 13px, transparent 13.5px) 50% 0 / 26px 14px repeat-x;
+  }
+}
+@media (min-width: 1024px) {
+  .anc-reel-tido {
+    display: none;
+  }
+}
+@keyframes anc-reel-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
 }
 @media (min-width: 1024px) {
   .anc-poster-stage {
