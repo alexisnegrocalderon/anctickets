@@ -250,7 +250,7 @@ function EnrollFlow({ onCancel }: { onCancel: () => void }) {
       }
       const { data, error: enrollError } = await supabase.auth.mfa.enroll({
         factorType: "totp",
-        friendlyName: "TIDO Tickets · Administración",
+        friendlyName: "TIDO · Administración",
       });
       if (enrollError || !data) {
         setError("No se pudo iniciar la activación. Inténtalo de nuevo.");

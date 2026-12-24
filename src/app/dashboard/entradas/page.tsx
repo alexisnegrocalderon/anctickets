@@ -7,7 +7,7 @@ import { EntradasListSkeleton } from "@/components/dashboard/skeletons";
 import type { Event, TicketType } from "@/lib/database.types";
 import { LinkButton, PageHeader } from "@/components/dashboard/ui";
 
-export const metadata: Metadata = { title: "Entradas | TIDO Tickets" };
+export const metadata: Metadata = { title: "Entradas | TIDO" };
 
 const PAGE_SIZE = 1000;
 

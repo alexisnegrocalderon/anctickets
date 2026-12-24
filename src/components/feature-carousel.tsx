@@ -97,7 +97,7 @@ export default function FeatureCarousel({ rootId, ids }: { rootId: string; ids: 
       root.classList.add("fs-car-on");
       track.setAttribute("role", "group");
       track.setAttribute("aria-roledescription", "carrusel");
-      track.setAttribute("aria-label", "Funciones de TIDO Tickets, desliza para ver más");
+      track.setAttribute("aria-label", "Funciones de TIDO, desliza para ver más");
       track.tabIndex = 0;
       cards.forEach((c) => {
         c.setAttribute("role", "group");

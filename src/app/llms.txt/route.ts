@@ -6,12 +6,12 @@ export const dynamic = "force-static";
 
 /**
  * /llms.txt: una ficha en texto simple para asistentes de IA (ChatGPT, Perplexity, Gemini…).
- * Dice qué es TIDO Tickets, cuánto cuesta y dónde está cada cosa, sin adornos.
+ * Dice qué es TIDO, cuánto cuesta y dónde está cada cosa, sin adornos.
  */
 export function GET() {
-  const body = `# TIDO Tickets
+  const body = `# TIDO
 
-> Ticketera para productoras de eventos en Chile. Publicas tu evento gratis, vendes entradas con código QR, controlas la puerta escaneando desde el celular de tu staff y cobras directo en tu cuenta de Mercado Pago.
+> La plataforma para productores de fiestas y eventos en Chile. Antes se llamaba ANC Tickets. Publicas tu evento gratis, vendes entradas con código QR, controlas la puerta escaneando desde el celular de tu staff y cobras directo en tu cuenta de Mercado Pago.
 
 ## Resumen
 - Para quién: productoras, organizadores y artistas que venden entradas en Chile (pagos en pesos chilenos).

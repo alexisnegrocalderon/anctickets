@@ -129,14 +129,14 @@ export default function SeoPage({
             ))}
             <li>
               <Link href="/productores" className="font-semibold text-white underline decoration-[var(--anc-accent)] decoration-2 underline-offset-4">
-                Todo lo que incluye TIDO Tickets
+                Todo lo que incluye TIDO
               </Link>
             </li>
           </ul>
         </section>
 
         <p className="text-sm text-neutral-500">
-          TIDO Tickets opera hoy en Chile y cobra en pesos chilenos. El cargo de servicio del 10% lo paga quien compra la entrada.
+          TIDO opera hoy en Chile y cobra en pesos chilenos. El cargo de servicio del 10% lo paga quien compra la entrada.
         </p>
       </div>
     </main>

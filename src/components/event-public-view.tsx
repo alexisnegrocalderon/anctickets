@@ -230,7 +230,7 @@ export default function EventPublicView({
           {event.venue ? <p className="mt-1 text-base text-white/85">{event.venue}</p> : null}
           <Link href="/productores" className="anc-outro-tido">
             <Tido mood="atento" width={30} motion="none" />
-            Con TIDO Tickets. Crea tu evento gratis
+            Con TIDO. Crea tu evento gratis
           </Link>
         </footer>
       </div>

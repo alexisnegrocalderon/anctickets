@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "TIDO Tickets",
-    short_name: "TIDO Tickets",
+    name: "TIDO",
+    short_name: "TIDO",
     description: "Crea tu evento, vende entradas y controla el acceso desde tu celular.",
     lang: "es-CL",
     id: "/dashboard/events",

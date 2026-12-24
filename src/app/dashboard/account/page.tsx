@@ -110,7 +110,7 @@ export default async function DashboardAccountPage() {
             <div className="min-w-0">
               <h2 className="text-2xl text-white">App en tu celular</h2>
               <p className="mt-1 text-sm text-[var(--anc-muted-text)]">
-                Instala TIDO Tickets para abrirla como una app y escanear entradas incluso sin internet.
+                Instala TIDO para abrirla como una app y escanear entradas incluso sin internet.
               </p>
             </div>
             <InstallAppButton />

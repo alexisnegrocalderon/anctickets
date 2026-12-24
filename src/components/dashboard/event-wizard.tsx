@@ -214,7 +214,7 @@ function LivePreview({
             </ul>
           ) : null}
           <p className="mt-4 border-t border-white/10 pt-3 font-mono text-xs text-neutral-600">
-            Con TIDO Tickets
+            Con TIDO
           </p>
         </div>
       </div>

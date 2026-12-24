@@ -1,5 +1,5 @@
 /**
- * Cálculo de cargos de TIDO Tickets.
+ * Cálculo de cargos de TIDO.
  *
  * El comprador paga el valor base de la entrada más un cargo de servicio del
  * 10%, calculado sobre el TOTAL que termina pagando (no sobre el valor base):

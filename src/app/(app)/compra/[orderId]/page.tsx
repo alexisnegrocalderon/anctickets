@@ -19,7 +19,7 @@ import GuestResendButton from "../resend-button";
 import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 
 export const metadata: Metadata = {
-  title: "Tu compra | TIDO Tickets",
+  title: "Tu compra | TIDO",
   robots: { index: false, follow: false },
 };
 

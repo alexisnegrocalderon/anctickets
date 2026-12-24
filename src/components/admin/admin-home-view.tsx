@@ -110,7 +110,7 @@ export default function AdminHomeView({ now, summary, series, orgs, attention, l
     <div>
       <header className="pr-14 md:pr-0">
         <p className="text-[13px] font-medium text-[var(--anc-muted-text)]">{todayLabel(now)} · Administración</p>
-        <h1 className="mt-0.5 text-[clamp(1.75rem,7vw,2.25rem)] leading-[1.05]">TIDO Tickets</h1>
+        <h1 className="mt-0.5 text-[clamp(1.75rem,7vw,2.25rem)] leading-[1.05]">TIDO</h1>
       </header>
 
       {loadError ? (

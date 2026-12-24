@@ -14,12 +14,12 @@ import type { RenderedEmail } from "./template";
 const TIDO_PALETTE = () => buildPalette(DEFAULT_ACCENT);
 
 function tidoHeader(p: ReturnType<typeof buildPalette>): string {
-  return `<tr><td class="em-pad" bgcolor="${BAND}" style="background:${BAND};padding:18px 28px;"><span style="font-family:${FONT};font-size:18px;font-weight:800;letter-spacing:.5px;color:#ffffff;">TIDO Tickets</span></td></tr>
+  return `<tr><td class="em-pad" bgcolor="${BAND}" style="background:${BAND};padding:18px 28px;"><span style="font-family:${FONT};font-size:18px;font-weight:800;letter-spacing:.5px;color:#ffffff;">TIDO</span></td></tr>
 <tr><td class="em-bar" height="4" bgcolor="${p.btnBg}" style="height:4px;background:${p.btnBg};font-size:0;line-height:0;">&nbsp;</td></tr>`;
 }
 
 const tidoFooter = (site: string) =>
-  `${tidoSeal(site)}<strong>TIDO Tickets</strong><br>Aviso automático para tu productora<br><a href="${esc(site)}/dashboard" class="em-muted" style="color:${LIGHT.muted};text-decoration:underline;">${esc(site.replace(/^https?:\/\//, ""))}/dashboard</a>`;
+  `${tidoSeal(site)}<strong>TIDO</strong><br>Aviso automático para tu productora<br><a href="${esc(site)}/dashboard" class="em-muted" style="color:${LIGHT.muted};text-decoration:underline;">${esc(site.replace(/^https?:\/\//, ""))}/dashboard</a>`;
 
 // ---------------------------------------------------------------------------
 // Aviso de venta
@@ -102,7 +102,7 @@ ${para(buyer ? `${esc(buyer)} compró ${qty === 1 ? "1 entrada" : `${qty} entrad
     html: emailShell({ title: `${kickerText}: ${title}`, preheader: `${amountText} · ${d.sold} de ${d.total} vendidas`, palette: p, rows, footerHtml: tidoFooter(site) }),
     text,
     replyTo: null,
-    senderName: "TIDO Tickets",
+    senderName: "TIDO",
   };
 }
 
@@ -164,7 +164,7 @@ ${para(`${esc(day)} · <strong>${esc(money(totalAmount))}</strong> para ti`, { s
     html: emailShell({ title: "Resumen de ventas", preheader: `${totalTickets} entradas · ${money(totalAmount)}`, palette: p, rows, footerHtml: tidoFooter(site) }),
     text,
     replyTo: null,
-    senderName: "TIDO Tickets",
+    senderName: "TIDO",
   };
 }
 
@@ -251,7 +251,7 @@ export function renderEventNoticeEmail(d: EventNoticeData): RenderedEmail {
     `Ver mis entradas: ${site}/mis-entradas`,
     "",
     "--",
-    "TIDO Tickets",
+    "TIDO",
   ].join("\n");
 
   return {
@@ -261,7 +261,7 @@ export function renderEventNoticeEmail(d: EventNoticeData): RenderedEmail {
       preheader: cancelled ? `${title} fue cancelado` : `Cambios en ${title}`,
       palette: p,
       rows,
-      footerHtml: `${tidoSeal(d.siteUrl)}<strong>${esc(producer)}</strong><br>Entradas por TIDO Tickets`,
+      footerHtml: `${tidoSeal(d.siteUrl)}<strong>${esc(producer)}</strong><br>Entradas por TIDO`,
     }),
     text,
     replyTo: contactEmail,

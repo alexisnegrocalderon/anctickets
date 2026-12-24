@@ -63,12 +63,12 @@ const FEATURES: Feature[] = [
 
 export default function FeatureStage() {
   return (
-    <section id="funciones" aria-label="Funciones de TIDO Tickets" className="fs relative z-[1] px-4 sm:px-8 lg:px-12">
+    <section id="funciones" aria-label="Funciones de TIDO" className="fs relative z-[1] px-4 sm:px-8 lg:px-12">
       <div className="fs-inner mx-auto max-w-6xl">
         {/* Celular fijo (modo sticky). */}
         <div className="fs-phone">
           <div className="fs-phone-tilt" data-tilt-global>
-            <Phone label="Celular con las funciones de TIDO Tickets: crear evento, ventas en vivo, escáner QR y embajadores">
+            <Phone label="Celular con las funciones de TIDO: crear evento, ventas en vivo, escáner QR y embajadores">
               {FEATURES.map((f, i) => (
                 <div key={i} className={`fs-screen${i === 0 ? " is-active" : ""}`}>
                   {f.screen()}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SeoPage from "@/components/seo-page";
 
 export const metadata: Metadata = {
-  title: "Cómo crear un evento con entradas QR en 2 minutos | TIDO Tickets",
+  title: "Cómo crear un evento con entradas QR en 2 minutos | TIDO",
   description:
     "Paso a paso para crear tu evento y vender entradas con QR desde el celular, en unos 2 minutos. Gratis para productoras en Chile.",
   alternates: { canonical: "/crear-evento" },
@@ -50,7 +50,7 @@ export default function Page() {
         },
         {
           q: "¿Puedo hacerlo todo desde el celular?",
-          a: "Sí. TIDO Tickets está pensado para usarse desde el teléfono, y se puede instalar como app.",
+          a: "Sí. TIDO está pensado para usarse desde el teléfono, y se puede instalar como app.",
         },
         {
           q: "¿Tengo que pagar para publicar?",

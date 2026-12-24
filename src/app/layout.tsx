@@ -17,12 +17,12 @@ const poster = Montserrat({ variable: "--font-poster", weight: "800", style: "it
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: "TIDO Tickets — Ticketera gratis con QR y control de acceso para eventos",
+  title: "TIDO — La plataforma para productores de fiestas y eventos",
   description:
     "Vende entradas con código QR y controla la puerta desde tu celular. Publicar es gratis y el pago llega directo a tu Mercado Pago. Ticketera para productoras en Chile.",
-  openGraph: { siteName: "TIDO Tickets", locale: "es_CL", type: "website" },
-  applicationName: "TIDO Tickets",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "TIDO Tickets" },
+  openGraph: { siteName: "TIDO", locale: "es_CL", type: "website" },
+  applicationName: "TIDO",
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "TIDO" },
   icons: { apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }] },
   verification: {
     google: "un3v2lf6NcECvU-S5gzE-bwUPxMjzGIj5rgbljVU8iE",

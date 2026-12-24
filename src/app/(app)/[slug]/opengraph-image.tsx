@@ -10,14 +10,14 @@ import { formatChileDate } from "@/lib/tiers";
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Evento en TIDO Tickets";
+export const alt = "Evento en TIDO";
 
 type Row = Pick<Event, "title" | "venue" | "event_date" | "image_url" | "theme" | "accent_color">;
 
 /**
  * Tarjeta al compartir el link de un evento: su afiche de fondo (o los colores
  * de su tema si no tiene imagen), la fecha, el nombre y el lugar, con la marca
- * TIDO Tickets. Lee con la llave pública: solo eventos publicados (RLS).
+ * TIDO. Lee con la llave pública: solo eventos publicados (RLS).
  */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -35,7 +35,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const poster = { fontFamily: "Poster", fontWeight: 800, fontStyle: "italic" as const, textTransform: "uppercase" as const, letterSpacing: "-0.02em" };
 
   // Evento que no existe o no está publicado: tarjeta de marca, sin datos.
-  const title = data?.title ?? "TIDO Tickets";
+  const title = data?.title ?? "TIDO";
   const theme = data
     ? resolveEventTheme(data.theme, data.accent_color)
     : { from: "#2f312d", to: SHARE.graphite, ink: SHARE.bone, text: SHARE.green };

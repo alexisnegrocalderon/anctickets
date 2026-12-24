@@ -10,7 +10,7 @@ export function GET() {
   const manifest = {
     name: "TIDO Admin",
     short_name: "TIDO Admin",
-    description: "Administración de TIDO Tickets.",
+    description: "Administración de TIDO.",
     lang: "es-CL",
     id: "/admin",
     start_url: "/ingreso",
