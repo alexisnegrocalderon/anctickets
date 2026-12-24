@@ -62,7 +62,7 @@ export default function CajaShell({ initial, children }: { initial: PosData; chi
     <Context.Provider value={{ data, change, refresh, toast }}>
       <div className="caja">
         <div className="sticky top-0 z-30 -mx-4 mb-7 border-b border-[var(--anc-border)] bg-[var(--anc-bg)]/95 px-4 backdrop-blur md:-mx-8 md:px-8 lg:-mx-12 lg:px-12">
-          <nav aria-label="Secciones de la caja" className="anc-tabs scrollbar-none flex items-center gap-1 overflow-x-auto">
+          <nav aria-label="Secciones de la caja" className="anc-tabs scrollbar-none flex items-center overflow-x-auto sm:gap-1">
             {tabs.map((tab) => {
               const active = tab.href === pathname;
               return (
@@ -70,10 +70,10 @@ export default function CajaShell({ initial, children }: { initial: PosData; chi
                   key={tab.href}
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative flex min-h-12 shrink-0 items-center px-3.5 text-sm font-semibold transition-colors ${active ? "text-white" : "text-[var(--anc-muted-text)] hover:text-white"}`}
+                  className={`relative flex min-h-12 shrink-0 items-center px-2.5 text-sm font-semibold transition-colors sm:px-3.5 ${active ? "text-white" : "text-[var(--anc-muted-text)] hover:text-white"}`}
                 >
                   {tab.label}
-                  {active ? <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-[var(--anc-accent)]" /> : null}
+                  {active ? <span aria-hidden="true" className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[var(--anc-accent)] sm:inset-x-3" /> : null}
                 </Link>
               );
             })}

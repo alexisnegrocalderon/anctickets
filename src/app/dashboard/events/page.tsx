@@ -6,6 +6,7 @@ import { LinkButton, PageHeader } from "@/components/dashboard/ui";
 import InstallBanner from "@/components/pwa/install-banner";
 import CopyEventLinkButton from "@/components/dashboard/copy-event-link-button";
 import Tido from "@/components/tido";
+import { posEnabled } from "@/lib/pos/db";
 import ComingSoon from "@/components/dashboard/coming-soon";
 import { isFeatureId, type FeatureId } from "@/lib/coming-soon";
 import { resolveEventTheme } from "@/lib/event-themes";
@@ -148,7 +149,7 @@ export default async function DashboardEventsPage() {
         </ul>
       )}
 
-      {comingSoonAvailable ? <ComingSoon initial={wantedFeatures} /> : null}
+      {comingSoonAvailable ? <ComingSoon initial={wantedFeatures} ready={posEnabled() ? ["barra"] : []} /> : null}
     </div>
   );
 }

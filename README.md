@@ -107,6 +107,28 @@ cp .env.example .env.local
 | `MP_ANC_ACCESS_TOKEN` | Respaldo para consultar pagos (ver arriba) |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | Correos con las entradas |
 | `CRON_SECRET` | Protege `/api/cron/daily` (Vercel lo manda como `Authorization: Bearer`) |
+| `POS_DATABASE_URL`, `POS_SECRET`, `POS_DATABASE_CA` | La caja. Sin las dos primeras no aparece en el menú ni responde (ver «La caja») |
+
+## La caja (TIDO POS)
+
+La barra vive en el mismo panel (`/dashboard/caja`) y en la misma base, en su propio esquema `pos` (migración `0019_caja.sql`).
+
+- **Cuenta:** la de Tickets. A otras personas se les da acceso por correo, con tres niveles, y entran con Google.
+- **Evento:** cada punto de venta puede apuntar a un evento; sus ventas se suman a las entradas en Inicio y en el evento.
+- **Máquina:** la app (`anc-smart-app-point`) habla con `/api/device/*`. El panel usa `/api/caja/*`. El código está en `src/lib/pos`.
+- **Permisos:** el servidor entra con `pos_server`, que no ve las tablas de entradas ni puede borrar ventas. El esquema no se expone en la API de Supabase.
+- Si la caja no responde, las páginas de entradas se muestran igual, sin ella.
+
+```bash
+npm run test:pos   # reglas de la caja en un Postgres temporal
+```
+
+Para publicarla la primera vez, en este orden:
+1. Respaldo de la base (el plan gratis de Supabase no trae respaldos automáticos).
+2. Aplicar `0019_caja.sql` y ponerle clave al usuario: `alter role pos_server login password '…'`.
+3. En Vercel, producción: `POS_DATABASE_URL` (conexión con *pooler* de `pos_server`, **sin** `sslmode`), `POS_DATABASE_CA` (certificado que entrega Supabase) y
+   `POS_SECRET` (al azar; si se pierde hay que asignar de nuevo todos los PIN).
+4. Publicar esta rama. Recién ahí aparece «Caja» en el menú.
 
 ## Desarrollo local
 

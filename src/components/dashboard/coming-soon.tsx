@@ -8,7 +8,8 @@ import { useState, useTransition } from "react";
 import { COMING_SOON_FEATURES, type FeatureId } from "@/lib/coming-soon";
 import { setFeatureInterest } from "@/app/dashboard/proximamente/actions";
 
-export default function ComingSoon({ initial }: { initial: FeatureId[] }) {
+/** [ready]: lo que esta productora ya tiene y no hay que anunciarle. */
+export default function ComingSoon({ initial, ready = [] }: { initial: FeatureId[]; ready?: FeatureId[] }) {
   const [wanted, setWanted] = useState<Set<FeatureId>>(() => new Set(initial));
   const [pendingId, setPendingId] = useState<FeatureId | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,10 +38,10 @@ export default function ComingSoon({ initial }: { initial: FeatureId[] }) {
   return (
     <section aria-labelledby="proximamente" className="mt-12">
       <h2 id="proximamente" className="font-mono text-[11px] font-bold text-[var(--anc-muted-text)]">
-        Próximamente en TIDO Tickets
+        Próximamente en TIDO
       </h2>
       <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {COMING_SOON_FEATURES.map((feature) => {
+        {COMING_SOON_FEATURES.filter((feature) => !ready.includes(feature.id)).map((feature) => {
           const on = wanted.has(feature.id);
           const busy = pendingId === feature.id;
           return (

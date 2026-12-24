@@ -276,7 +276,7 @@ test('un negocio no puede tocar ni ver lo de otro', async () => {
 
 test('los PIN no se repiten, no se muestran y se liberan', async () => {
   const d = await a.call('POST', 'caja/cashier', { name: 'Ana', pin: '4821' })
-  assert.doesNotMatch(JSON.stringify(d), /4821|pin/i)
+  assert.deepEqual(Object.keys(d.cashiers[0]).sort(), ['id', 'manager', 'name']) // ni el PIN ni su huella
   const ana = d.cashiers.find((c: Any) => c.name === 'Ana')
   assert.equal((await a.call('POST', 'caja/cashier', { name: 'Beto', pin: '4821' })).status, 409)
   assert.equal((await b.call('POST', 'caja/cashier', { name: 'Otra', pin: '4821' })).status, 200) // otro negocio sí puede

@@ -240,7 +240,7 @@ export default async function EditEventPage({
     <>
       {bar ? <EventTotalCard tickets={sales.revenueBase} bar={bar.total} /> : null}
       <div className="mb-6 grid grid-cols-3 gap-3">
-        <StatTile label="Recaudado" value={`$${Math.round(sales.revenueBase).toLocaleString("es-CL")}`} accent />
+        <StatTile label={bar ? "Entradas" : "Recaudado"} value={`$${Math.round(sales.revenueBase).toLocaleString("es-CL")}`} accent />
         <StatTile label="Vendidas" value={String(sales.paidTickets)} />
         <StatTile label="Ingresaron" value={`${sales.checkedIn}/${sales.issued}`} />
       </div>
@@ -428,7 +428,7 @@ function StatTile({ label, value, accent = false }: { label: string; value: stri
     <div className="min-w-0 rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-3 sm:p-4">
       <p className="font-mono text-xs font-bold text-[var(--anc-muted-text)]">{label}</p>
       <p
-        className={`mt-1 truncate font-display text-2xl leading-none sm:text-3xl ${
+        className={`mt-1 truncate font-display text-base leading-tight tracking-tight sm:text-3xl ${
           accent ? "text-[var(--anc-accent)]" : "text-white"
         }`}
       >

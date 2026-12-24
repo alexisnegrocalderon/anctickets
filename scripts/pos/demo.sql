@@ -39,6 +39,6 @@ begin
       update pos.sales set subtotal = (select sum(unit_price * quantity) from pos.sale_lines where sale_id = s) where id = s;
     end loop;
   end loop;
-  insert into pos.voids (sale_id, business_id, voided_by, voided_at) select id, b, 'Camila', sold_at + interval '4 minutes' from pos.sales where business_id = b order by sold_at desc offset 5 limit 2;
+  insert into pos.voids (sale_id, business_id, voided_by, voided_at) select id, b, 'Camila', sold_at + interval '4 minutes' from pos.sales where business_id = b and sold_at < now() - interval '1 hour' order by sold_at desc limit 2;
 end $$;
 commit;
