@@ -330,7 +330,8 @@ test('happy hour llega a la mÃ¡quina, se vende con descuento y el panel dice cuÃ
   let d = await call('POST', 'caja/promo', promo)
   assert.deepEqual([d.promos[0].days, d.promos[0].from, d.promos[0].to, d.promos[0].active], [[4, 5], '20:00', '01:30', true])
   const machine = await device(call, data.points[0].id)
-  const local = (timeZone: string) => new Date(new Date().toLocaleString('en-US', { timeZone })).getTime()
+  const now = new Date() // el mismo instante para las dos: si cambia el segundo entre medio, la resta sale mal
+  const local = (timeZone: string) => new Date(now.toLocaleString('en-US', { timeZone })).getTime()
   const santiago = local('America/Santiago') - local('UTC')
   assert.equal(machine.register.offset, santiago / 60_000)
   assert.deepEqual(machine.register.promos, [{ name: 'Happy hour', kind: 'two_for_one', value: 0, days: [4, 5], from: 1200, to: 90, products: [ron.id] }])
