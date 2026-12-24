@@ -7,7 +7,7 @@ import "./planes.css";
 
 export const metadata: Metadata = {
   title: "Planes: entradas gratis, y caja para tu barra | TIDO",
-  description: "Vende y escanea entradas gratis, sin límites. Muy pronto: caja para la barra, guardarropía, cocina y TIDO dentro de tus máquinas de pago.",
+  description: "Vende y escanea entradas gratis, sin límites. Muy pronto: caja para la barra, y tus máquinas de pago, guardarropía y cocina conectadas.",
   alternates: { canonical: "/planes" },
 };
 

@@ -4,10 +4,11 @@
  *
  * Gratis trae todo lo de entradas, sin límites (decisión del dueño, 24-dic-2026).
  * OJO: ningún plan pagado se puede contratar todavía y sus precios son una propuesta. Falta construir la caja en
- * celular y tablet, guardarropía y cocina; Smart espera la aprobación de Mercado Pago.
+ * celular y tablet, la conexión con las máquinas en modo PDV (ya funciona en Playroom), guardarropía y cocina.
+ * El plan Smart (la app dentro de la máquina) queda fuera hasta que responda Mercado Pago.
  */
 export type PaidPlan = {
-  id: "caja" | "full" | "smart";
+  id: "caja" | "full";
   name: string;
   blurb: string;
   /** Pesos chilenos, IVA incluido. */
@@ -36,7 +37,7 @@ export const PAID_PLANS: PaidPlan[] = [
   {
     id: "caja",
     name: "Caja",
-    blurb: "Vende en la barra desde un celular o tablet.",
+    blurb: "Vende en la barra desde un celular o tablet, y cobra con la máquina que ya tienes.",
     eventPrice: 39_990,
     monthPrice: 59_990,
     devices: 2,
@@ -53,33 +54,19 @@ export const PAID_PLANS: PaidPlan[] = [
   {
     id: "full",
     name: "Full",
-    blurb: "Suma guardarropía y cocina a la misma cuenta.",
-    eventPrice: 69_990,
-    monthPrice: 99_990,
+    blurb: "Todo tu evento conectado: vendes desde cualquier equipo y la máquina cobra e imprime.",
+    eventPrice: 89_990,
+    monthPrice: 129_990,
     devices: 5,
-    deviceLabel: "terminales",
+    deviceLabel: "equipos",
     plus: "Todo lo de Caja, y además:",
     features: [
+      "Tus máquinas Point conectadas: el monto llega solo",
+      "Voucher para la barra, impreso al aprobar el pago",
+      "Vende desde cualquier equipo, también computador",
       "Terminal de guardarropía, con ticket para cada prenda",
       "Terminal de cocina, con los pedidos en orden",
-      "Permisos según el trabajo de cada persona",
       "Ventas por área y por hora",
-    ],
-  },
-  {
-    id: "smart",
-    name: "Smart",
-    blurb: "TIDO instalado dentro de tus máquinas de pago.",
-    eventPrice: 119_990,
-    monthPrice: 169_990,
-    devices: 5,
-    deviceLabel: "máquinas",
-    plus: "Todo lo de Full, y además:",
-    features: [
-      "Smart App en tu Mercado Pago Point Smart",
-      "Pide, cobra e imprime en un solo equipo",
-      "Sin digitar el monto en otra máquina",
-      "Ayuda para dejar listas tus máquinas",
     ],
   },
 ];
