@@ -45,7 +45,7 @@ export default function FloatingAccessButton() {
       <a
         href="#entradas"
         tabIndex={visible ? 0 : -1}
-        className="inline-flex min-h-12 items-center gap-2 rounded-[18px] bg-[var(--anc-accent)] px-7 text-sm font-black text-[var(--anc-ink)] shadow-[0_12px_40px_-8px_rgba(252,76,19,.7)] transition active:scale-[.97]"
+        className="inline-flex min-h-12 items-center gap-2 rounded-[18px] bg-[var(--anc-accent)] px-7 text-sm font-black text-[var(--anc-ink)] shadow-[0_14px_36px_-12px_#000] transition active:scale-[.97]"
       >
         Quiero mi acceso <span aria-hidden="true">→</span>
       </a>

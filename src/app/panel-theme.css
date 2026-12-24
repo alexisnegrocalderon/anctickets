@@ -507,6 +507,9 @@ html:has(.anc-panel.anc-flyer),
 html:has(.anc-panel.anc-flyer) .anc-liquid-wall {
   background-color: var(--page-top);
 }
+html:has(.anc-panel.anc-flyer) {
+  scrollbar-color: var(--bar-tint) var(--page-top);
+}
 .anc-edge {
   display: none;
 }
@@ -528,21 +531,31 @@ html:has(.anc-panel.anc-flyer) .anc-liquid-wall {
     background-color: var(--flyer-accent);
     pointer-events: none;
   }
-  /* Lo que se toca para comprar queda por delante de esa luz. */
-  .anc-flyer .anc-buy-card {
-    position: relative;
-    z-index: 16;
+  /* Lo que pasa por abajo se pierde en esa luz; el botón de pagar queda por delante. */
+  .anc-flyer .anc-buy-card.reveal {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+  .anc-edge::after {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: 72px;
+    background: linear-gradient(var(--page-top), transparent);
   }
   .anc-edge::before {
     content: "";
     position: absolute;
     inset: auto 0 100%;
-    height: 84px;
+    height: 96px;
     background: linear-gradient(
       to top,
       var(--flyer-accent),
-      color-mix(in srgb, var(--flyer-accent) 62%, transparent) 28%,
-      color-mix(in srgb, var(--flyer-accent) 22%, transparent) 62%,
+      color-mix(in srgb, var(--flyer-accent) 74%, transparent) 18%,
+      color-mix(in srgb, var(--flyer-accent) 42%, transparent) 40%,
+      color-mix(in srgb, var(--flyer-accent) 16%, transparent) 66%,
+      color-mix(in srgb, var(--flyer-accent) 4%, transparent) 86%,
       transparent
     );
   }
@@ -999,13 +1012,8 @@ body:has(.anc-liquid) {
   border-color: var(--anc-bad);
 }
 .anc-pay-bar {
-  margin-inline: -1rem;
-  padding-inline: 1rem;
-  padding-top: 1.75rem;
-  /* Abajo se funde con la barra de Safari, que va en el color del flyer. */
-  background:
-    linear-gradient(to top, var(--flyer-accent, transparent), transparent 1.1rem),
-    linear-gradient(to top, var(--ground) 62%, transparent);
+  /* En el celular el botón flota solo, sin franja detrás: así no deja manchas ni líneas al soltarse. */
+  padding-top: 1.25rem;
 }
 @media (min-width: 1024px) {
   .anc-pay-bar {
@@ -1018,6 +1026,51 @@ body:has(.anc-liquid) {
   min-height: 62px;
   font-size: 1.2rem;
   box-shadow: inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.5), inset -1.5px -1.5px 2px rgba(0, 0, 0, 0.18), 0 16px 34px -16px var(--anc-accent) !important;
+}
+
+/* Sin entradas elegidas el botón se ve en espera, no apagado: vidrio sólido y texto claro. */
+.anc-panel.anc-liquid .anc-pay-bar .neon:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--anc-accent) 34%, #1b181b);
+  color: #fff;
+  box-shadow: inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.22), inset -1px -1px 1px rgba(255, 255, 255, 0.07), 0 16px 34px -18px #000 !important;
+}
+
+/* Cierre de la página: del fondo oscuro al color del flyer, en una sola subida larga. */
+.anc-outro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 3rem;
+  padding: 3rem 1.25rem 11rem;
+  text-align: center;
+  background: linear-gradient(
+    to top,
+    var(--flyer-accent, transparent),
+    color-mix(in srgb, var(--flyer-accent, transparent) 78%, transparent) 12%,
+    color-mix(in srgb, var(--flyer-accent, transparent) 50%, transparent) 27%,
+    color-mix(in srgb, var(--flyer-accent, transparent) 24%, transparent) 46%,
+    color-mix(in srgb, var(--flyer-accent, transparent) 8%, transparent) 70%,
+    transparent
+  );
+}
+.anc-outro .anc-poster-title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.anc-outro-tido {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  margin-top: 1.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+.anc-outro-tido:hover {
+  color: #fff;
 }
 
 /* Hojas (acciones del evento, avisos) y barras fijas: lisas para que el
