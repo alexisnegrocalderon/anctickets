@@ -8,10 +8,11 @@ import type { EventTheme } from "@/lib/database.types";
 import { contrastRatio, darken, isValidHex, lighten } from "@/lib/color";
 import { EVENT_THEME_STYLES } from "@/lib/event-themes";
 
-export const DEFAULT_ACCENT = "#FF206E";
+/** El verde vivo de TIDO. La productora puede usar su propio color. */
+export const DEFAULT_ACCENT = "#8EDB3C";
 
-export const LIGHT = { page: "#f1efec", card: "#ffffff", text: "#161616", muted: "#5b5b5b", border: "#e4e1dc", soft: "#f6f4f1" };
-export const DARK = { page: "#0d0d0e", card: "#19191b", text: "#f3f1ed", muted: "#b4b0aa", border: "#2e2e31", soft: "#222225" };
+export const LIGHT = { page: "#e5e6e2", card: "#ffffff", text: "#1c1d1b", muted: "#5a5e56", border: "#dcded8", soft: "#f2f3ef" };
+export const DARK = { page: "#141513", card: "#1e1f1d", text: "#f2f3ef", muted: "#a9aca4", border: "#33352f", soft: "#282a26" };
 
 /** Texto del botón (#ffffff o #111111): el que más contraste da sobre el acento. */
 export function pickTextColor(bgHex: string): string {

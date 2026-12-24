@@ -10,14 +10,14 @@ import type { SeriesPoint } from "@/lib/admin-stats";
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-[var(--anc-muted-text)]">{children}</p>
+    <p className="font-mono text-[11px] font-bold text-[var(--anc-muted-text)]">{children}</p>
   );
 }
 
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mb-3 mt-8 flex items-end justify-between gap-3">
-      <h2 className="min-w-0 text-2xl uppercase text-white">{children}</h2>
+      <h2 className="min-w-0 text-2xl text-white">{children}</h2>
       {aside}
     </div>
   );
@@ -36,7 +36,7 @@ export function StatTile({
 }) {
   return (
     <div className={`min-w-0 rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-3.5 sm:p-4 ${className}`}>
-      <p className="font-mono text-[10px] font-bold uppercase tracking-[.14em] text-[var(--anc-muted-text)]">{label}</p>
+      <p className="font-mono text-xs font-bold text-[var(--anc-muted-text)]">{label}</p>
       <p className="mt-1 truncate font-display text-[1.65rem] leading-none text-white sm:text-3xl">{value}</p>
       {sub ? <p className="mt-1.5 text-xs leading-snug text-[var(--anc-muted-text)] [overflow-wrap:anywhere]">{sub}</p> : null}
     </div>
@@ -63,14 +63,14 @@ export function SalesBars({ points }: { points: SeriesPoint[] }) {
           return (
             <div key={p.dia} className="flex h-full min-w-0 flex-1 items-end" title={`${diaCorto(p.dia)}: ${clp(p.total)}`}>
               <div
-                className="w-full rounded-t-[3px] bg-[var(--anc-vermilion)]"
+                className="w-full rounded-t-[3px] bg-[var(--anc-accent)]"
                 style={{ height: p.total > 0 ? `${pct}%` : "2px", opacity: p.total > 0 ? (last ? 1 : 0.45) : 0.2 }}
               />
             </div>
           );
         })}
       </div>
-      <figcaption className="mt-2 flex justify-between font-mono text-[10px] uppercase tracking-wide text-[var(--anc-muted-text)]">
+      <figcaption className="mt-2 flex justify-between font-mono text-xs text-[var(--anc-muted-text)]">
         <span>{points.length > 0 ? diaCorto(points[0].dia) : ""}</span>
         <span>Máx. {clp(max)}</span>
         <span>Hoy</span>

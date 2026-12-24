@@ -7,7 +7,7 @@ import ScannerClient from "./scanner-client";
 import "./scan-theme.css";
 
 export const metadata: Metadata = {
-  title: "Control de acceso — ANC Tickets",
+  title: "Control de acceso | TIDO Tickets",
   robots: { index: false },
 };
 
@@ -32,7 +32,7 @@ export default async function ScanPage({ params }: { params: Promise<{ eventId: 
 
   if (!allowed) {
     return (
-      <main className="anc-scan flex min-h-dvh flex-col items-center justify-center gap-4 bg-[#090909] px-6 text-center text-[#f5f4f1]">
+      <main className="anc-scan flex min-h-dvh flex-col items-center justify-center gap-4 bg-[var(--anc-bg)] px-6 text-center text-[#f5f4f1]">
         <h1 className="text-2xl font-black">No tienes acceso a este evento</h1>
         <p className="max-w-sm text-sm text-neutral-400">
           Estás conectado como {user.email}. Pídele al productor que agregue ese correo como staff de puerta.

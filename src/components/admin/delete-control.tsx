@@ -64,7 +64,7 @@ export default function DeleteControl({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-red-500/50 px-5 text-sm font-semibold text-red-300 transition hover:bg-red-500/10 active:scale-[.98] sm:w-auto"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-[18px] border border-red-500/50 px-5 text-sm font-semibold text-red-300 transition hover:bg-red-500/10 active:scale-[.98] sm:w-auto"
       >
         Eliminar productora
       </button>
@@ -143,7 +143,7 @@ export default function DeleteControl({
           <button
             type="submit"
             disabled={!matches || pending}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-red-600 px-5 text-sm font-bold text-white transition hover:bg-red-500 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[18px] bg-red-600 px-5 text-sm font-bold text-white transition hover:bg-red-500 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {pending ? (
               <>
@@ -158,7 +158,7 @@ export default function DeleteControl({
             type="button"
             onClick={close}
             disabled={pending}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-white/50 disabled:opacity-50"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-[18px] border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-white/50 disabled:opacity-50"
           >
             Cancelar
           </button>

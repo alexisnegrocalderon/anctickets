@@ -63,7 +63,7 @@ export default function WizardScreen() {
       </div>
 
       <div className="wz-link">
-        <span>tickets.ancdigital.cl/noche-neon</span>
+        <span>tido.cl/noche-neon</span>
         <span className="wz-state">
           <em className="wz-state-a">Borrador</em>
           <em className="wz-state-b">En vivo</em>

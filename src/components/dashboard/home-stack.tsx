@@ -48,7 +48,7 @@ export default function HomeStack({
                 <span
                   aria-hidden="true"
                   className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] ${
-                    expanded ? "anc-fab anc-on-dark text-white" : "bg-[var(--anc-fill)] text-[var(--anc-vermilion)]"
+                    expanded ? "anc-fab anc-on-dark text-white" : "bg-[var(--anc-fill)] text-[var(--anc-accent)]"
                   }`}
                 >
                   {item.icon}

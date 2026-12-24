@@ -1,5 +1,5 @@
 /**
- * Cálculo de cargos de ANC Tickets.
+ * Cálculo de cargos de TIDO Tickets.
  *
  * El comprador paga el valor base de la entrada más un cargo de servicio del
  * 10%, calculado sobre el TOTAL que termina pagando (no sobre el valor base):
@@ -8,7 +8,7 @@
  *   service_fee = total - base   (= 10% de total)
  *
  * Del cargo de servicio, Mercado Pago retiene automáticamente su comisión de
- * procesamiento al momento de liquidar el pago. ANC recibe la diferencia vía
+ * procesamiento al momento de liquidar el pago. TIDO recibe la diferencia vía
  * `marketplace_fee`. El organizador recibe el valor base íntegro directo en
  * su cuenta de Mercado Pago.
  *
@@ -28,13 +28,13 @@
  *
  * MP_FEE_RATE fijo en el peor caso (no el promedio) para que el organizador
  * SIEMPRE reciba el 100% del valor base, aunque eso signifique que el margen
- * de ANC sea un poco menor cuando Mercado Pago cobra menos (ej. liquidación
+ * de TIDO sea un poco menor cuando Mercado Pago cobra menos (ej. liquidación
  * a 10 días en vez de instantánea).
  *
  * El peso chileno no tiene centavos: todo monto que se muestra o se cobra
  * tiene que ser un entero. Se redondea siempre hacia ARRIBA (nunca al más
  * cercano ni hacia abajo) para que un ajuste de redondeo nunca le quite un
- * peso al organizador ni a ANC — el único que puede pagar la diferencia de
+ * peso al organizador ni a TIDO — el único que puede pagar la diferencia de
  * redondeo es el comprador, en su cargo de servicio.
  */
 

@@ -29,7 +29,7 @@ export default async function DashboardLayout({
   const [suspendedAt, admin] = await Promise.all([getOwnSuspendedAt(user.id), getAdminUser()]);
 
   return (
-    <div className="anc-panel anc-liquid min-h-dvh bg-[var(--anc-bg)] text-[var(--anc-text)] md:flex">
+    <div className="anc-panel anc-liquid tido-work min-h-dvh bg-[var(--anc-bg)] text-[var(--anc-text)] md:flex">
       <LiquidWallpaper />
       <div className="anc-progress" aria-hidden="true" />
       <DashboardNav isAdmin={!!admin} />

@@ -237,7 +237,7 @@ export default async function EditEventPage({
       </div>
 
       {event.status !== "published" && hasPaidTypes && !mpConnected ? (
-        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-[var(--anc-vermilion)]/40 bg-[var(--anc-vermilion)]/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-[var(--anc-accent)]/40 bg-[var(--anc-accent)]/10 p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-neutral-200">
             Para publicar un evento con entradas de pago necesitas conectar tu cuenta de Mercado Pago.
           </p>
@@ -248,7 +248,7 @@ export default async function EditEventPage({
       ) : null}
 
       <Card className="mb-6">
-        <h2 className="mb-4 text-2xl uppercase text-white">Datos del evento</h2>
+        <h2 className="mb-4 text-2xl text-white">Datos del evento</h2>
         <ActionForm
           action={saveEventForm.bind(null, id)}
           className="flex flex-col gap-4"
@@ -282,7 +282,7 @@ export default async function EditEventPage({
             <Field label="Mood / color de marca">
               <ThemePicker defaultTheme={event.theme} defaultAccentColor={event.accent_color} />
             </Field>
-            <Field label="Tu logo (opcional — reemplaza el logo de ANC en tu página)">
+            <Field label="Tu logo (opcional — reemplaza el logo de TIDO en tu página)">
               <ImageUpload variant="logo" name="organizer_logo_url" defaultValue={event.organizer_logo_url} />
             </Field>
           </div>
@@ -290,7 +290,7 @@ export default async function EditEventPage({
       </Card>
 
       <Card className="border-red-500/30 bg-red-500/10">
-        <h2 className="mb-2 text-2xl uppercase text-red-300">Zona de peligro</h2>
+        <h2 className="mb-2 text-2xl text-red-300">Zona de peligro</h2>
         <div className="flex flex-col gap-5">
           {event.status !== "cancelled" ? (
             <div>
@@ -417,10 +417,10 @@ export default async function EditEventPage({
 function StatTile({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="min-w-0 rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-3 sm:p-4">
-      <p className="font-mono text-[10px] font-bold uppercase tracking-[.14em] text-[var(--anc-muted-text)]">{label}</p>
+      <p className="font-mono text-xs font-bold text-[var(--anc-muted-text)]">{label}</p>
       <p
         className={`mt-1 truncate font-display text-2xl leading-none sm:text-3xl ${
-          accent ? "text-[var(--anc-vermilion)]" : "text-white"
+          accent ? "text-[var(--anc-accent)]" : "text-white"
         }`}
       >
         {value}

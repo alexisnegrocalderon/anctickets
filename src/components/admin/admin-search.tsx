@@ -51,7 +51,7 @@ export default function AdminSearch({ open, onClose }: { open: boolean; onClose:
         if (e.target === e.currentTarget) onClose();
       }}
       aria-label="Buscar productora"
-      className="anc-panel anc-liquid anc-search m-auto mt-[12vh] w-[min(92vw,34rem)] rounded-[28px] border border-[var(--anc-border)] bg-transparent p-0 text-[var(--anc-text)] backdrop:bg-black/30 backdrop:backdrop-blur-sm"
+      className="anc-panel anc-liquid tido-work anc-search m-auto mt-[12vh] w-[min(92vw,34rem)] rounded-[28px] border border-[var(--anc-border)] bg-transparent p-0 text-[var(--anc-text)] backdrop:bg-black/30 backdrop:backdrop-blur-sm"
     >
       <div className="lg rounded-[28px] p-3">
         <div className="flex items-center gap-2">
@@ -64,7 +64,7 @@ export default function AdminSearch({ open, onClose }: { open: boolean; onClose:
             autoComplete="off"
             placeholder="Buscar productora por nombre o correo"
             aria-label="Buscar productora por nombre o correo"
-            className="min-h-12 min-w-0 flex-1 rounded-2xl border border-[var(--anc-border-dark)] bg-[var(--anc-fill)] px-4 text-base text-[var(--anc-text)] placeholder:text-[var(--anc-muted-text)] focus:border-[var(--anc-vermilion)] focus:outline-none"
+            className="min-h-12 min-w-0 flex-1 rounded-2xl border border-[var(--anc-border-dark)] bg-[var(--anc-fill)] px-4 text-base text-[var(--anc-text)] placeholder:text-[var(--anc-muted-text)] focus:border-[var(--anc-accent)] focus:outline-none"
           />
           <button
             type="button"

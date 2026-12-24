@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SeoPage from "@/components/seo-page";
 
 export const metadata: Metadata = {
-  title: "Cómo elegir una ticketera en Chile: comisiones, pagos y control | ANC Tickets",
+  title: "Cómo elegir una ticketera en Chile: comisiones, pagos y control | TIDO Tickets",
   description:
     "Qué mirar al comparar ticketeras: comisión para la productora, cuándo llega el dinero, control de acceso y datos de los asistentes. Guía para productoras en Chile.",
   alternates: { canonical: "/comparar-ticketeras" },
@@ -15,8 +15,8 @@ export default function Page() {
       breadcrumbName="Comparar ticketeras"
       eyebrow="Guía"
       h1="Cómo comparar ticketeras antes de vender tu evento"
-      answer="Al elegir una ticketera conviene mirar cuatro cosas: quién paga la comisión, cuándo llega la plata, cómo se controla la puerta y qué datos quedan de cada asistente. ANC Tickets es gratis para la productora, paga directo a tu Mercado Pago y escanea con el celular de tu staff."
-      pose="lentes"
+      answer="Al elegir una ticketera conviene mirar cuatro cosas: quién paga la comisión, cuándo llega la plata, cómo se controla la puerta y qué datos quedan de cada asistente. TIDO Tickets es gratis para la productora, paga directo a tu Mercado Pago y escanea con el celular de tu staff."
+      mood="piensa"
       sections={[
         {
           h2: "Las cuatro preguntas que importan",
@@ -28,7 +28,7 @@ export default function Page() {
           ],
         },
         {
-          h2: "Cómo responde ANC Tickets",
+          h2: "Cómo responde TIDO Tickets",
           bullets: [
             "Comisión: $0 para la productora. El cargo de servicio del 10% lo paga quien compra.",
             "Pago: directo a tu cuenta de Mercado Pago, apenas se confirma, sin cuenta intermedia.",
@@ -46,7 +46,7 @@ export default function Page() {
       faqs={[
         {
           q: "¿Cuál es la mejor ticketera para una productora chica?",
-          a: "La que no te cobre por empezar y te pague rápido. ANC Tickets no cobra por publicar ni comisión de plataforma, y el dinero llega directo a tu Mercado Pago.",
+          a: "La que no te cobre por empezar y te pague rápido. TIDO Tickets no cobra por publicar ni comisión de plataforma, y el dinero llega directo a tu Mercado Pago.",
         },
         {
           q: "¿Qué significa que el cargo de servicio lo pague el comprador?",

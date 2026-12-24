@@ -70,7 +70,7 @@ function NoSaleBanner({
   else title = "La venta terminó";
   return (
     <div role="status" className="rounded-2xl border border-white/25 bg-white/[.07] px-4 py-4">
-      <p className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-neutral-400">Por ahora no se puede comprar</p>
+      <p className="font-mono text-xs font-bold text-neutral-400">Por ahora no se puede comprar</p>
       <p className="mt-1 text-lg font-black leading-tight text-white">{title}</p>
     </div>
   );
@@ -345,7 +345,7 @@ export default function BuyForm({
     <div className="flex flex-col gap-3">
       {salesSuspended ? (
         <div role="status" className="rounded-2xl border border-white/25 bg-white/[.07] px-4 py-4">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-neutral-400">Por ahora no se puede comprar</p>
+          <p className="font-mono text-xs font-bold text-neutral-400">Por ahora no se puede comprar</p>
           <p className="mt-1 text-lg font-black leading-tight text-white">Las ventas de este evento no están disponibles por ahora.</p>
         </div>
       ) : !anyOnSale ? (
@@ -401,7 +401,7 @@ export default function BuyForm({
               {onSale ? (
                 <div className="mt-1 flex flex-col gap-0.5 text-sm" style={{ color: qty > 0 ? accent.ink : undefined }}>
                   {last ? (
-                    <span className="font-bold" style={{ color: qty > 0 ? accent.ink : "var(--anc-vermilion)" }}>
+                    <span className="font-bold" style={{ color: qty > 0 ? accent.ink : "var(--anc-accent)" }}>
                       {remaining === 1 ? "¡Última entrada!" : `¡Últimas ${remaining} entradas!`}
                     </span>
                   ) : null}
@@ -453,7 +453,7 @@ export default function BuyForm({
 
       {(isLoggedIn || guestMode) && totalQty > 0 && (codeOpen || appliedCode || codeInput.trim() || codeMessage) ? (
         <div className="rounded-xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4">
-          <label htmlFor="discount-code" className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-neutral-500">
+          <label htmlFor="discount-code" className="font-mono text-xs font-bold text-neutral-500">
             Código de descuento
           </label>
           <div className="mt-2 flex gap-2">
@@ -484,23 +484,23 @@ export default function BuyForm({
       {totalQty > 0 ? (
         <div className="rounded-xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4 font-mono text-xs text-neutral-400">
           <div className="flex justify-between">
-            <span className="uppercase tracking-wide">Subtotal entradas</span>
+            <span className="">Subtotal entradas</span>
             <span className="text-[var(--anc-text)]">${(totals.baseTotal + totals.discountTotal).toLocaleString("es-CL", { maximumFractionDigits: 0 })}</span>
           </div>
           {totals.discountTotal > 0 ? (
             <div className="mt-1.5 flex justify-between text-emerald-400">
-              <span className="uppercase tracking-wide">Descuento</span>
+              <span className="">Descuento</span>
               <span>-${totals.discountTotal.toLocaleString("es-CL", { maximumFractionDigits: 0 })}</span>
             </div>
           ) : null}
           {!isFree ? (
             <div className="mt-1.5 flex justify-between">
-              <span className="uppercase tracking-wide">Cargo por servicio (10%)</span>
+              <span className="">Cargo por servicio (10%)</span>
               <span className="text-[var(--anc-text)]">${totals.serviceFeeAmount.toLocaleString("es-CL", { maximumFractionDigits: 0 })}</span>
             </div>
           ) : null}
           <div className="mt-3 flex justify-between border-t border-white/10 pt-3 text-sm font-bold text-[var(--anc-text)]">
-            <span className="uppercase tracking-wide" style={{ color: "var(--anc-text)" }}>Total a pagar</span>
+            <span className="" style={{ color: "var(--anc-text)" }}>Total a pagar</span>
             <span>{isFree ? "Gratis" : `$${totals.totalAmount.toLocaleString("es-CL", { maximumFractionDigits: 0 })}`}</span>
           </div>
         </div>

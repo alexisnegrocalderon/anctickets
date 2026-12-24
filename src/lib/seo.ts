@@ -5,7 +5,7 @@
 import { siteUrl } from "@/lib/site";
 import type { Faq } from "@/lib/faqs";
 
-export const SITE_NAME = "ANC Tickets";
+export const SITE_NAME = "TIDO Tickets";
 
 /** URL absoluta de una ruta del sitio. */
 export function absoluteUrl(path: string): string {
@@ -37,7 +37,7 @@ export function websiteJsonLd(): Record<string, unknown> {
   };
 }
 
-/** ANC Tickets como aplicación, con precio 0 para la productora. */
+/** TIDO Tickets como aplicación, con precio 0 para la productora. */
 export function softwareJsonLd(): Record<string, unknown> {
   return {
     "@context": "https://schema.org",

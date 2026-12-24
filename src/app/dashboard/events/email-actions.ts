@@ -21,7 +21,7 @@ export type EmailActionState = {
 } | null;
 
 const PENDING_MIGRATION =
-  "Esta función se activa cuando se aplique la actualización de la base de datos. Avísale a ANC.";
+  "Esta función se activa cuando se aplique la actualización de la base de datos. Avísale a TIDO.";
 
 async function requireOwner(eventId: string) {
   const supabase = await createClient();

@@ -1,6 +1,6 @@
 "use client";
 
-/** ANC: cada elemento .reveal aparece al entrar en pantalla. */
+/** TIDO: cada elemento .reveal aparece al entrar en pantalla. */
 import { useEffect } from "react";
 
 export default function ScrollReveal() {

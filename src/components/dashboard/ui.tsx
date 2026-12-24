@@ -5,7 +5,7 @@ import { useFormStatus } from "react-dom";
 import PendingMark from "@/components/dashboard/pending-mark";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 
-/** ANC dashboard: kit compartido de UI — mismos tokens de color del resto del sitio. */
+/** TIDO dashboard: kit compartido de UI — mismos tokens de color del resto del sitio. */
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
@@ -27,7 +27,7 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0 max-w-full">
-        <h1 className="text-[clamp(2rem,8vw,3rem)] uppercase leading-[.98] text-white [overflow-wrap:anywhere]">
+        <h1 className="text-[clamp(2rem,8vw,3rem)] leading-[.98] text-white [overflow-wrap:anywhere]">
           {title}
         </h1>
         {subtitle ? <p className="mt-1.5 text-sm text-[var(--anc-muted-text)]">{subtitle}</p> : null}
@@ -50,7 +50,7 @@ const buttonVariants = {
 type ButtonVariant = keyof typeof buttonVariants;
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-h-11 rounded-full px-5 py-2 text-sm font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-h-11 rounded-[18px] px-5 py-2 text-sm font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50";
 
 export function Button({
   variant = "outline",

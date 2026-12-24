@@ -52,7 +52,7 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
 
       <div className="mt-1 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[clamp(1.9rem,7vw,2.75rem)] uppercase leading-none text-white [overflow-wrap:anywhere]">{event.title}</h2>
+          <h2 className="text-[clamp(1.9rem,7vw,2.75rem)] leading-none text-white [overflow-wrap:anywhere]">{event.title}</h2>
           <p className="mt-1.5 text-sm text-[var(--anc-muted-text)]">
             {fechaHoraChile(event.event_date)}
             {event.venue ? ` · ${event.venue}` : ""}
@@ -67,7 +67,7 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
             href={`/${event.slug}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-white/20 px-5 py-2 text-sm font-semibold text-white transition hover:border-[var(--anc-accent-light)] hover:text-[var(--anc-accent-light)]"
+            className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-[18px] border border-white/20 px-5 py-2 text-sm font-semibold text-white transition hover:border-[var(--anc-accent-light)] hover:text-[var(--anc-accent-light)]"
           >
             Ver página pública ↗
           </a>
@@ -79,7 +79,7 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
       <SectionTitle>Resumen de ventas</SectionTitle>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Recaudado (productora)" value={clp(totals.ventaBase)} sub={totals.ventas === 1 ? "1 venta pagada" : `${int(totals.ventas)} ventas pagadas`} />
-        <StatTile label="Comisión ANC" value={clp(totals.comisionAnc)} sub={`Cargo de servicio ${clp(totals.cargoServicio)}`} />
+        <StatTile label="Comisión TIDO" value={clp(totals.comisionAnc)} sub={`Cargo de servicio ${clp(totals.cargoServicio)}`} />
         <StatTile label="Entradas pagadas" value={int(totals.entradasPagadas)} sub={`${int(totals.cortesias)} cortesías${totals.gratis > 0 ? ` · ${int(totals.gratis)} gratis` : ""} · cupo usado ${int(sold)}/${int(capacity)}`} />
         <StatTile label="Ingresaron" value={`${int(d.checkedIn)}/${int(d.issued)}`} sub={d.unsentEmails > 0 ? `${int(d.unsentEmails)} ${d.unsentEmails === 1 ? "correo sin enviar" : "correos sin enviar"}` : "Correos al día"} />
       </div>

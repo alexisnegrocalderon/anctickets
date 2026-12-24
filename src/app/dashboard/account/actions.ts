@@ -28,7 +28,7 @@ export async function saveNotifySales(_prev: NotifyState, formData: FormData): P
     return {
       error:
         error.code === "42703" || /notify_sales|schema cache/i.test(error.message)
-          ? "Esta opción se activa con la próxima actualización. Avísale a ANC."
+          ? "Esta opción se activa con la próxima actualización. Avísale a TIDO."
           : "No pudimos guardar tu preferencia. Intenta de nuevo.",
     };
   }
@@ -58,7 +58,7 @@ export async function saveCheckoutMode(_prev: NotifyState, formData: FormData): 
     return {
       error:
         error.code === "42703" || /checkout_mode|schema cache/i.test(error.message)
-          ? "Esta opción se activa con la próxima actualización. Avísale a ANC."
+          ? "Esta opción se activa con la próxima actualización. Avísale a TIDO."
           : "No pudimos guardar tu elección. Intenta de nuevo.",
     };
   }

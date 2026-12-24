@@ -187,7 +187,7 @@ export default function TicketTypesSection({
   return (
     <Card className="mb-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl uppercase text-white">Tandas de entradas</h2>
+        <h2 className="text-2xl text-white">Tandas de entradas</h2>
         <Button variant="primary" onClick={openCreate}>
           + Nueva tanda
         </Button>

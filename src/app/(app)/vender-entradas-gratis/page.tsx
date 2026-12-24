@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SeoPage from "@/components/seo-page";
 
 export const metadata: Metadata = {
-  title: "Vender entradas online sin costo para la productora | ANC Tickets",
+  title: "Vender entradas online sin costo para la productora | TIDO Tickets",
   description:
     "Publica tu evento y vende entradas con QR sin pagar comisión de plataforma. El pago llega directo a tu cuenta de Mercado Pago. Ticketera gratis para productoras en Chile.",
   alternates: { canonical: "/vender-entradas-gratis" },
@@ -15,8 +15,8 @@ export default function Page() {
       breadcrumbName="Vender entradas gratis"
       eyebrow="Vende sin costo"
       h1="Vende entradas online sin costo para tu productora"
-      answer="En ANC Tickets publicar tu evento es gratis y no cobramos comisión de plataforma sobre tus ventas: el cargo de servicio del 10% lo paga quien compra la entrada. Cada venta cae directo en tu cuenta de Mercado Pago."
-      pose="pulgar"
+      answer="En TIDO Tickets publicar tu evento es gratis y no cobramos comisión de plataforma sobre tus ventas: el cargo de servicio del 10% lo paga quien compra la entrada. Cada venta cae directo en tu cuenta de Mercado Pago."
+      mood="feliz"
       sections={[
         {
           h2: "Qué pagas y qué no pagas",
@@ -30,7 +30,7 @@ export default function Page() {
         {
           h2: "Cómo llega la plata",
           paragraphs: [
-            "Conectas tu cuenta de Mercado Pago y cada pago se acredita directamente ahí, apenas se confirma. No pasa por una cuenta intermedia de ANC ni esperas una liquidación nuestra. La cuenta puede ser personal o de organización.",
+            "Conectas tu cuenta de Mercado Pago y cada pago se acredita directamente ahí, apenas se confirma. No pasa por una cuenta intermedia de TIDO ni esperas una liquidación nuestra. La cuenta puede ser personal o de organización.",
           ],
         },
         {

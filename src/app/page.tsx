@@ -14,7 +14,7 @@ import { getOrganizerProfile, getVerifiedUser } from "@/lib/auth";
 import { SIDE_COOKIE, decideEntry, parseSide } from "@/lib/entry-routing";
 
 export const metadata: Metadata = {
-  title: "ANC Tickets — Próximos eventos o crea el tuyo",
+  title: "TIDO Tickets — Próximos eventos o crea el tuyo",
   description:
     "Descubre los próximos eventos y compra tus entradas, o publica tu evento y vende entradas con QR desde tu celular, gratis.",
   alternates: { canonical: "/" },

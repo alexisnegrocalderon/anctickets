@@ -3,7 +3,7 @@ import type { Event, TicketType } from "@/lib/database.types";
 import BuyForm from "@/app/(app)/events/[id]/buy-form";
 import FloatingAccessButton from "@/components/floating-access-button";
 import ScrollReveal from "@/components/scroll-reveal";
-import Tico from "@/components/tico";
+import Tido from "@/components/tido";
 import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 import { resolveEventTheme } from "@/lib/event-themes";
 import { eventDateParts } from "@/lib/event-date";
@@ -67,7 +67,7 @@ export default function EventPublicView({
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 pb-10 pt-24 sm:px-8 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-14 lg:pb-16">
           <div className="min-w-0">
             {organizerName ? (
-              <p className="mb-3 flex items-center gap-2.5 font-mono text-[11px] font-bold uppercase tracking-[.18em] text-white/70">
+              <p className="mb-3 flex items-center gap-2.5 font-mono text-[11px] font-bold text-white/70">
                 {event.organizer_logo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={event.organizer_logo_url} alt="" className="h-7 max-w-[7rem] object-contain" />
@@ -76,7 +76,7 @@ export default function EventPublicView({
               </p>
             ) : null}
 
-            <h1 className="text-[clamp(3rem,13vw,8.5rem)] uppercase leading-[.92] text-white [overflow-wrap:anywhere]">
+            <h1 className="text-[clamp(3rem,13vw,8.5rem)] leading-[.92] text-white [overflow-wrap:anywhere]">
               {event.title}
             </h1>
 
@@ -102,18 +102,18 @@ export default function EventPublicView({
 
             <div id="hero-cta" className="mt-7">
               {salesSuspended ? (
-                <p role="status" className="inline-flex min-h-12 items-center rounded-full border border-white/25 bg-white/[.07] px-6 text-sm font-semibold text-white">
+                <p role="status" className="inline-flex min-h-12 items-center rounded-[18px] border border-white/25 bg-white/[.07] px-6 text-sm font-semibold text-white">
                   Ventas no disponibles por ahora
                 </p>
               ) : hasTickets ? (
                 <a
                   href="#entradas"
-                  className="neon neon--lg w-full uppercase tracking-[.04em] sm:w-auto"
+                  className="neon neon--lg w-full sm:w-auto"
                 >
                   Comprar entradas <span aria-hidden="true">→</span>
                 </a>
               ) : (
-                <p className="inline-flex min-h-12 items-center rounded-full border border-white/20 px-6 text-sm font-semibold text-white/80">
+                <p className="inline-flex min-h-12 items-center rounded-[18px] border border-white/20 px-6 text-sm font-semibold text-white/80">
                   Entradas disponibles pronto
                 </p>
               )}
@@ -145,7 +145,7 @@ export default function EventPublicView({
           <div className="min-w-0">
             {event.description ? (
               <div className="reveal">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-[var(--anc-at)]">
+                <p className="font-mono text-[11px] font-bold text-[var(--anc-at)]">
                   Sobre el evento
                 </p>
                 <p className="mt-3 max-w-[62ch] whitespace-pre-line text-base leading-7 text-neutral-300">
@@ -158,10 +158,10 @@ export default function EventPublicView({
           <section id="entradas" className="anc-buy-card reveal min-w-0 scroll-mt-24">
             <div className="flex items-end justify-between gap-3">
               <div>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-[var(--anc-muted-text)]">Tu acceso</p>
-                <h2 className="mt-1 text-4xl uppercase leading-none text-white">Entradas</h2>
+                <p className="font-mono text-[11px] font-bold text-[var(--anc-muted-text)]">Tu acceso</p>
+                <h2 className="mt-1 text-4xl leading-none text-white">Entradas</h2>
               </div>
-              <Tico pose="pulgar" width={78} className="-mb-1 shrink-0" />
+              <Tido mood="feliz" width={78} className="-mb-1 shrink-0" />
             </div>
 
             <div className="mt-5">
@@ -185,10 +185,10 @@ export default function EventPublicView({
         <div className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-8">
           <Link
             href="/productores"
-            className="inline-flex min-h-11 items-center gap-1.5 border-t border-white/10 pt-4 font-mono text-[10px] uppercase tracking-[.16em] text-neutral-500 transition-colors hover:text-neutral-300"
+            className="inline-flex min-h-11 items-center gap-1.5 border-t border-white/10 pt-4 font-mono text-xs text-neutral-500 transition-colors hover:text-neutral-300"
           >
-            <Tico pose="idle" width={34} motion="none" className="opacity-90" />
-            Powered by ANC Tickets — crea tu propio evento gratis
+            <Tido mood="atento" width={34} motion="none" className="opacity-90" />
+            Con TIDO Tickets. Crea tu evento gratis
           </Link>
         </div>
       </div>

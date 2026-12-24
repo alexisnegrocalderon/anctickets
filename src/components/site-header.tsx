@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
+import TidoLogo from "@/components/tido-logo";
 import { getVerifiedUser } from "@/lib/auth";
 
 const linkClass =
-  "inline-flex min-h-11 items-center transition-colors duration-200 hover:text-white active:text-[var(--anc-vermilion)]";
+  "inline-flex min-h-11 items-center transition-colors duration-200 hover:text-white active:text-[var(--anc-accent)]";
 
 export default async function SiteHeader() {
   const user = await getVerifiedUser();
@@ -13,16 +13,13 @@ export default async function SiteHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
         <Link
           href="/"
-          className="flex min-h-11 items-center gap-2 font-display text-xl uppercase text-white transition duration-100 active:scale-95"
-          aria-label="ANC Tickets, inicio"
+          className="flex min-h-11 items-center text-white transition duration-100 active:scale-95"
+          aria-label="TIDO Tickets, inicio"
         >
-          <Image src="/anc-mark.png" alt="" width={28} height={28} priority />
-          <span className="hidden min-[400px]:inline">
-            ANC <span className="text-[var(--anc-vermilion)]">Tickets</span>
-          </span>
+          <TidoLogo size={34} />
         </Link>
 
-        <nav className="flex items-center gap-x-4 font-mono text-xs font-semibold uppercase tracking-[.08em] text-neutral-300 sm:gap-x-6">
+        <nav className="flex items-center gap-x-4 font-mono text-sm font-semibold text-neutral-300 sm:gap-x-6">
           <Link href="/eventos" className={`${linkClass} hidden sm:inline-flex`}>
             Eventos
           </Link>
@@ -38,7 +35,7 @@ export default async function SiteHeader() {
           ) : (
             <Link
               href="/login"
-              className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[var(--anc-ink)] transition duration-100 hover:bg-neutral-200 active:scale-95"
+              className="inline-flex min-h-11 items-center rounded-[18px] bg-white px-5 text-[var(--anc-ink)] transition duration-100 hover:bg-neutral-200 active:scale-95"
             >
               Ya tengo cuenta
             </Link>
@@ -56,13 +53,10 @@ export function SiteHeaderFallback() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
         <Link
           href="/"
-          className="flex min-h-11 items-center gap-2 font-display text-xl uppercase text-white"
-          aria-label="ANC Tickets, inicio"
+          className="flex min-h-11 items-center text-white"
+          aria-label="TIDO Tickets, inicio"
         >
-          <Image src="/anc-mark.png" alt="" width={28} height={28} priority />
-          <span className="hidden min-[400px]:inline">
-            ANC <span className="text-[var(--anc-vermilion)]">Tickets</span>
-          </span>
+          <TidoLogo size={34} />
         </Link>
         <div className="min-h-11" aria-hidden="true" />
       </div>

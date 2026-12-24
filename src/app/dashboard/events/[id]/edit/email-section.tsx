@@ -45,7 +45,7 @@ function Group({ title, hint, children }: { title: string; hint?: string; childr
     <fieldset className="flex flex-col gap-4 border-t border-white/10 pt-5 first:border-t-0 first:pt-0">
       <legend className="sr-only">{title}</legend>
       <div>
-        <h3 className="text-xl uppercase text-white" aria-hidden="true">
+        <h3 className="text-xl text-white" aria-hidden="true">
           {title}
         </h3>
         {hint ? <p className="mt-1 text-sm text-neutral-400">{hint}</p> : null}
@@ -113,7 +113,7 @@ export default function EmailSection({
   const e = fieldErrors;
   return (
     <Card className="mb-6">
-      <h2 className="text-2xl uppercase text-white">Correo para tus compradores</h2>
+      <h2 className="text-2xl text-white">Correo para tus compradores</h2>
       <p className="mt-1 mb-5 text-sm text-neutral-400">
         Cada comprador recibe sus entradas con tu logo y tus colores. Aquí eliges los textos. Solo texto: no se
         permite HTML ni enlaces sueltos.

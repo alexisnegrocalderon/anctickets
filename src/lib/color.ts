@@ -1,5 +1,5 @@
 /**
- * ANC — utilidades de color para el branding personalizado por evento.
+ * TIDO — utilidades de color para el branding personalizado por evento.
  * Sin dependencias: solo lo necesario para validar un hex, calcular
  * contraste WCAG y derivar tonos claros/oscuros de un color de marca.
  */

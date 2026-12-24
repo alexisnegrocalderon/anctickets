@@ -217,18 +217,18 @@ describe("cabeceras", () => {
     const evil = `Fiesta "VIP" <ceo@banco.cl>\r\nBcc: x@y.cl: urgente`;
     const name = safeSenderName(evil);
     expect(name).not.toMatch(/["<>\r\n:@]/);
-    expect(name.endsWith(" vía ANC Tickets")).toBe(true);
+    expect(name.endsWith(" vía TIDO Tickets")).toBe(true);
     expect(Array.from(name).length).toBeLessThanOrEqual(60);
     expect(safeSenderName("A".repeat(200)).length).toBeLessThanOrEqual(60);
-    expect(safeSenderName("")).toBe("ANC Tickets");
-    expect(safeSenderName(null)).toBe("ANC Tickets");
+    expect(safeSenderName("")).toBe("TIDO Tickets");
+    expect(safeSenderName(null)).toBe("TIDO Tickets");
   });
   it("la dirección real sale de RESEND_FROM_EMAIL o del valor por defecto", () => {
     expect(senderAddress("ANC <tickets@ancdigital.cl>")).toBe("tickets@ancdigital.cl");
     expect(senderAddress("test@example.com")).toBe("test@example.com");
     expect(senderAddress("")).toBe("tickets@ancdigital.cl");
     expect(senderAddress("basura <<>>")).toBe("tickets@ancdigital.cl");
-    expect(buildFromHeader(`Evil" <hack@x.cl>`, "ANC <tickets@ancdigital.cl>")).toBe("Evil hackx.cl vía ANC Tickets <tickets@ancdigital.cl>");
+    expect(buildFromHeader(`Evil" <hack@x.cl>`, "ANC <tickets@ancdigital.cl>")).toBe("Evil hackx.cl vía TIDO Tickets <tickets@ancdigital.cl>");
     expect(fromHeaderForSender(`X"<a@b.cl>\nBcc: z`, "t@example.com")).not.toMatch(/[\r\n"]/);
   });
   it("el asunto es de una línea y solo usa el título", () => {
@@ -280,10 +280,10 @@ describe("color de acento", () => {
     expect(contrastRatio(p.btnBgDark, p.btnTextDark)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(p.inkLight, "#ffffff")).toBeGreaterThanOrEqual(4.5);
   });
-  it("acento nulo o inválido usa el de ANC", () => {
-    expect(buildPalette(null).accent).toBe("#ff206e");
-    expect(buildPalette("javascript:1").accent).toBe("#ff206e");
-    expect(buildPalette('#fff;"><script>').accent).toBe("#ff206e");
+  it("acento nulo o inválido usa el verde de TIDO", () => {
+    expect(buildPalette(null).accent).toBe("#8edb3c");
+    expect(buildPalette("javascript:1").accent).toBe("#8edb3c");
+    expect(buildPalette('#fff;"><script>').accent).toBe("#8edb3c");
   });
   it("un acento con intento de inyección nunca llega al HTML", () => {
     const r = renderTicketEmail(baseData({ theme: "custom", accentColor: '#ff0000;background:url(javascript:1)"' }));
@@ -322,9 +322,9 @@ describe("renderTicketEmail: ataques", () => {
     expect(r.html).not.toMatch(/<svg/i);
     expect(r.html).not.toMatch(/href="javascript:/i);
     expect(r.html).not.toMatch(/src="(?:javascript|data):/i);
-    // La única imagen permitida es el sello fijo de Tico (nuestra propia URL); ninguna imagen
+    // La única imagen permitida es el sello fijo de Tido (nuestra propia URL); ninguna imagen
     // puede venir de los campos que controla quien escribe.
-    const withoutSeal = r.html.replace(/<img src="[^"]*\/tico\/pulgar\.png"[^>]*>/g, "");
+    const withoutSeal = r.html.replace(/<img src="[^"]*\/tido\/feliz\.png"[^>]*>/g, "");
     expect(withoutSeal.match(/<img\b/g)?.length ?? 0).toBe(0);
     expect(r.html.match(/<img\b/g)?.length ?? 0).toBeLessThanOrEqual(1);
     expect(r.subject).not.toMatch(/[\r\n]/);
@@ -388,7 +388,7 @@ describe("renderTicketEmail: contenido", () => {
     expect(r.html).toContain(`${SITE}/mis-entradas`);
     expect(r.html).toContain(`${SITE}/api/qr/${QR}`);
     expect(r.html).toContain("Productora Demo");
-    expect(r.html).toContain("Entradas por ANC Tickets");
+    expect(r.html).toContain("Entradas por TIDO Tickets");
     expect(r.subject).toBe("Tus entradas para Noche Neón");
   });
   it("bloques completos, saludo con {nombre} y nota por tipo de entrada", () => {
@@ -462,7 +462,7 @@ describe("renderTicketEmail: contenido", () => {
   });
 });
 
-describe("avisos y correos de ANC", () => {
+describe("avisos y correos de TIDO", () => {
   it("aviso de venta: sin correo ni teléfono del comprador, solo nombre de pila", () => {
     const r = renderProducerSaleEmail({
       siteUrl: SITE,
@@ -483,7 +483,7 @@ describe("avisos y correos de ANC", () => {
     expect(r.html).toContain(`${SITE}/dashboard/events/evt-1/edit?tab=ventas`);
     expect(r.subject).toBe("Nueva venta: Noche Neón");
     expect(r.replyTo).toBeNull();
-    expect(r.senderName).toBe("ANC Tickets");
+    expect(r.senderName).toBe("TIDO Tickets");
   });
   it("resumen diario suma entradas y monto", () => {
     const r = renderProducerSummaryEmail({
@@ -531,16 +531,16 @@ describe("avisos y correos de ANC", () => {
   });
 });
 
-describe("Tico en los correos", () => {
-  it("el correo de la entrada lleva a Tico en el pie, con URL absoluta propia y texto alternativo", () => {
+describe("Tido en los correos", () => {
+  it("el correo de la entrada lleva a Tido en el pie, con URL absoluta propia y texto alternativo", () => {
     const r = renderTicketEmail(baseData());
-    const seal = r.html.match(/<img src="([^"]*\/tico\/pulgar\.png)"[^>]*>/);
-    expect(seal?.[1]).toBe(`${SITE}/tico/pulgar.png`);
-    expect(seal?.[0]).toMatch(/alt="Tico, de ANC Tickets"/);
+    const seal = r.html.match(/<img src="([^"]*\/tido\/feliz\.png)"[^>]*>/);
+    expect(seal?.[1]).toBe(`${SITE}/tido/feliz.png`);
+    expect(seal?.[0]).toMatch(/alt="Tido"/);
   });
 
-  it("solo hay una imagen de Tico en el correo", () => {
+  it("solo hay una imagen de Tido en el correo", () => {
     const r = renderTicketEmail(baseData());
-    expect(r.html.match(/\/tico\//g)?.length).toBe(1);
+    expect(r.html.match(/\/tido\//g)?.length).toBe(1);
   });
 });

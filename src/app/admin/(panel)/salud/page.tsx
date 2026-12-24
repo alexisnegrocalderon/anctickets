@@ -29,7 +29,7 @@ export default async function AdminHealthPage() {
 
   return (
     <div>
-      <h2 className="text-3xl uppercase leading-none text-white">Salud del sistema</h2>
+      <h2 className="text-3xl leading-none text-white">Salud del sistema</h2>
       <p className="mt-1.5 text-sm text-[var(--anc-muted-text)]">
         {alerts === 0 ? "Todo en orden." : `${alerts} ${alerts === 1 ? "indicador en alerta" : "indicadores en alerta"}.`} Se calcula al abrir
         esta pantalla.
@@ -44,7 +44,7 @@ export default async function AdminHealthPage() {
       <ul className="mt-5 grid gap-3 lg:grid-cols-2">
         <li className={`rounded-2xl border bg-[var(--anc-surface)] p-4 ${cronState.alerta ? "border-red-500/40" : "border-[var(--anc-border)]"}`}>
           <div className="flex items-start justify-between gap-3">
-            <h3 className="min-w-0 text-xl uppercase text-white">Tarea diaria</h3>
+            <h3 className="min-w-0 text-xl text-white">Tarea diaria</h3>
             <Light alert={cronState.alerta} />
           </div>
           <p className="mt-1 text-sm text-[var(--anc-muted-text)]">
@@ -65,7 +65,7 @@ export default async function AdminHealthPage() {
         {items.map((i) => (
           <li key={i.clave} className={`rounded-2xl border bg-[var(--anc-surface)] p-4 ${i.alerta ? "border-red-500/40" : "border-[var(--anc-border)]"}`}>
             <div className="flex items-start justify-between gap-3">
-              <h3 className="min-w-0 text-xl uppercase text-white">{i.titulo}</h3>
+              <h3 className="min-w-0 text-xl text-white">{i.titulo}</h3>
               <Light alert={i.alerta} />
             </div>
             <p className="mt-1 text-sm text-[var(--anc-muted-text)]">{i.significado}</p>

@@ -57,7 +57,7 @@ export default function AmbassadorFormFields() {
         <select
           name="scope"
           defaultValue="event"
-          className="w-full rounded-lg border border-white/15 bg-[#101010] px-3 py-2 text-sm text-[#f5f4f1] focus:border-[var(--anc-accent)] focus:outline-none"
+          className="w-full rounded-lg border border-white/15 bg-[var(--anc-surface)] px-3 py-2 text-sm text-[#f5f4f1] focus:border-[var(--anc-accent)] focus:outline-none"
         >
           <option value="event">Solo este evento</option>
           <option value="all">Todos mis eventos</option>

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ANC Tickets",
-    short_name: "ANC Tickets",
+    name: "TIDO Tickets",
+    short_name: "TIDO Tickets",
     description: "Crea tu evento, vende entradas y controla el acceso desde tu celular.",
     lang: "es-CL",
     id: "/dashboard/events",
@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#1d1d1d",
-    theme_color: "#1d1d1d",
+    background_color: "#1e1f1d",
+    theme_color: "#1e1f1d",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

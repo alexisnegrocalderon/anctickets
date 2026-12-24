@@ -34,7 +34,7 @@ export default function AdminHomeView({ now, summary, series, orgs, attention, l
   const attentionBody =
     attention.length === 0 ? (
       <p className="flex items-center gap-2 rounded-2xl bg-[var(--anc-fill)] px-3.5 py-3 text-sm font-semibold text-[var(--anc-ok)]">
-        <span className="h-2 w-2 shrink-0 rounded-full bg-[#34C759]" aria-hidden="true" />
+        <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--anc-ok)]" aria-hidden="true" />
         Todo en orden: ningún indicador en alerta.
       </p>
     ) : (
@@ -43,7 +43,7 @@ export default function AdminHomeView({ now, summary, series, orgs, attention, l
           <li key={a.clave}>
             <Link href="/admin/salud" className="flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-[var(--anc-bad-bg)] px-3.5 py-2.5 text-sm">
               <span className="flex min-w-0 items-center gap-2 font-semibold">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-[#FF3B30]" aria-hidden="true" />
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--anc-bad)]" aria-hidden="true" />
                 <span className="min-w-0 break-words">{a.titulo}</span>
               </span>
               <span className="shrink-0 font-semibold text-[var(--anc-bad)]">{a.detalle}</span>
@@ -57,7 +57,7 @@ export default function AdminHomeView({ now, summary, series, orgs, attention, l
     <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
       {periods.map(({ label, t }, i) => (
         <div key={label} className={`min-w-0 rounded-2xl px-3.5 py-3 ${i === 1 ? "lg-hl" : "bg-[var(--anc-fill)]"}`}>
-          <p className="truncate font-mono text-[10px] font-bold uppercase tracking-[.12em] text-[var(--anc-muted-text)]">{label}</p>
+          <p className="truncate font-mono text-xs font-bold text-[var(--anc-muted-text)]">{label}</p>
           <p className="mt-1 truncate text-[19px] font-bold tracking-[-0.03em] lg:text-2xl">{clp(t.total)}</p>
           <p className="mt-0.5 truncate text-[11.5px] text-[var(--anc-muted-text)]">
             Comisión <b className="text-[var(--anc-text)]">{clp(t.comision)}</b> · {int(t.entradas)} {t.entradas === 1 ? "entrada" : "entradas"}
@@ -110,7 +110,7 @@ export default function AdminHomeView({ now, summary, series, orgs, attention, l
     <div>
       <header className="pr-14 md:pr-0">
         <p className="text-[13px] font-medium text-[var(--anc-muted-text)]">{todayLabel(now)} · Administración</p>
-        <h1 className="mt-0.5 text-[clamp(1.75rem,7vw,2.25rem)] leading-[1.05]">ANC Tickets</h1>
+        <h1 className="mt-0.5 text-[clamp(1.75rem,7vw,2.25rem)] leading-[1.05]">TIDO Tickets</h1>
       </header>
 
       {loadError ? (
@@ -121,10 +121,10 @@ export default function AdminHomeView({ now, summary, series, orgs, attention, l
 
       <div className="mt-3.5 grid gap-3 lg:grid-cols-[1.45fr_repeat(4,1fr)] lg:gap-3.5">
         <section className="lg relative overflow-hidden rounded-[24px] px-5 py-3.5 lg:flex lg:flex-col lg:justify-center lg:py-5" aria-label="Cobrado en los últimos 7 días">
-          <p className="font-mono text-[10.5px] font-bold uppercase tracking-[.12em] text-[var(--anc-at)]">Cobrado últimos 7 días</p>
+          <p className="font-mono text-[10.5px] font-bold text-[var(--anc-at)]">Cobrado últimos 7 días</p>
           <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.04em]">{clp(summary.last7.total)}</p>
           <p className="mt-2 text-[12.5px] font-semibold text-[var(--anc-muted-text)]">
-            Comisión ANC <b className="text-[var(--anc-text)]">{clp(summary.last7.comision)}</b> · {int(summary.last7.entradas)} entradas
+            Comisión TIDO <b className="text-[var(--anc-text)]">{clp(summary.last7.comision)}</b> · {int(summary.last7.entradas)} entradas
           </p>
           <Spark values={week.map((p) => p.total)} />
         </section>
@@ -168,7 +168,7 @@ function Spark({ values }: { values: number[] }) {
       {values.map((v, i) => (
         <span
           key={i}
-          className={`w-[8px] rounded-[4px] bg-[var(--anc-vermilion)] ${i === values.length - 1 ? "" : "opacity-35"}`}
+          className={`w-[8px] rounded-[4px] bg-[var(--anc-accent)] ${i === values.length - 1 ? "" : "opacity-35"}`}
           style={{ height: `${Math.max(12, (v / max) * 100)}%` }}
         />
       ))}
@@ -198,7 +198,7 @@ function QuickAction({
     >
       <span
         className={`absolute left-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-[11px] lg:left-4 lg:top-4 lg:h-[52px] lg:w-[52px] lg:rounded-2xl ${
-          primary ? "anc-fab anc-on-dark text-white" : "border border-[var(--anc-border)] bg-[var(--anc-fill)] text-[var(--anc-vermilion)]"
+          primary ? "anc-fab anc-on-dark text-white" : "border border-[var(--anc-border)] bg-[var(--anc-fill)] text-[var(--anc-accent)]"
         }`}
       >
         {icon}
@@ -206,7 +206,7 @@ function QuickAction({
       {badge > 0 ? (
         <span
           aria-label={`${badge} ${badge === 1 ? "alerta" : "alertas"}`}
-          className="anc-on-dark absolute right-2.5 top-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#FF3B30] px-1 text-[10.5px] font-extrabold text-white lg:right-4 lg:top-4"
+          className="anc-on-dark absolute right-2.5 top-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--anc-bad)] px-1 text-[10.5px] font-extrabold text-white lg:right-4 lg:top-4"
         >
           {badge}
         </span>

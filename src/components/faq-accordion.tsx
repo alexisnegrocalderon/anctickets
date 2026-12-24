@@ -22,7 +22,7 @@ export default function FaqAccordion() {
               <span className="text-lg font-bold text-white sm:text-xl">{item.q}</span>
               <span
                 aria-hidden="true"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 text-lg text-[var(--anc-vermilion)] transition-transform duration-200"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 text-lg text-[var(--anc-accent)] transition-transform duration-200"
                 style={{ transform: isOpen ? "rotate(45deg)" : "none" }}
               >
                 +

@@ -1,5 +1,5 @@
 /**
- * ANC — iPhone 3D hecho solo con CSS (perspective + transforms, sin Three.js).
+ * TIDO — iPhone 3D hecho solo con CSS (perspective + transforms, sin Three.js).
  * El cuerpo es una pila de láminas con translateZ para dar grosor; la pantalla
  * es un contenedor de tamaño propio: todo lo de adentro se mide en cqw, así el
  * mismo mockup sirve de 190px a 300px de ancho.

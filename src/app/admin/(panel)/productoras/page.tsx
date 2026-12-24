@@ -91,10 +91,10 @@ export default async function AdminOrganizersPage({
           cleanPath="/admin/productoras"
         />
       ) : null}
-      <h2 className="text-3xl uppercase leading-none text-white">Productoras</h2>
+      <h2 className="text-3xl leading-none text-white">Productoras</h2>
       <p className="mt-1.5 text-sm text-[var(--anc-muted-text)]">
         {int(rows.length)} de {int(all.length)} {all.length === 1 ? "productora" : "productoras"}. Ventas = lo que recibe la
-        productora; comisión = lo que le queda a ANC.
+        productora; comisión = lo que le queda a TIDO.
       </p>
 
       {orgs.error ? (
@@ -119,7 +119,7 @@ export default async function AdminOrganizersPage({
         />
         <button
           type="submit"
-          className="min-h-11 shrink-0 rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-[var(--anc-accent-light)] hover:text-[var(--anc-accent-light)]"
+          className="min-h-11 shrink-0 rounded-[18px] border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-[var(--anc-accent-light)] hover:text-[var(--anc-accent-light)]"
         >
           Buscar
         </button>
@@ -136,7 +136,7 @@ export default async function AdminOrganizersPage({
       </div>
       <div className="-mx-4 mt-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
         <div className="flex items-center gap-2" role="group" aria-label="Ordenar">
-          <span className="shrink-0 font-mono text-[10px] font-bold uppercase tracking-[.16em] text-[var(--anc-muted-text)]">Orden</span>
+          <span className="shrink-0 font-mono text-xs font-bold text-[var(--anc-muted-text)]">Orden</span>
           {ORGANIZER_ORDERS.map((o) => (
             <Chip key={o.value} to={href(q, filter, o.value)} active={order === o.value}>
               {o.label}
@@ -188,13 +188,13 @@ export default async function AdminOrganizersPage({
           <div className="mt-5 hidden overflow-hidden rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] md:block">
             <table className="w-full table-fixed text-left text-sm">
               <caption className="sr-only">Productoras</caption>
-              <thead className="border-b border-white/10 font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">
+              <thead className="border-b border-white/10 font-mono text-xs text-[var(--anc-muted-text)]">
                 <tr>
                   <th scope="col" className="w-[34%] px-4 py-3 font-bold">Productora</th>
                   <th scope="col" className="w-[17%] px-3 py-3 font-bold">Estado</th>
                   <th scope="col" className="w-[9%] px-3 py-3 text-right font-bold">Eventos</th>
                   <th scope="col" className="w-[13%] px-3 py-3 text-right font-bold">Ventas</th>
-                  <th scope="col" className="w-[13%] px-3 py-3 text-right font-bold">Comisión ANC</th>
+                  <th scope="col" className="w-[13%] px-3 py-3 text-right font-bold">Comisión TIDO</th>
                   <th scope="col" className="w-[14%] px-4 py-3 text-right font-bold">Último acceso</th>
                 </tr>
               </thead>

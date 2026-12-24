@@ -1,14 +1,10 @@
 /**
- * /productores — portada para productoras (antes vivía en `/`; ahora la raíz
- * muestra las puertas). Contenido y animación sin cambios.
- *
- * ANC Tickets — portada de una app instalable: video de fondo en el hero con el
- * titular encima, cinta de funciones, beneficios y una escena sticky donde un
- * celular fijo cambia de pantalla entre las 4 funciones, precio y preguntas. Estilo
- * cristal sobre fondo oscuro; el único color de acción es el vermilion. Sin
- * cifras ni logos inventados: los datos del celular son de un evento de ejemplo.
+ * /productores: portada para productoras (la raíz muestra las puertas). Primero las
+ * entradas y la barra juntas, después las funciones, el precio y las preguntas.
+ * Sin cifras ni logos inventados: los datos de los celulares son de un evento de
+ * ejemplo y la pantalla de la máquina es la app real. Lo que aún no se puede usar
+ * dice "Muy pronto".
  */
-import Image from "next/image";
 import Link from "next/link";
 import BenefitCards from "@/components/benefit-cards";
 import EventCarousel from "@/components/event-carousel";
@@ -21,12 +17,17 @@ import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 import ImmersiveFx from "@/components/immersive-fx";
 import InstallBar from "@/components/install-bar";
 import { InstallAppButton } from "@/components/pwa/install-app-button";
+import LiveSalesScreen from "@/components/phone/live-sales";
+import Phone from "@/components/phone/phone";
+import Till from "@/components/phone/till";
+import ProductFamily from "@/components/product-family";
 import RevealHeading from "@/components/reveal-heading";
 import ScrollReveal from "@/components/scroll-reveal";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import SideSwitch from "@/components/doors/side-switch";
-import Tico from "@/components/tico";
+import Tido from "@/components/tido";
+import TidoLogo from "@/components/tido-logo";
 import JsonLd from "@/components/json-ld";
 import { FAQS } from "@/lib/faqs";
 import { SEO_PAGES } from "@/lib/seo-pages";
@@ -38,9 +39,9 @@ import "../panel-theme.css";
 import "../public-liquid.css";
 
 export const metadata: Metadata = {
-  title: "Ticketera gratis con QR y control de acceso para productoras | ANC Tickets",
+  title: "TIDO Tickets: vende entradas con QR, gratis para productoras",
   description:
-    "Vende entradas con código QR, controla la puerta con el celular de tu staff y cobra directo en tu Mercado Pago. Publicar tu evento en ANC Tickets es gratis.",
+    "Vende entradas con código QR, controla la puerta con el celular de tu staff y cobra directo en tu Mercado Pago. Publicar tu evento en TIDO Tickets es gratis.",
   alternates: { canonical: "/productores" },
 };
 
@@ -53,6 +54,7 @@ export default async function ProductoresPage() {
       .from("events")
       .select("*")
       .eq("status", "published")
+      .gte("event_date", new Date().toISOString())
       .order("event_date", { ascending: true })
       .returns<Event[]>(),
     supabase.auth.getUser(),
@@ -83,15 +85,15 @@ export default async function ProductoresPage() {
           <Link
             href="/"
             className={`${hasChosenSide ? "hidden md:flex" : "flex"} min-h-11 items-center gap-2`}
-            aria-label="ANC Tickets, inicio"
+            aria-label="TIDO Tickets, inicio"
           >
-            <Image src="/anc-mark.png" alt="" width={26} height={26} priority />
-            <span className="font-display text-lg text-white sm:text-xl">ANC Tickets</span>
+            <TidoLogo size={34} className="text-white" />
           </Link>
           {hasChosenSide ? <SideSwitch /> : null}
         </div>
 
-        <nav className="hidden items-center gap-7 font-mono text-xs font-bold uppercase tracking-[.14em] text-white/70 md:flex">
+        <nav className="hidden items-center gap-7 text-sm font-semibold text-white/70 md:flex">
+          <a href="#productos" className="transition-colors hover:text-white">Productos</a>
           <a href="#crear" className="transition-colors hover:text-white">Cómo funciona</a>
           <a href="#reparto" className="transition-colors hover:text-white">Precio</a>
           <a href="#preguntas" className="transition-colors hover:text-white">Preguntas</a>
@@ -102,43 +104,45 @@ export default async function ProductoresPage() {
         </Link>
       </header>
 
-      {/* ---------------- HERO: video de fondo; texto abajo en celular, centrado en escritorio ---------------- */}
-      <section id="hero" className="hero relative isolate flex min-h-[78svh] flex-col justify-end overflow-hidden lg:min-h-[88svh] lg:justify-center">
-
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-5 pt-24 sm:px-8 md:pb-8 md:pt-32 lg:px-12 lg:pb-24 lg:pt-28">
-          <div className="mb-3 flex items-center gap-2 sm:mb-4">
-            <Tico pose="saluda" width={64} priority />
-            <p className="glass rounded-2xl px-3.5 py-2 text-sm font-semibold text-white" style={{ ["--gr" as string]: "16px" }}>
-              ¡Hola! Soy Tico. Te ayudo a publicar.
-            </p>
+      {/* ---------------- HERO: las entradas y la barra, juntas ---------------- */}
+      <section id="hero" className="hero relative isolate overflow-hidden">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-4 px-4 pb-6 pt-24 sm:px-8 md:pt-28 lg:min-h-[88svh] lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:px-12 lg:pb-16">
+          <div className="duo lg:order-2">
+            <Phone mode="hero" label="Celular con las ventas de entradas de un evento de ejemplo">
+              <LiveSalesScreen variant="full" />
+            </Phone>
+            <Till label="Máquina de cobro con TIDO POS: un pedido de dos mojitos y un gin tonic, y el voucher impreso" />
           </div>
-          <h1 className="max-w-4xl text-[clamp(1.95rem,9vw,5.6rem)] lg:text-[4.6rem] xl:text-[5rem] 2xl:text-[5.6rem] uppercase leading-[1.02] text-white">
-            Todo tu evento en{" "}
-            <br className="hidden lg:block" />
-            <span className="text-[var(--anc-vermilion)]">la palma de tu mano</span>
-          </h1>
-          <p className="mt-3 max-w-[52ch] text-[0.95rem] leading-6 text-white/95 sm:mt-4 sm:text-lg sm:leading-7">
-            <span className="sm:hidden">Webapp instalable: vende entradas, mira las ventas en vivo y cobra en tu Mercado Pago.</span>
-            <span className="hidden sm:inline">
-              Webapp que se instala en tu celular: vende entradas, mira las ventas en vivo, controla
-              la puerta y cobra directo en tu Mercado Pago.
-            </span>
-          </p>
 
-          <div id="hero-cta" className="mt-4 flex w-full max-w-sm scroll-mt-24 flex-col gap-2.5 sm:mt-6 sm:max-w-xl sm:flex-row sm:gap-3">
-            <InstallAppButton variant="glass" className="w-full sm:flex-1" />
-            <div className="w-full sm:flex-1">
-              <HeroSignup compact loggedIn={loggedIn} variant="ghost" />
+          <div>
+            <div className="mb-3 flex items-center gap-2.5 sm:mb-4">
+              <Tido mood="guino" width={58} />
+              <p className="glass rounded-2xl px-3.5 py-2 text-sm font-semibold text-white" style={{ ["--gr" as string]: "16px" }}>
+                Soy Tido. Te acompaño en toda la fiesta.
+              </p>
             </div>
+            <h1 className="text-white">
+              Vende la entrada. <span className="block text-[var(--anc-accent)]">Cobra la barra.</span>
+            </h1>
+            <p className="mt-3 max-w-[46ch] text-base leading-7 text-white/85 sm:mt-4 sm:text-lg">
+              Entradas con QR, control en la puerta y el dinero directo en tu Mercado Pago. Y muy pronto, la caja y el
+              stock de tu barra en la misma cuenta.
+            </p>
+
+            <div id="hero-cta" className="mt-5 flex w-full max-w-sm scroll-mt-24 flex-col gap-3 sm:mt-6 sm:max-w-xl sm:flex-row">
+              <div className="w-full sm:flex-1">
+                <HeroSignup compact loggedIn={loggedIn} />
+              </div>
+              <InstallAppButton variant="soft" className="w-full sm:flex-1" />
+            </div>
+            <p className="mt-3 text-sm text-white/70">Publicar es gratis. Entras con Google, sin tarjeta de crédito.</p>
           </div>
-          <p className="mt-3 hidden text-sm text-white/70 md:block">
-            Publicar es gratis. Entras con tu cuenta de Google, sin tarjeta de crédito.
-          </p>
         </div>
       </section>
 
       <FeatureMarquee />
       <BenefitCards />
+      <ProductFamily />
 
       {/* ---------------- FUNCIONES: celular sticky ---------------- */}
       <FeatureStage />
@@ -146,11 +150,11 @@ export default async function ProductoresPage() {
       {/* ---------------- REPARTO / PRECIO ---------------- */}
       <section id="reparto" className="relative z-[1] px-4 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-24">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="font-mono text-xs font-black uppercase tracking-[.2em] text-[var(--anc-vermilion)]">
+          <p className="font-mono text-xs font-black text-[var(--anc-accent)]">
             Precio, sin letra chica
           </p>
           <RevealHeading
-            className="mt-3 text-[clamp(2.4rem,6vw,4.2rem)] uppercase leading-[.98] text-white"
+            className="mt-3 text-[clamp(2.4rem,6vw,4.2rem)] leading-[.98] text-white"
             parts={[{ t: "Así se reparte cada entrada que vendes." }]}
           />
           <p className="mx-auto mt-5 max-w-[56ch] text-base leading-7 text-[var(--anc-muted-text)]">
@@ -168,8 +172,8 @@ export default async function ProductoresPage() {
         <section className="relative z-[1] py-10 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-8 lg:px-12">
             <RevealHeading
-              className="text-[clamp(2.4rem,6vw,4.2rem)] uppercase leading-[.98] text-white"
-              parts={[{ t: "Fechas publicadas con ANC." }]}
+              className="text-[clamp(2.4rem,6vw,4.2rem)] leading-[.98] text-white"
+              parts={[{ t: "Fechas publicadas con TIDO." }]}
             />
           </div>
           <div className="mt-8 pl-4 sm:pl-8 lg:pl-12">
@@ -182,13 +186,13 @@ export default async function ProductoresPage() {
       <section id="preguntas" className="relative z-[1] px-4 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-24">
         <div className="mx-auto max-w-3xl">
           <div className="flex items-end justify-between gap-3">
-            <p className="font-mono text-xs font-black uppercase tracking-[.2em] text-[var(--anc-vermilion)]">
+            <p className="font-mono text-xs font-black text-[var(--anc-accent)]">
               Preguntas frecuentes
             </p>
-            <Tico pose="lentes" width={84} className="-mb-1" />
+            <Tido mood="piensa" width={84} className="-mb-1" />
           </div>
           <RevealHeading
-            className="mt-3 text-[clamp(2.4rem,6vw,4.2rem)] uppercase leading-[.98] text-white"
+            className="mt-3 text-[clamp(2.4rem,6vw,4.2rem)] leading-[.98] text-white"
             parts={[{ t: "Lo que preguntan antes de publicar." }]}
           />
           <div className="mt-8">
@@ -200,38 +204,38 @@ export default async function ProductoresPage() {
       {/* ---------------- CIERRE ---------------- */}
       <section id="cierre" className="relative z-[1] px-4 pb-10 sm:px-8 sm:pb-14 lg:px-12 lg:pb-24">
         <div className="mx-auto -mb-6 flex max-w-5xl justify-center sm:-mb-8">
-          <Tico pose="celebra" width={150} className="relative z-[2]" />
+          <Tido mood="feliz" width={150} className="relative z-[2]" />
         </div>
         <div className="reveal glass relative mx-auto max-w-5xl px-6 py-10 text-center sm:px-16 sm:py-20" style={{ ["--gr" as string]: "32px" }} data-glow>
           <RevealHeading
-            className="text-[clamp(2.8rem,8vw,5.5rem)] uppercase leading-[.95] text-white"
-            parts={[{ t: "Instala ANC Tickets y publica hoy." }]}
+            className="text-[clamp(2.8rem,8vw,5.5rem)] leading-[.95] text-white"
+            parts={[{ t: "Publica tu evento hoy." }]}
           />
           <div className="mx-auto mt-9 flex max-w-sm flex-col gap-3">
-            <InstallAppButton variant="glass" className="w-full" />
-            <HeroSignup compact loggedIn={loggedIn} variant="ghost" />
+            <HeroSignup compact loggedIn={loggedIn} />
+            <InstallAppButton variant="soft" className="w-full" />
           </div>
         </div>
       </section>
 
       <footer className="relative z-[1] px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 border-t border-[var(--anc-border)] pt-8 text-sm text-[var(--anc-muted-text)] sm:flex-row sm:items-center sm:justify-between">
-          <p>ANC Tickets · Chile</p>
+          <p>TIDO Tickets · Chile</p>
           <nav className="flex flex-wrap gap-x-5">
             {SEO_PAGES.map((p) => (
               <Link key={p.path} href={p.path} className="inline-flex min-h-11 items-center hover:text-white">
                 {p.label}
               </Link>
             ))}
-            <Link href="/privacidad" className="inline-flex min-h-11 items-center underline decoration-[var(--anc-vermilion)] decoration-2 underline-offset-4 hover:text-white">
+            <Link href="/privacidad" className="inline-flex min-h-11 items-center underline decoration-[var(--anc-accent)] decoration-2 underline-offset-4 hover:text-white">
               Privacidad
             </Link>
-            <Link href="/terminos" className="inline-flex min-h-11 items-center underline decoration-[var(--anc-vermilion)] decoration-2 underline-offset-4 hover:text-white">
+            <Link href="/terminos" className="inline-flex min-h-11 items-center underline decoration-[var(--anc-accent)] decoration-2 underline-offset-4 hover:text-white">
               Términos
             </Link>
           </nav>
           <p className="max-w-md text-xs leading-5 sm:text-right">
-            ANC no cobra comisión de plataforma al organizador. El comprador paga un cargo por
+            TIDO no cobra comisión de plataforma al organizador. El comprador paga un cargo por
             servicio del 10%, del que se descuenta el procesamiento de Mercado Pago.
           </p>
         </div>

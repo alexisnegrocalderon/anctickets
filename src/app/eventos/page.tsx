@@ -17,8 +17,8 @@ import { readCheckoutModes } from "@/lib/checkout-mode";
 import "../public-liquid.css";
 
 export const metadata: Metadata = {
-  title: "Próximos eventos — ANC Tickets",
-  description: "La cartelera de ANC Tickets: los próximos eventos, con cuenta regresiva y entradas en dos toques.",
+  title: "Próximos eventos | TIDO Tickets",
+  description: "La cartelera de TIDO Tickets: los próximos eventos, con cuenta regresiva y entradas en dos toques.",
   alternates: { canonical: "/eventos" },
 };
 

@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import "./skeleton.css";
 import "./nav-feedback.css";
-import Tico from "@/components/tico";
+import Tido from "@/components/tido";
 
 /**
  * Esqueletos de carga del panel y de Mis entradas. Replican el layout de cada
@@ -20,7 +20,7 @@ function Busy({ label, className = "", children }: { label: string; className?: 
       <span className="sr-only">{label}</span>
       {children}
       <div className="pointer-events-none fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-4 z-10 md:bottom-6" aria-hidden="true">
-        <Tico pose="idle" width={56} />
+        <Tido mood="atento" width={56} />
       </div>
     </div>
   );
@@ -100,7 +100,7 @@ export function EntradasSkeleton() {
         className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-[var(--anc-border)] bg-[var(--anc-surface)] p-1"
         aria-hidden="true"
       >
-        <Bone className="h-11 rounded-full bg-[var(--anc-vermilion)]/20" />
+        <Bone className="h-11 rounded-full bg-[var(--anc-accent)]/20" />
         <Bone className="h-11 rounded-full bg-transparent" />
       </div>
       <EntradasListSkeleton />
@@ -215,7 +215,7 @@ export function MisEntradasSkeleton() {
                 <Bone className="h-[26px] w-28 rounded-full" />
               </div>
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-white/10 bg-[#0d0d0d] p-4">
+                <div className="rounded-xl border border-white/10 bg-[var(--anc-surface)] p-4">
                   <Bone className="mx-auto h-5 w-24" />
                   <Bone className="mx-auto mt-3 h-[196px] w-[196px] rounded-lg" />
                   <Bone className="mx-auto mt-3 h-4 w-16" />

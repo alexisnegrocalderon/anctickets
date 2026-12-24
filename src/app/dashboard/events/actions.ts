@@ -396,7 +396,7 @@ async function saveTicketNote(
   const { error } = await supabase.from("ticket_types").update({ email_note: note.value }).eq("id", ticketTypeId).eq("event_id", eventId);
   if (!error) return null;
   const missing = error.code === "42703" || /email_note|schema cache/i.test(error.message);
-  if (missing) return note.value ? "La tanda se guardó, pero el mensaje del correo aún no está disponible. Avísale a ANC." : null;
+  if (missing) return note.value ? "La tanda se guardó, pero el mensaje del correo aún no está disponible. Avísale a TIDO." : null;
   return "La tanda se guardó, pero no pudimos guardar el mensaje del correo.";
 }
 

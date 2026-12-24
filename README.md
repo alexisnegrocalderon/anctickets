@@ -1,13 +1,14 @@
-# ANC Tickets
+# TIDO Tickets
 
-Ticketera express de **ANC** (sitio oficial [ancdigital.cl](https://ancdigital.cl)).
+La ticketera de **TIDO**, de [ANC Digital](https://ancdigital.cl). Antes se llamaba ANC Tickets. TIDO junta cuatro productos:
+Tickets (este repositorio), POS, Stock y Control (la caja dentro de la máquina, en `anc-smart-app-point`).
 
 El comprador paga el valor de la entrada más un cargo de servicio del 10%
 (calculado sobre el total que paga). El organizador recibe el 100% del valor
 de su entrada directo en su cuenta de Mercado Pago, sin pagar nada por usar
 el sistema. Del cargo de servicio, Mercado Pago se queda con ~3,8% del total
 (su comisión de procesamiento en pago único con tarjeta, incluyendo IVA) y
-ANC Tickets con la diferencia, ~6,2% del total (ver `src/lib/fees.ts`). El
+TIDO con la diferencia, ~6,2% del total (ver `src/lib/fees.ts`). El
 checkout solo admite pago único (sin cuotas): con cuotas la comisión real de
 Mercado Pago supera el cargo de servicio del 10%, lo que impediría
 garantizar que el organizador reciba el 100% de su entrada.
@@ -20,6 +21,19 @@ garantizar que el organizador reciba el 100% de su entrada.
 - **Resend**: envío de emails de confirmación con QR
 - **qrcode** / **html5-qrcode**: generación y lectura de códigos QR
 - Deploy pensado para **Vercel**
+
+## Pasar a tido.cl
+
+El sitio cambia de dirección con una variable. Hacerlo en este orden, o el ingreso y los pagos nuevos fallan:
+
+1. Agregar `tido.cl` y `www.tido.cl` al proyecto en Vercel y apuntar el DNS en NIC Chile.
+2. Supabase, **Authentication → URL Configuration**: agregar `https://tido.cl/auth/callback` (sin borrar la anterior).
+3. Mercado Pago, en la aplicación: agregar la Redirect URI `https://tido.cl/api/mercadopago/oauth/callback`.
+4. Resend: verificar `tido.cl` si los correos van a salir desde ahí, y cambiar `RESEND_FROM_EMAIL`.
+5. Vercel: `NEXT_PUBLIC_SITE_URL=https://tido.cl` en producción y volver a publicar.
+6. **No quitar** `tickets.ancdigital.cl` del proyecto: redirige sola a la nueva (ver `next.config.ts`) y ahí siguen llegando
+   los avisos de Mercado Pago de las compras anteriores.
+7. Google Search Console: agregar `tido.cl` y avisar el cambio de dirección.
 
 ## Requisitos previos (cuentas y credenciales externas)
 
@@ -59,7 +73,7 @@ Antes de correr el proyecto necesitas crear y configurar:
 4. Copia `Client ID` y `Client Secret` a `.env.local`
    (`MP_APP_CLIENT_ID`, `MP_APP_CLIENT_SECRET`).
 5. `MP_ANC_ACCESS_TOKEN` es el access token de **tu** cuenta de Mercado Pago
-   (la de ANC, dueña de la aplicación). Es solo un **respaldo**: en un
+   (la dueña de la aplicación). Es solo un **respaldo**: en un
    marketplace el pago vive en la cuenta del vendedor (el productor), así que
    el webhook consulta cada pago con el token OAuth del productor
    (identificado por el `user_id` de la notificación).

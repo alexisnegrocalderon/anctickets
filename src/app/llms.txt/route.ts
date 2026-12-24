@@ -6,10 +6,10 @@ export const dynamic = "force-static";
 
 /**
  * /llms.txt: una ficha en texto simple para asistentes de IA (ChatGPT, Perplexity, Gemini…).
- * Dice qué es ANC Tickets, cuánto cuesta y dónde está cada cosa, sin adornos.
+ * Dice qué es TIDO Tickets, cuánto cuesta y dónde está cada cosa, sin adornos.
  */
 export function GET() {
-  const body = `# ANC Tickets
+  const body = `# TIDO Tickets
 
 > Ticketera para productoras de eventos en Chile. Publicas tu evento gratis, vendes entradas con código QR, controlas la puerta escaneando desde el celular de tu staff y cobras directo en tu cuenta de Mercado Pago.
 

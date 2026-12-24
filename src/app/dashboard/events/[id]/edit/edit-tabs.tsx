@@ -67,7 +67,7 @@ export default function EditTabs({ tabs, initialTab }: { tabs: EditTab[]; initia
                 {tab.label}
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-3 bottom-0 h-0.5 origin-left rounded-full bg-[var(--anc-vermilion)] transition-transform duration-300 [transition-timing-function:var(--ease-out)]"
+                  className="absolute inset-x-3 bottom-0 h-0.5 origin-left rounded-full bg-[var(--anc-accent)] transition-transform duration-300 [transition-timing-function:var(--ease-out)]"
                   style={{ transform: selected ? "scaleX(1)" : "scaleX(0)" }}
                 />
               </button>

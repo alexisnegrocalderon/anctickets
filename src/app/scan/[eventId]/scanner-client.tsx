@@ -574,8 +574,8 @@ export default function ScannerClient({
   const listAge = listMeta ? minutesAgo(listMeta.fetchedAt, Math.max(now, listMeta.fetchedAt)) : 0;
 
   return (
-    <div className="anc-scan flex min-h-dvh flex-col bg-[#090909] text-[#f5f4f1]">
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#090909]/95 pb-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur">
+    <div className="anc-scan flex min-h-dvh flex-col bg-[var(--anc-bg)] text-[#f5f4f1]">
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-[var(--anc-bg)]/95 pb-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <Link href={backHref} className="text-xs text-neutral-500 hover:text-neutral-300">
@@ -584,7 +584,7 @@ export default function ScannerClient({
             <p className="truncate text-sm font-bold">{eventTitle}</p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="font-mono text-[10px] uppercase tracking-[.16em] text-neutral-500">Ingresados</p>
+            <p className="font-mono text-xs text-neutral-500">Ingresados</p>
             <p className="text-2xl font-black leading-none" aria-live="polite">
               {counts.checkedIn}
               <span className="text-base font-semibold text-neutral-500"> / {counts.total}</span>
@@ -619,7 +619,7 @@ export default function ScannerClient({
           <button
             type="button"
             onClick={start}
-            className="rounded-2xl bg-[var(--anc-accent)] px-6 py-10 text-xl font-black uppercase tracking-wide text-[#120d1b] active:scale-[.99]"
+            className="rounded-2xl bg-[var(--anc-accent)] px-6 py-10 text-xl font-black text-[#120d1b] active:scale-[.99]"
           >
             Activar cámara y escanear
           </button>
@@ -630,7 +630,7 @@ export default function ScannerClient({
         )}
         {cameraError ? <p className="text-sm text-red-400">{cameraError}</p> : null}
 
-        <section className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#101010] px-4 py-3">
+        <section className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[var(--anc-surface)] px-4 py-3">
           <div className="min-w-0 text-sm">
             {listState === "loading" ? (
               <p className="text-neutral-300">Descargando lista…</p>
@@ -709,7 +709,7 @@ export default function ScannerClient({
           aria-live="assertive"
         >
           {banner.offline ? (
-            <span className="rounded-full bg-black/30 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-[.16em]">
+            <span className="rounded-full bg-black/30 px-4 py-1.5 font-mono text-xs font-bold">
               Sin conexión
             </span>
           ) : null}
@@ -725,7 +725,7 @@ export default function ScannerClient({
             </span>
           ) : null}
           {banner.warning ? (
-            <span className="rounded-2xl bg-amber-400 px-5 py-3 text-xl font-black uppercase text-black sm:text-3xl">{banner.warning}</span>
+            <span className="rounded-2xl bg-amber-400 px-5 py-3 text-xl font-black text-black sm:text-3xl">{banner.warning}</span>
           ) : null}
           {banner.document ? (
             <span className="text-sm font-semibold opacity-80">Compara con el carné o pasaporte</span>
@@ -779,7 +779,7 @@ function ManualSearch({
   }, [query, eventId, online]);
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#101010] p-4">
+    <section className="rounded-2xl border border-white/10 bg-[var(--anc-surface)] p-4">
       <h2 className="text-sm font-bold">Búsqueda manual</h2>
       <p className="mb-3 text-xs text-neutral-500">Por nombre, RUT o pasaporte, correo o código de la entrada.</p>
       <input

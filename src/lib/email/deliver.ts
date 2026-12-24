@@ -375,7 +375,7 @@ export async function sendEventNotice(
     .eq("id", event.organizer_id)
     .maybeSingle();
   if ((profile as { suspended_at?: string | null } | null)?.suspended_at) {
-    return { ok: false, error: "Tu cuenta está suspendida. Contacta a ANC." };
+    return { ok: false, error: "Tu cuenta está suspendida. Contacta a TIDO." };
   }
 
   const { data: past, error: pastError } = await admin

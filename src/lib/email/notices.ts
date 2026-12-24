@@ -1,25 +1,25 @@
 /**
- * Correos de plantilla FIJA de ANC: aviso de venta a la productora, resumen
+ * Correos de plantilla FIJA de TIDO: aviso de venta a la productora, resumen
  * diario y aviso de cambio o cancelación a los compradores. La única parte
  * escrita por una persona es el mensaje del aviso (solo texto, sin enlaces).
  */
 import { escapeHtml as esc } from "@/lib/html";
 import { formatEventWhen } from "@/lib/event-date";
 import type { EventTheme } from "@/lib/database.types";
-import { buildPalette, LIGHT, resolveAccent } from "./color";
-import { BAND, FONT, button, emailShell, h1, infoRow, kicker, money, para, row, softBox, ticoSeal } from "./layout";
+import { buildPalette, DEFAULT_ACCENT, LIGHT, resolveAccent } from "./color";
+import { BAND, FONT, button, emailShell, h1, infoRow, kicker, money, para, row, softBox, tidoSeal } from "./layout";
 import { EMAIL_LIMITS, firstNameOf, safeSenderName, safeSubject, sanitizeText, textToHtml, validateContactEmail } from "./sanitize";
 import type { RenderedEmail } from "./template";
 
-const ANC_PALETTE = () => buildPalette("#ff206e");
+const TIDO_PALETTE = () => buildPalette(DEFAULT_ACCENT);
 
-function ancHeader(p: ReturnType<typeof buildPalette>): string {
-  return `<tr><td class="em-pad" bgcolor="${BAND}" style="background:${BAND};padding:18px 28px;"><span style="font-family:${FONT};font-size:18px;font-weight:800;letter-spacing:.5px;color:#ffffff;">ANC Tickets</span></td></tr>
+function tidoHeader(p: ReturnType<typeof buildPalette>): string {
+  return `<tr><td class="em-pad" bgcolor="${BAND}" style="background:${BAND};padding:18px 28px;"><span style="font-family:${FONT};font-size:18px;font-weight:800;letter-spacing:.5px;color:#ffffff;">TIDO Tickets</span></td></tr>
 <tr><td class="em-bar" height="4" bgcolor="${p.btnBg}" style="height:4px;background:${p.btnBg};font-size:0;line-height:0;">&nbsp;</td></tr>`;
 }
 
-const ancFooter = (site: string) =>
-  `${ticoSeal(site)}<strong>ANC Tickets</strong><br>Aviso automático para tu productora<br><a href="${esc(site)}/dashboard" class="em-muted" style="color:${LIGHT.muted};text-decoration:underline;">${esc(site.replace(/^https?:\/\//, ""))}/dashboard</a>`;
+const tidoFooter = (site: string) =>
+  `${tidoSeal(site)}<strong>TIDO Tickets</strong><br>Aviso automático para tu productora<br><a href="${esc(site)}/dashboard" class="em-muted" style="color:${LIGHT.muted};text-decoration:underline;">${esc(site.replace(/^https?:\/\//, ""))}/dashboard</a>`;
 
 // ---------------------------------------------------------------------------
 // Aviso de venta
@@ -42,7 +42,7 @@ export interface ProducerSaleData {
 
 export function renderProducerSaleEmail(d: ProducerSaleData): RenderedEmail {
   const site = d.siteUrl.replace(/\/+$/, "");
-  const p = ANC_PALETTE();
+  const p = TIDO_PALETTE();
   const title = sanitizeText(d.eventTitle, 140, { multiline: false }) || "Tu evento";
   const qty = d.lines.reduce((s, l) => s + l.quantity, 0);
   const buyer = firstNameOf(d.buyerName ?? null);
@@ -60,7 +60,7 @@ export function renderProducerSaleEmail(d: ProducerSaleData): RenderedEmail {
     .join("");
 
   const rows = [
-    ancHeader(p),
+    tidoHeader(p),
     row(
       `${kicker(kickerText, p)}${h1(esc(title))}
 ${para(buyer ? `${esc(buyer)} compró ${qty === 1 ? "1 entrada" : `${qty} entradas`}.` : `Se ${qty === 1 ? "vendió 1 entrada" : `vendieron ${qty} entradas`}.`, { size: 16, margin: "14px 0 0" })}`,
@@ -99,10 +99,10 @@ ${para(buyer ? `${esc(buyer)} compró ${qty === 1 ? "1 entrada" : `${qty} entrad
 
   return {
     subject: safeSubject(d.kind === "free" ? "Nueva entrada gratis: " : "Nueva venta: ", d.eventTitle),
-    html: emailShell({ title: `${kickerText}: ${title}`, preheader: `${amountText} · ${d.sold} de ${d.total} vendidas`, palette: p, rows, footerHtml: ancFooter(site) }),
+    html: emailShell({ title: `${kickerText}: ${title}`, preheader: `${amountText} · ${d.sold} de ${d.total} vendidas`, palette: p, rows, footerHtml: tidoFooter(site) }),
     text,
     replyTo: null,
-    senderName: "ANC Tickets",
+    senderName: "TIDO Tickets",
   };
 }
 
@@ -119,7 +119,7 @@ export interface ProducerSummaryData {
 
 export function renderProducerSummaryEmail(d: ProducerSummaryData): RenderedEmail {
   const site = d.siteUrl.replace(/\/+$/, "");
-  const p = ANC_PALETTE();
+  const p = TIDO_PALETTE();
   const totalTickets = d.events.reduce((s, e) => s + e.tickets, 0);
   const totalAmount = d.events.reduce((s, e) => s + e.amount, 0);
   const day = sanitizeText(d.dayLabel, 60, { multiline: false });
@@ -140,7 +140,7 @@ export function renderProducerSummaryEmail(d: ProducerSummaryData): RenderedEmai
     .join("\n");
 
   const rows = [
-    ancHeader(p),
+    tidoHeader(p),
     row(
       `${kicker("Resumen de ventas", p)}${h1(esc(`${totalTickets} ${totalTickets === 1 ? "entrada vendida" : "entradas vendidas"}`))}
 ${para(`${esc(day)} · <strong>${esc(money(totalAmount))}</strong> para ti`, { size: 16, margin: "12px 0 0" })}`,
@@ -161,10 +161,10 @@ ${para(`${esc(day)} · <strong>${esc(money(totalAmount))}</strong> para ti`, { s
 
   return {
     subject: safeSubject("Resumen de ventas: ", day),
-    html: emailShell({ title: "Resumen de ventas", preheader: `${totalTickets} entradas · ${money(totalAmount)}`, palette: p, rows, footerHtml: ancFooter(site) }),
+    html: emailShell({ title: "Resumen de ventas", preheader: `${totalTickets} entradas · ${money(totalAmount)}`, palette: p, rows, footerHtml: tidoFooter(site) }),
     text,
     replyTo: null,
-    senderName: "ANC Tickets",
+    senderName: "TIDO Tickets",
   };
 }
 
@@ -215,7 +215,7 @@ export function renderEventNoticeEmail(d: EventNoticeData): RenderedEmail {
   const contactEmail = validateContactEmail(d.contactEmail ?? "");
 
   const rows = [
-    ancHeader(p),
+    tidoHeader(p),
     row(`${kicker(kickerText, p)}${h1(esc(title))}${para(esc(lead), { size: 16, margin: "14px 0 0" })}`, "24px 28px 18px"),
     cancelled
       ? ""
@@ -251,7 +251,7 @@ export function renderEventNoticeEmail(d: EventNoticeData): RenderedEmail {
     `Ver mis entradas: ${site}/mis-entradas`,
     "",
     "--",
-    "ANC Tickets",
+    "TIDO Tickets",
   ].join("\n");
 
   return {
@@ -261,7 +261,7 @@ export function renderEventNoticeEmail(d: EventNoticeData): RenderedEmail {
       preheader: cancelled ? `${title} fue cancelado` : `Cambios en ${title}`,
       palette: p,
       rows,
-      footerHtml: `${ticoSeal(d.siteUrl)}<strong>${esc(producer)}</strong><br>Entradas por ANC Tickets`,
+      footerHtml: `${tidoSeal(d.siteUrl)}<strong>${esc(producer)}</strong><br>Entradas por TIDO Tickets`,
     }),
     text,
     replyTo: contactEmail,

@@ -1,26 +1,26 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Política de Privacidad — ANC Tickets",
-  description: "Cómo ANC Tickets recopila, usa y protege tus datos.",
+  title: "Política de Privacidad | TIDO Tickets",
+  description: "Cómo TIDO Tickets recopila, usa y protege tus datos.",
 };
 
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-14 text-[#f5f4f1] sm:py-16">
-      <p className="font-mono text-xs font-bold uppercase tracking-[.2em] text-[var(--anc-accent)]">
+      <p className="font-mono text-xs font-bold text-[var(--anc-accent)]">
         Legal
       </p>
       <h1 className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">
         Política de Privacidad
       </h1>
-      <p className="mt-3 text-sm text-neutral-500">Última actualización: agosto de 2026</p>
+      <p className="mt-3 text-sm text-neutral-500">Última actualización: diciembre de 2026</p>
 
       <div className="mt-10 flex flex-col gap-8 text-[15px] leading-7 text-neutral-300">
         <section>
           <h2 className="text-lg font-bold text-[#f5f4f1]">1. Quiénes somos</h2>
           <p className="mt-2">
-            ANC Tickets (&ldquo;ANC&rdquo;, &ldquo;nosotros&rdquo;) es una plataforma que permite a productores de
+            TIDO Tickets, antes ANC Tickets (&ldquo;TIDO&rdquo;, &ldquo;nosotros&rdquo;), es una plataforma que permite a productores de
             eventos en Chile crear páginas de venta y vender entradas directo a su
             cuenta de Mercado Pago. Esta política explica qué datos recopilamos de
             compradores y productores, y cómo los usamos.
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
             </li>
             <li>
               <span className="text-[#f5f4f1]">Pagos:</span> el pago lo procesa
-              directamente Mercado Pago. ANC no recibe ni almacena datos de tu
+              directamente Mercado Pago. TIDO no recibe ni almacena datos de tu
               tarjeta — solo el resultado de la transacción (aprobado, rechazado,
               monto).
             </li>

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ANC — carrusel horizontal de fechas publicadas (inspirado en el carrusel de
+ * TIDO — carrusel horizontal de fechas publicadas (inspirado en el carrusel de
  * casos de loveandmoney.com). Scroll-snap nativo con swipe/drag, no
  * scroll-jack: es el patrón más robusto en móvil y con trackpad, y sigue
  * dando la sensación de "desfile horizontal de casos".
@@ -30,10 +30,10 @@ export default function EventCarousel({ events }: { events: Event[] }) {
             href={`/${event.slug}`}
             className="block w-[260px] shrink-0 snap-start rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-6 transition duration-300 [transition-timing-function:var(--ease-out)] hover:bg-[var(--anc-surface-2)] active:scale-[.98] sm:w-[300px]"
           >
-            <p className="font-mono text-xs font-bold uppercase tracking-[.14em] text-[var(--anc-vermilion)]">
+            <p className="font-mono text-xs font-bold text-[var(--anc-accent)]">
               {new Date(event.event_date).toLocaleDateString("es-CL", { day: "2-digit", month: "short" })}
             </p>
-            <p className="mt-3 font-display text-3xl uppercase leading-[1] text-white">{event.title}</p>
+            <p className="mt-3 font-display text-3xl leading-[1] text-white">{event.title}</p>
             {event.venue ? <p className="mt-2 text-sm text-[var(--anc-muted-text)]">{event.venue}</p> : null}
           </Link>
         ))}

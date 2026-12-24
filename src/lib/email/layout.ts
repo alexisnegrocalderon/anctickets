@@ -9,7 +9,7 @@ import { DARK, LIGHT, type EmailPalette } from "./color";
 
 export const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
 /** Banda de cabecera neutra y oscura: los logos de las productoras se diseñan para fondo oscuro. */
-export const BAND = "#161618";
+export const BAND = "#1e1f1d";
 
 function css(p: EmailPalette): string {
   return `
@@ -86,13 +86,13 @@ ${opts.rows}
 }
 
 /**
- * Tico (la mascota) como sello del pie de los correos. PNG alojado en /tico
+ * Tido como sello del pie de los correos. PNG alojado en /tido
  * (los clientes de correo no leen webp). Si el cliente bloquea imágenes, queda
  * el texto alternativo y el correo se lee igual.
  */
-export function ticoSeal(siteUrl: string): string {
+export function tidoSeal(siteUrl: string): string {
   const site = siteUrl.replace(/\/+$/, "");
-  return `<img src="${esc(site)}/tico/pulgar.png" alt="Tico, de ANC Tickets" width="56" height="54" style="display:block;margin:0 auto 10px;width:56px;height:54px;border:0;">`;
+  return `<img src="${esc(site)}/tido/feliz.png" alt="Tido" width="56" height="56" style="display:block;margin:0 auto 10px;width:56px;height:56px;border:0;">`;
 }
 
 /** Fila de la tarjeta con el relleno estándar. */

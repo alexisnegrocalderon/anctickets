@@ -31,7 +31,7 @@ nav:has([data-pending="true"]) .anc-nav-item[aria-current="page"]:not(:has([data
   z-index: 60;
   height: 3px;
   pointer-events: none;
-  background: var(--anc-vermilion);
+  background: var(--anc-accent);
   box-shadow: 0 0 10px rgba(252, 76, 19, 0.7);
   transform-origin: left center;
   transform: scaleX(0);

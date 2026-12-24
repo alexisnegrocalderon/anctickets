@@ -10,105 +10,145 @@
    sin reescribirla de golpe. Lo que debe quedarse oscuro (vista previa del comprador,
    chips sobre fotos) lleva .anc-on-dark y recupera la paleta oscura.
 
-   Acento: bermellón #FC4C13 en íconos y estados activos. Los botones llenos usan
-   #D93D0A con texto blanco (4,5:1) y el texto de acento sobre claro usa #B8360A.
+   Acento: verde vivo en lo público y verde salvia donde se trabaja (.tido-work).
+   --anc-accent es relleno; --anc-at es el mismo acento cuando es texto o ícono.
    ===================================================================== */
 
 .anc-panel {
   /* Claro (por defecto) */
-  --anc-bg: #f2f2f7;
-  --anc-text: #111114;
-  --anc-text-2: #3a3a40;
-  --anc-muted-text: #5c5c63;
-  --anc-surface: #ffffff;
-  --anc-surface-2: #f2f2f7;
-  --anc-border: rgba(60, 60, 67, 0.16);
-  --anc-border-dark: rgba(60, 60, 67, 0.22);
-  --anc-fill: rgba(118, 118, 128, 0.12);
-  --anc-fill-soft: rgba(118, 118, 128, 0.07);
-  --anc-accent-light: #b8360a;
-  --anc-at: #b8360a;
-  --anc-btn: #d93d0a;
-  --anc-ok: #1a7f37;
-  --anc-ok-bg: rgba(52, 199, 89, 0.16);
-  --anc-bad: #c4001a;
-  --anc-bad-bg: rgba(255, 59, 48, 0.13);
-  --anc-warn: #9a5b00;
-  --anc-warn-bg: rgba(255, 159, 10, 0.18);
-  --anc-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.12);
+  --anc-bg: #e5e6e2;
+  --anc-text: #1c1d1b;
+  --anc-text-2: #3a3c37;
+  --anc-muted-text: #565a52;
+  --anc-surface: #e9eae6;
+  --anc-surface-2: #e0e1dc;
+  --anc-border: rgba(28, 29, 27, 0.1);
+  --anc-border-dark: rgba(28, 29, 27, 0.16);
+  --anc-fill: rgba(28, 29, 27, 0.07);
+  --anc-fill-soft: rgba(28, 29, 27, 0.04);
+  --anc-accent: #8edb3c;
+  --anc-accent-hover: #82cf30;
+  --anc-on-accent: #1c1d1b;
+  --anc-at: #3c6e14;
+  --anc-accent-light: var(--anc-at);
+  --anc-btn: var(--anc-accent);
+  --anc-ok: #356139;
+  --anc-ok-bg: rgba(69, 107, 73, 0.15);
+  --anc-bad: #a03a36;
+  --anc-bad-bg: rgba(160, 58, 54, 0.12);
+  --anc-warn: #7e5312;
+  --anc-warn-bg: rgba(160, 110, 30, 0.15);
+  --relief-light: #ffffff;
+  --relief-shade: #b6b9b1;
+  /* Se repiten aquí para que tomen la luz y la sombra de este bloque, no las de :root. */
+  --relief-out: -5px -5px 12px var(--relief-light), 5px 5px 12px var(--relief-shade);
+  --relief-out-small: -2px -2px 5px var(--relief-light), 2px 2px 5px var(--relief-shade);
+  --relief-in: inset 3px 3px 7px var(--relief-shade), inset -3px -3px 7px var(--relief-light);
+  --anc-shadow: var(--relief-out);
+  --anc-yellow: var(--anc-accent);
+  --anc-turquoise: var(--anc-accent);
   color-scheme: light;
+}
+
+/* Donde se trabaja horas (panel, administración, puerta): el mismo verde, en salvia. */
+.anc-panel.tido-work {
+  --anc-accent: #516749;
+  --anc-accent-hover: #5e7655;
+  --anc-on-accent: #ffffff;
+  --anc-at: #456b49;
 }
 
 @media (prefers-color-scheme: dark) {
   .anc-panel {
-    --anc-bg: #000000;
-    --anc-text: #f5f5f7;
-    --anc-text-2: #d1d1d6;
-    --anc-muted-text: #a1a1a8;
-    --anc-surface: #1c1c1e;
-    --anc-surface-2: #2c2c2e;
-    --anc-border: rgba(84, 84, 88, 0.55);
-    --anc-border-dark: rgba(84, 84, 88, 0.7);
-    --anc-fill: rgba(118, 118, 128, 0.26);
-    --anc-fill-soft: rgba(118, 118, 128, 0.14);
-    --anc-accent-light: #ff8a5c;
-    --anc-at: #ff8a5c;
-    --anc-ok: #30d158;
-    --anc-ok-bg: rgba(48, 209, 88, 0.18);
-    --anc-bad: #ff6961;
-    --anc-bad-bg: rgba(255, 69, 58, 0.2);
-    --anc-warn: #ffb340;
-    --anc-warn-bg: rgba(255, 159, 10, 0.2);
-    --anc-shadow: none;
+    --anc-bg: #1e1f1d;
+    --anc-text: #f2f3ef;
+    --anc-text-2: #d3d5ce;
+    --anc-muted-text: #a9aca4;
+    --anc-surface: #232422;
+    --anc-surface-2: #2a2b28;
+    --anc-border: rgba(242, 243, 239, 0.1);
+    --anc-border-dark: rgba(242, 243, 239, 0.16);
+    --anc-fill: rgba(242, 243, 239, 0.08);
+    --anc-fill-soft: rgba(242, 243, 239, 0.045);
+    --anc-accent-hover: #a0e655;
+    --anc-at: #8edb3c;
+    --anc-ok: #95bd88;
+    --anc-ok-bg: rgba(149, 189, 136, 0.16);
+    --anc-bad: #e08c82;
+    --anc-bad-bg: rgba(224, 140, 130, 0.15);
+    --anc-warn: #d8b26e;
+    --anc-warn-bg: rgba(216, 178, 110, 0.15);
+    --relief-light: #2f312d;
+    --relief-shade: #0b0c0a;
     color-scheme: dark;
+  }
+  .anc-panel.tido-work {
+    --anc-accent: #95bd88;
+    --anc-accent-hover: #a4ca97;
+    --anc-on-accent: #1c1d1b;
+    --anc-at: #95bd88;
   }
 }
 
 /* Lo que debe verse siempre oscuro (en claro recupera la paleta oscura). */
 .anc-panel .anc-on-dark {
-  --anc-text: #f5f5f7;
-  --anc-text-2: #d1d1d6;
-  --anc-muted-text: #a1a1a8;
-  --anc-surface: #1c1c1e;
-  --anc-border: rgba(84, 84, 88, 0.55);
-  --anc-fill: rgba(118, 118, 128, 0.26);
-  --anc-fill-soft: rgba(118, 118, 128, 0.14);
-  --anc-accent-light: #ff8a5c;
-  --anc-at: #ff8a5c;
-  --anc-ok: #30d158;
-  --anc-ok-bg: rgba(48, 209, 88, 0.18);
-  --anc-bad: #ff6961;
-  --anc-bad-bg: rgba(255, 69, 58, 0.2);
-  --anc-warn: #ffb340;
-  --anc-warn-bg: rgba(255, 159, 10, 0.2);
+  --anc-text: #f2f3ef;
+  --anc-text-2: #d3d5ce;
+  --anc-muted-text: #a9aca4;
+  --anc-surface: #232422;
+  --anc-border: rgba(242, 243, 239, 0.12);
+  --anc-fill: rgba(242, 243, 239, 0.08);
+  --anc-fill-soft: rgba(242, 243, 239, 0.045);
+  --anc-at: #8edb3c;
+  --anc-ok: #95bd88;
+  --anc-ok-bg: rgba(149, 189, 136, 0.16);
+  --anc-bad: #e08c82;
+  --anc-bad-bg: rgba(224, 140, 130, 0.15);
+  --anc-warn: #d8b26e;
+  --anc-warn-bg: rgba(216, 178, 110, 0.15);
+  --anc-accent-light: var(--anc-at);
+  --relief-light: #2f312d;
+  --relief-shade: #0b0c0a;
+  --relief-out: -5px -5px 12px var(--relief-light), 5px 5px 12px var(--relief-shade);
+  --relief-out-small: -2px -2px 5px var(--relief-light), 2px 2px 5px var(--relief-shade);
+  --relief-in: inset 3px 3px 7px var(--relief-shade), inset -3px -3px 7px var(--relief-light);
+  --anc-shadow: var(--relief-out);
   color-scheme: dark;
+}
+
+/* Dentro del panel, lo oscuro también va en salvia. */
+.anc-panel.tido-work .anc-on-dark {
+  --anc-accent: #95bd88;
+  --anc-accent-hover: #a4ca97;
+  --anc-on-accent: #1c1d1b;
+  --anc-at: #95bd88;
 }
 
 /* Detrás de todo (rebote del scroll en iOS): mismo fondo que el panel. */
 html:has(.anc-panel),
 body:has(.anc-panel) {
-  background: #f2f2f7;
+  background: #e5e6e2;
 }
 @media (prefers-color-scheme: dark) {
   html:has(.anc-panel),
   body:has(.anc-panel) {
-    background: #000000;
+    background: #1e1f1d;
   }
 }
 
 .anc-panel {
   background: var(--anc-bg);
   color: var(--anc-text);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-hanken), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Titulares: tipografía del sistema, sin mayúsculas forzadas ni el condensado de la portada. */
+/* Titulares: Hanken, sin mayúsculas forzadas. */
 .anc-panel h1,
 .anc-panel h2,
 .anc-panel h3,
 .anc-panel .font-display {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-hanken), system-ui, sans-serif;
   font-weight: 700;
   text-transform: none;
   letter-spacing: -0.02em !important;
@@ -121,9 +161,15 @@ body:has(.anc-panel) {
   line-height: 1.15;
 }
 
-/* Pastillas de texto técnico (kickers): más discretas. */
+/* Etiquetas chicas: la misma letra, en minúsculas y con cifras de ancho fijo. */
 .anc-panel .font-mono {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.anc-panel .font-mono.uppercase {
+  font-size: max(0.8125rem, 1em);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* Botón principal: lleno, sin el cristal neón de la portada. */
@@ -134,7 +180,7 @@ body:has(.anc-panel) {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   text-shadow: none;
-  color: #fff;
+  color: var(--anc-on-accent);
   font-weight: 700;
 }
 .anc-panel .neon::before {
@@ -155,7 +201,7 @@ body:has(.anc-panel) {
   box-shadow: none;
 }
 
-/* Barra inferior (celular) y lateral: vidrio claro/oscuro. */
+/* Barra inferior (celular) y lateral: relieve claro/oscuro. */
 .anc-panel .anc-bottom-nav {
   background: color-mix(in srgb, var(--anc-bg) 88%, transparent);
 }
@@ -189,7 +235,7 @@ body:has(.anc-panel) {
 .anc-panel .placeholder\:text-neutral-500::placeholder {
   color: var(--anc-muted-text);
 }
-.anc-panel .text-\[var\(--anc-vermilion\)\] {
+.anc-panel .text-\[var\(--anc-accent\)\] {
   color: var(--anc-at);
 }
 .anc-panel .text-red-100,
@@ -270,7 +316,7 @@ body:has(.anc-panel) {
 }
 
 /* Campos de formulario: relleno gris suave sin borde, como iOS. */
-.anc-panel input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+.anc-panel input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]),
 .anc-panel select,
 .anc-panel textarea {
   background-color: var(--anc-fill);
@@ -287,67 +333,49 @@ body:has(.anc-panel) {
 /* Lo que va dentro de .anc-on-dark usa sus propias variables: nada más que hacer. */
 
 /* Cabecera del evento en la compra: sigue oscura e inmersiva (flyer de fondo) con el
-   titular condensado de marca; el resto de la página pasa a claro/oscuro. */
+   titular de marca, en itálica como el logo; el resto de la página pasa a claro/oscuro. */
 .anc-panel .anc-hero h1 {
-  font-family: var(--font-poster), "Arial Narrow", var(--font-geist-sans), sans-serif;
-  font-size: clamp(3rem, 13vw, 8.5rem);
-  line-height: 0.92;
+  font-family: var(--font-poster), var(--font-hanken), sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(2.1rem, 9vw, 5.6rem);
+  line-height: 0.98;
   text-transform: uppercase;
-  letter-spacing: -0.005em !important;
+  letter-spacing: -0.02em !important;
+  overflow-wrap: anywhere;
 }
 
 /* =====================================================================
-   LIQUID GLASS (estilo 6 elegido por la productora): vidrio muy transparente con
-   brillo en los bordes sobre un fondo de color. Claro y oscuro automático.
-   Se activa con .anc-liquid junto a .anc-panel (panel de la productora, compra,
-   administración e /ingreso). El fondo de color lo pinta <LiquidWallpaper/> (capa fija).
+   RELIEVE: el material de TIDO. Tarjetas y botones son la misma superficie, con luz
+   arriba a la izquierda y sombra abajo a la derecha. Sin desenfoques: liviano en
+   celulares simples. Se activa con .anc-liquid junto a .anc-panel. El fondo, con las
+   dos barras del logo apenas marcadas, lo pinta <LiquidWallpaper/> (capa fija).
    ===================================================================== */
 
 .anc-panel.anc-liquid {
   --anc-bg: transparent;
-  --anc-surface: rgba(255, 255, 255, 0.66);
-  --anc-surface-2: rgba(255, 255, 255, 0.52);
-  --anc-border: rgba(255, 255, 255, 0.95);
-  --anc-border-dark: rgba(60, 60, 67, 0.18);
-  --anc-fill: rgba(120, 120, 128, 0.1);
-  --anc-fill-soft: rgba(120, 120, 128, 0.06);
-  --anc-text-2: #2c2c33;
-  --anc-muted-text: #5d5d66;
-  --anc-at: #b0300a;
-  --anc-accent-light: #b0300a;
-  --lg-hl: #ffffff;
-  --lg-track: rgba(120, 120, 128, 0.16);
-  --lg-bar: rgba(255, 255, 255, 0.78);
-  --lg-blur: blur(22px) saturate(190%);
-  --lg-edge: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(255, 255, 255, 0.4);
-  --anc-shadow: var(--lg-edge), 0 1px 2px rgba(0, 0, 0, 0.04), 0 14px 34px -18px rgba(200, 70, 20, 0.32);
-  /* Fondo B «Esquina encendida»: blanco con el naranja saliendo de la esquina superior derecha. */
-  --lg-wall: radial-gradient(75vmax 65vmax at 105% -5%, #ff5a14 0%, rgba(255, 106, 31, 0.6) 30%, transparent 62%),
-    radial-gradient(60vmax 50vmax at -10% 105%, rgba(255, 150, 70, 0.35), transparent 60%), #ffffff;
+  --anc-surface: #e5e6e2;
+  --anc-surface-2: #e5e6e2;
+  --lg-hl: transparent;
+  --lg-track: rgba(28, 29, 27, 0.12);
+  --lg-bar: rgba(229, 230, 226, 0.94);
+  --lg-blur: none;
+  --lg-edge: 0 0 #0000;
+  --lg-sheet: #e5e6e2;
+  --lg-solid: #e5e6e2;
+  --lg-bars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.7'/%3E%3C/filter%3E%3Cpath id='p' d='M46 8h16L32 92H16z M78 8h16L64 92H48z' stroke-linejoin='round' stroke-width='5'/%3E%3C/defs%3E%3Cuse href='%23p' x='-1.7' y='-1.7' fill='%23fff' stroke='%23fff' filter='url(%23b)'/%3E%3Cuse href='%23p' x='1.7' y='1.7' fill='%23c4c7bf' stroke='%23c4c7bf' filter='url(%23b)'/%3E%3Cuse href='%23p' fill='%23e5e6e2' stroke='%23e5e6e2'/%3E%3C/svg%3E");
   background: transparent;
 }
 
 @media (prefers-color-scheme: dark) {
   .anc-panel.anc-liquid {
-    --anc-surface: rgba(255, 255, 255, 0.08);
-    --anc-surface-2: rgba(255, 255, 255, 0.05);
-    --anc-border: rgba(255, 255, 255, 0.16);
-    --anc-border-dark: rgba(255, 255, 255, 0.22);
-    --anc-fill: rgba(255, 255, 255, 0.12);
-    --anc-fill-soft: rgba(255, 255, 255, 0.07);
-    --anc-text-2: #e2e2ea;
-    --anc-muted-text: #b4b4c2;
-    --anc-at: #ff9566;
-    --anc-accent-light: #ff9566;
-    --lg-hl: rgba(255, 255, 255, 0.16);
-    --lg-track: rgba(255, 255, 255, 0.14);
-    --lg-bar: rgba(28, 26, 38, 0.62);
-    --lg-edge: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-      inset 1px 0 0 rgba(255, 255, 255, 0.08);
-    --anc-shadow: var(--lg-edge), 0 24px 50px -24px rgba(0, 0, 0, 0.8);
-    /* Fondo B en oscuro: casi negro con la misma esquina naranja. */
-    --lg-wall: radial-gradient(75vmax 65vmax at 105% -5%, rgba(255, 90, 20, 0.78) 0%, rgba(255, 106, 31, 0.36) 30%, transparent 62%),
-      radial-gradient(60vmax 50vmax at -10% 105%, rgba(255, 120, 50, 0.22), transparent 60%), #0b0a12;
+    --anc-surface: #1e1f1d;
+    --anc-surface-2: #1e1f1d;
+    --lg-track: rgba(242, 243, 239, 0.12);
+    --lg-bar: rgba(30, 31, 29, 0.94);
+    --lg-sheet: #232422;
+    --lg-solid: #1e1f1d;
+    --lg-bars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.7'/%3E%3C/filter%3E%3Cpath id='p' d='M46 8h16L32 92H16z M78 8h16L64 92H48z' stroke-linejoin='round' stroke-width='5'/%3E%3C/defs%3E%3Cuse href='%23p' x='-1.7' y='-1.7' fill='%23343731' stroke='%23343731' filter='url(%23b)'/%3E%3Cuse href='%23p' x='1.7' y='1.7' fill='%230f100e' stroke='%230f100e' filter='url(%23b)'/%3E%3Cuse href='%23p' fill='%23212220' stroke='%23212220'/%3E%3C/svg%3E");
   }
 }
 
@@ -357,30 +385,41 @@ body:has(.anc-panel) {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--lg-wall);
+  background: var(--lg-solid);
 }
-/* La compra usa el mismo fondo B que el panel (antes era el afiche difuminado). */
-.anc-liquid-wall[data-photo] {
-  background: var(--lg-wall);
+/* Las dos barras del logo, en relieve, saliendo de la esquina. */
+.anc-liquid-wall::before {
+  content: "";
+  position: absolute;
+  top: -14vmin;
+  right: -26vmin;
+  width: 96vmin;
+  height: 96vmin;
+  background: var(--lg-bars) center / contain no-repeat;
+  opacity: 0.75;
+}
+/* En el panel las barras casi no se notan: ahí se trabaja. */
+.tido-work .anc-liquid-wall::before {
+  opacity: 0.35;
 }
 /* El color va en <html> (rebote del scroll en iOS); <body> queda transparente para
    no tapar la capa fija del fondo, que se pinta debajo del contenido normal. */
 html:has(.anc-liquid) {
-  background: #ffffff;
+  background: #e5e6e2;
 }
 body:has(.anc-liquid) {
   background: transparent;
 }
 @media (prefers-color-scheme: dark) {
   html:has(.anc-liquid) {
-    background: #0b0a12;
+    background: #1e1f1d;
   }
   body:has(.anc-liquid) {
     background: transparent;
   }
 }
 
-/* Vidrio: toda superficie del kit (tarjetas, listas, hojas) se vuelve vidrio líquido. */
+/* Toda superficie del kit (tarjetas, listas, hojas) sobresale. */
 .anc-liquid .lg,
 .anc-liquid section.rounded-2xl,
 .anc-liquid li.rounded-2xl,
@@ -390,8 +429,8 @@ body:has(.anc-liquid) {
   box-shadow: var(--anc-shadow);
 }
 .anc-liquid .lg {
-  background: linear-gradient(155deg, color-mix(in srgb, var(--anc-surface) 100%, rgba(255, 255, 255, 0.12)), var(--anc-surface-2) 55%, var(--anc-surface));
-  border: 1px solid var(--anc-border);
+  background: var(--anc-surface);
+  border: 1px solid transparent;
 }
 .anc-liquid .lg-hl {
   background: var(--lg-hl);
@@ -400,21 +439,21 @@ body:has(.anc-liquid) {
   background: var(--lg-track);
 }
 
-/* Botón principal: bermellón líquido con brillo. */
+/* Botón principal: el acento, liso. */
 .anc-panel.anc-liquid .neon {
-  background: linear-gradient(180deg, #ff6a2e, #e2400c);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 26px -12px rgba(232, 64, 12, 0.9);
+  background: var(--anc-accent);
+  box-shadow: none;
 }
 
-/* Campos: vidrio claro. */
-.anc-panel.anc-liquid input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+/* Campos: hundidos en la superficie. */
+.anc-panel.anc-liquid input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]),
 .anc-panel.anc-liquid select,
 .anc-panel.anc-liquid textarea {
-  background-color: var(--anc-fill);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background-color: var(--anc-surface);
+  box-shadow: var(--relief-in);
 }
 
-/* Navegación: barra inferior flotante y riel lateral de vidrio. */
+/* Navegación: barra inferior flotante y riel lateral en relieve. */
 .anc-liquid .anc-bottom-nav {
   left: 0.75rem;
   right: 0.75rem;
@@ -442,36 +481,25 @@ body:has(.anc-liquid) {
   border-color: var(--anc-border);
 }
 .anc-liquid .anc-fab {
-  background: linear-gradient(180deg, #ff6a2e, #e2400c);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 12px 24px -10px rgba(232, 64, 12, 0.95);
+  background: var(--anc-accent);
+  color: var(--anc-on-accent);
+  box-shadow: none;
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .anc-panel.anc-liquid {
-    --anc-surface: color-mix(in srgb, #fff 92%, transparent);
-    --anc-surface-2: color-mix(in srgb, #fff 85%, transparent);
-  }
-}
-@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
-  .anc-panel.anc-liquid {
-    --anc-surface: #1c1c22;
-    --anc-surface-2: #24242b;
-  }
-}
-
-/* Inicio: tarjeta destacada (bermellón a violeta, con brillo líquido). */
+/* Inicio: tarjeta destacada con Tido. */
 .anc-panel .anc-promo {
-  background: linear-gradient(160deg, #ff6a2e 0%, #e2400c 45%, #7a3cff 130%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 24px 44px -24px rgba(226, 64, 12, 0.9);
+  background: #1e1f1d;
+  border: 0;
+  box-shadow: none;
 }
-.anc-panel .anc-promo .tico-img {
-  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.25));
+@media (prefers-color-scheme: dark) {
+  .anc-panel .anc-promo {
+    box-shadow: var(--anc-shadow);
+  }
 }
 
-/* Compra: en el celular el detalle sube como hoja de vidrio sobre el afiche;
-   en escritorio la hoja desaparece y las entradas van en una tarjeta de vidrio. */
+/* Compra: en el celular el detalle sube como hoja en relieve sobre el afiche;
+   en escritorio la hoja desaparece y las entradas van en una tarjeta en relieve. */
 .anc-liquid .anc-buy-sheet {
   background: var(--anc-surface);
   border-top: 1px solid var(--anc-border);
@@ -498,12 +526,12 @@ body:has(.anc-liquid) {
   }
 }
 
-/* Hojas (acciones del evento, avisos) y barras fijas: vidrio más denso para que el
+/* Hojas (acciones del evento, avisos) y barras fijas: lisas para que el
    texto se lea aunque debajo haya tarjetas. */
 .anc-liquid .anc-sheet {
   background: var(--lg-sheet);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: var(--lg-edge), 0 -20px 50px -20px rgba(0, 0, 0, 0.35);
 }
 .anc-liquid .sticky[class*="bg-[var(--anc-bg)]"]:not(.anc-side) {
@@ -512,26 +540,26 @@ body:has(.anc-liquid) {
   backdrop-filter: var(--lg-blur);
 }
 .anc-panel.anc-liquid {
-  --lg-sheet: rgba(255, 250, 247, 0.82);
+  --lg-sheet: #e5e6e2;
 }
 @media (prefers-color-scheme: dark) {
   .anc-panel.anc-liquid {
-    --lg-sheet: rgba(24, 22, 32, 0.86);
+    --lg-sheet: #232422;
   }
 }
 
 /* Texto que usaba el color del fondo (chips activos sobre --anc-text): con el fondo
-   transparente del vidrio queda invisible, así que va con el color sólido equivalente. */
+   transparente del relieve queda invisible, así que va con el color sólido equivalente. */
 .anc-liquid .text-\[var\(--anc-bg\)\] {
-  color: #ffffff;
+  color: #e5e6e2;
 }
 @media (prefers-color-scheme: dark) {
   .anc-liquid .text-\[var\(--anc-bg\)\] {
-    color: #0b0a12;
+    color: #1e1f1d;
   }
 }
 
-/* Admin en el celular: el botón ANC va arriba a la derecha; el primer bloque de cada
+/* Admin en el celular: el botón TIDO va arriba a la derecha; el primer bloque de cada
    pantalla le deja espacio para que el título no quede debajo. */
 @media (max-width: 767px) {
   .anc-admin-content > div > :first-child {
@@ -539,7 +567,7 @@ body:has(.anc-liquid) {
   }
 }
 .anc-admin-menu[open] > summary {
-  outline: 2px solid var(--anc-vermilion);
+  outline: 2px solid var(--anc-accent);
   outline-offset: 2px;
 }
 
@@ -558,7 +586,7 @@ body:has(.anc-liquid) {
   color: var(--anc-text);
 }
 .anc-liquid .anc-header-material nav a.bg-white {
-  background: linear-gradient(180deg, #ff6a2e, #e2400c);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 22px -12px rgba(232, 64, 12, 0.9);
+  background: var(--anc-accent);
+  color: var(--anc-on-accent);
+  box-shadow: none;
 }

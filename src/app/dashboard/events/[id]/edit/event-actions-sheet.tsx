@@ -19,7 +19,7 @@ export function NoticeButton({ eventId, notice }: { eventId: string; notice: Not
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-[var(--anc-accent-light)] hover:text-[var(--anc-accent-light)] active:scale-[.98]"
+        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[18px] border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-[var(--anc-accent-light)] hover:text-[var(--anc-accent-light)] active:scale-[.98]"
       >
         Avisar a los compradores
       </button>
@@ -45,7 +45,7 @@ export default function EventActionsSheet({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition active:scale-[.98]"
+        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[18px] border border-white/20 px-5 text-sm font-semibold text-white transition active:scale-[.98]"
         aria-haspopup="dialog"
       >
         Más acciones

@@ -125,7 +125,7 @@ export function PauseSwitch({
         <span
           aria-hidden="true"
           className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors ${
-            checked ? "border-[var(--anc-vermilion)] bg-[var(--anc-vermilion)]" : "border-white/25 bg-white/10"
+            checked ? "border-[var(--anc-accent)] bg-[var(--anc-accent)]" : "border-white/25 bg-white/10"
           }`}
         >
           <span
@@ -222,7 +222,7 @@ export default function TierFields({
       ) : null}
 
       <fieldset className="flex min-w-0 flex-col gap-4 rounded-2xl border border-white/10 p-4">
-        <legend className="px-1.5 font-mono text-[11px] font-bold uppercase tracking-[.14em] text-neutral-400">
+        <legend className="px-1.5 font-mono text-[11px] font-bold text-neutral-400">
           Fechas de venta (opcional)
         </legend>
         <DateTimeField

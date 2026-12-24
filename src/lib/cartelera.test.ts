@@ -5,8 +5,8 @@ import {
   isReactionKey,
   matchesFilter,
   reactionCountLabel,
-  ticoLine,
-  ticoSay,
+  tidoLine,
+  tidoSay,
   type CarteleraTier,
 } from "./cartelera";
 
@@ -107,24 +107,24 @@ describe("calendarDays", () => {
   });
 });
 
-describe("ticoLine", () => {
+describe("tidoLine", () => {
   it("usa los datos reales", () => {
-    expect(ticoLine("2026-11-27T23:00:00Z", [tier({})], NOW)).toBe("¡Es hoy! Prepara la mejor pinta.");
-    expect(ticoLine("2026-12-20T23:00:00Z", [tier({ sold_count: 100 })], NOW)).toMatch(/agotó/);
-    expect(ticoLine("2026-12-20T23:00:00Z", [tier({ quantity: 100, sold_count: 95 })], NOW)).toMatch(/Quedan pocas/);
+    expect(tidoLine("2026-11-27T23:00:00Z", [tier({})], NOW)).toBe("¡Es hoy! Prepara la mejor pinta.");
+    expect(tidoLine("2026-12-20T23:00:00Z", [tier({ sold_count: 100 })], NOW)).toMatch(/agotó/);
+    expect(tidoLine("2026-12-20T23:00:00Z", [tier({ quantity: 100, sold_count: 95 })], NOW)).toMatch(/Quedan pocas/);
   });
 });
 
-describe("ticoSay (pose según el evento)", () => {
+describe("tidoSay (expresión según el evento)", () => {
   it("celebra cuando es hoy, pulgar mañana, saluda cuando quedan pocas", () => {
-    expect(ticoSay("2026-11-27T23:00:00Z", [tier({})], NOW).pose).toBe("celebra");
-    expect(ticoSay("2026-11-28T23:00:00Z", [tier({})], NOW).pose).toBe("pulgar");
-    expect(ticoSay("2026-12-20T23:00:00Z", [tier({ quantity: 100, sold_count: 95 })], NOW).pose).toBe("saluda");
+    expect(tidoSay("2026-11-27T23:00:00Z", [tier({})], NOW).mood).toBe("feliz");
+    expect(tidoSay("2026-11-28T23:00:00Z", [tier({})], NOW).mood).toBe("feliz");
+    expect(tidoSay("2026-12-20T23:00:00Z", [tier({ quantity: 100, sold_count: 95 })], NOW).mood).toBe("guino");
   });
 
   it("agotado y próximamente: en reposo", () => {
-    expect(ticoSay("2026-12-20T23:00:00Z", [tier({ sold_count: 100 })], NOW).pose).toBe("idle");
-    expect(ticoSay("2026-12-20T23:00:00Z", [tier({ sales_start: new Date(NOW + 3 * D).toISOString() })], NOW).pose).toBe("idle");
+    expect(tidoSay("2026-12-20T23:00:00Z", [tier({ sold_count: 100 })], NOW).mood).toBe("atento");
+    expect(tidoSay("2026-12-20T23:00:00Z", [tier({ sales_start: new Date(NOW + 3 * D).toISOString() })], NOW).mood).toBe("atento");
   });
 });
 

@@ -44,7 +44,7 @@ export default function CheckoutModeForm({ initial }: { initial: CheckoutMode })
               </span>
 
               <span className="block">
-                <span className="block font-mono text-[10px] font-bold uppercase tracking-[.16em] text-emerald-400">A favor</span>
+                <span className="block font-mono text-xs font-bold text-emerald-400">A favor</span>
                 <ul className="mt-1.5 flex flex-col gap-1.5 text-xs leading-5 text-neutral-200">
                   {info.pros.map((p) => (
                     <li key={p} className="flex gap-2">
@@ -56,7 +56,7 @@ export default function CheckoutModeForm({ initial }: { initial: CheckoutMode })
               </span>
 
               <span className="block">
-                <span className="block font-mono text-[10px] font-bold uppercase tracking-[.16em] text-amber-300">Ten en cuenta</span>
+                <span className="block font-mono text-xs font-bold text-amber-300">Ten en cuenta</span>
                 <ul className="mt-1.5 flex flex-col gap-1.5 text-xs leading-5 text-neutral-300">
                   {info.cons.map((c) => (
                     <li key={c} className="flex gap-2">

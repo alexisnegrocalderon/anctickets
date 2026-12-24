@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * ANC panel: navegación adaptativa.
+ * TIDO panel: navegación adaptativa.
  *  - Celular (<768px): barra inferior flotante con 4 pestañas y el escáner al centro.
  *  - Tablet (768px): barra lateral colapsada en riel de íconos, expandible.
  *  - Escritorio (>=1024px): barra lateral abierta, colapsable.
  */
-import Image from "next/image";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
+import { TidoMark } from "@/components/tido-logo";
 import { useState, type ComponentType } from "react";
 import AdminSearch from "@/components/admin/admin-search";
 import "./nav-feedback.css";
@@ -136,10 +136,10 @@ export default function DashboardNav({ area = "producer", isAdmin = false }: { a
         data-mode={mode === "auto" ? "auto" : mode}
       >
         <div className="flex h-20 items-center gap-2 px-5">
-          <Link href={area === "admin" ? "/admin" : "/"} className="flex min-w-0 items-center gap-2.5" aria-label="ANC Tickets, inicio">
-            <Image src="/anc-mark.png" alt="" width={30} height={30} priority className="shrink-0" />
-            <span className="anc-side-label truncate font-display text-xl uppercase text-white">
-              ANC <span className="text-[var(--anc-vermilion)]">{area === "admin" ? "Admin" : "Tickets"}</span>
+          <Link href={area === "admin" ? "/admin" : "/"} className="flex min-w-0 items-center gap-2.5" aria-label="TIDO Tickets, inicio">
+            <TidoMark size={34} className="shrink-0 text-white" />
+            <span className="anc-side-label truncate font-display text-xl text-white">
+              TIDO <span className="text-[var(--anc-accent)]">{area === "admin" ? "Admin" : "Tickets"}</span>
             </span>
           </Link>
         </div>
@@ -228,7 +228,7 @@ function NavItemBody({
       <span
         data-pending={pending ? "true" : undefined}
         className={`anc-nav-press flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
-          on ? "text-[var(--anc-vermilion)]" : "text-[var(--anc-muted-text)]"
+          on ? "text-[var(--anc-accent)]" : "text-[var(--anc-muted-text)]"
         }`}
       >
         <Icon className="h-6 w-6" />
@@ -242,7 +242,7 @@ function NavItemBody({
     <span
       data-pending={pending ? "true" : undefined}
       className={`anc-nav-press flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold ${
-        on ? "bg-[var(--anc-vermilion)]/15 text-[var(--anc-vermilion)]" : "text-[var(--anc-muted-text)] group-hover:bg-white/5 group-hover:text-white"
+        on ? "bg-[var(--anc-accent)]/15 text-[var(--anc-accent)]" : "text-[var(--anc-muted-text)] group-hover:bg-white/5 group-hover:text-white"
       }`}
     >
       <Icon className="h-5 w-5 shrink-0" />
@@ -253,7 +253,7 @@ function NavItemBody({
 }
 
 function isWide() {
-  return typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
+  return typeof window !== "undefined" && window.matchMedia("(min-width: 1280px)").matches;
 }
 
 function HomeIcon({ className }: IconProps) {

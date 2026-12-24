@@ -7,7 +7,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Tico from "@/components/tico";
+import Tido from "@/components/tido";
 import { Badge, Card } from "@/components/dashboard/ui";
 import type { OrderStatus, TicketStatus } from "@/lib/database.types";
 import { verifyOrderLink } from "@/lib/order-link";
@@ -19,7 +19,7 @@ import GuestResendButton from "../resend-button";
 import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 
 export const metadata: Metadata = {
-  title: "Tu compra — ANC Tickets",
+  title: "Tu compra | TIDO Tickets",
   robots: { index: false, follow: false },
 };
 
@@ -70,9 +70,9 @@ export default async function CompraPage({
       <LiquidWallpaper />
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:py-14">
       <div className="flex items-end gap-3">
-        <Tico pose={order.status === "approved" ? "celebra" : "idle"} width={104} motion={order.status === "approved" ? "pop" : "bob"} className="shrink-0" />
+        <Tido mood={order.status === "approved" ? "feliz" : "atento"} width={104} motion={order.status === "approved" ? "pop" : "calm"} className="shrink-0" />
         <div className="min-w-0">
-          <p className="font-mono text-xs font-bold uppercase tracking-[.2em] text-[var(--anc-accent)]">Tu compra</p>
+          <p className="font-mono text-xs font-bold text-[var(--anc-accent)]">Tu compra</p>
           <h1 className="mt-1 text-4xl font-black tracking-tight sm:text-5xl">
             {order.status === "approved" ? "¡Listo!" : order.status === "pending" ? "Confirmando…" : "Tu compra"}
           </h1>
@@ -137,9 +137,9 @@ export default async function CompraPage({
                   <img src={`/api/qr/${ticket.qr_code}`} alt={`Código QR de la entrada ${ticket.ticket_types?.name ?? ""}`} width={180} height={180} />
                 </div>
                 <p
-                  className={`mt-3 text-xs font-semibold uppercase ${
-                    ticket.status === "valid" ? "text-emerald-400" : ticket.status === "used" ? "text-neutral-500" : "text-red-400"
-                  }`}
+                  className={`mt-3 text-xs font-semibold ${
+ ticket.status ==="valid" ?"text-emerald-400" : ticket.status ==="used" ?"text-neutral-500" :"text-red-400"
+ }`}
                 >
                   {ticket.status === "valid" ? "Válida" : ticket.status === "used" ? "Ya utilizada" : "Anulada"}
                 </p>

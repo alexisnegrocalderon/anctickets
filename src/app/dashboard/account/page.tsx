@@ -50,11 +50,11 @@ export default async function DashboardAccountPage() {
 
       <div className="flex flex-col gap-4">
         <Card>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-[var(--anc-muted-text)]">
+          <p className="font-mono text-[11px] font-bold text-[var(--anc-muted-text)]">
             Productora
           </p>
           <p className="mt-1 text-lg font-semibold text-white">{profile?.organizer_name}</p>
-          <p className="mt-4 font-mono text-[11px] font-bold uppercase tracking-[.18em] text-[var(--anc-muted-text)]">
+          <p className="mt-4 font-mono text-[11px] font-bold text-[var(--anc-muted-text)]">
             Correo
           </p>
           <p className="mt-1 break-all text-base text-white">{user?.email}</p>
@@ -63,7 +63,7 @@ export default async function DashboardAccountPage() {
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl uppercase text-white">Mercado Pago</h2>
+              <h2 className="text-2xl text-white">Mercado Pago</h2>
               <p className="mt-1 text-sm text-[var(--anc-muted-text)]">
                 {profile?.mp_connected
                   ? "Tu cuenta está conectada: cada venta cae directo en ella."
@@ -84,7 +84,7 @@ export default async function DashboardAccountPage() {
         </Card>
 
         <Card>
-          <h2 className="text-2xl uppercase text-white">Cómo compra tu público</h2>
+          <h2 className="text-2xl text-white">Cómo compra tu público</h2>
           <p className="mt-1 text-sm text-[var(--anc-muted-text)]">
             Elige si quienes compran entradas de tus eventos deben entrar con Google o pueden comprar directo. Vale para todos tus eventos y
             puedes cambiarlo cuando quieras.
@@ -98,7 +98,7 @@ export default async function DashboardAccountPage() {
         </Card>
 
         <Card>
-          <h2 className="text-2xl uppercase text-white">Avisarme de las ventas</h2>
+          <h2 className="text-2xl text-white">Avisarme de las ventas</h2>
           <p className="mt-1 text-sm text-[var(--anc-muted-text)]">
             Te escribimos a {user.email ?? "tu correo"} cuando vendes entradas. No incluye datos de contacto de tus compradores.
           </p>
@@ -108,9 +108,9 @@ export default async function DashboardAccountPage() {
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-2xl uppercase text-white">App en tu celular</h2>
+              <h2 className="text-2xl text-white">App en tu celular</h2>
               <p className="mt-1 text-sm text-[var(--anc-muted-text)]">
-                Instala ANC Tickets para abrirla como una app y escanear entradas incluso sin internet.
+                Instala TIDO Tickets para abrirla como una app y escanear entradas incluso sin internet.
               </p>
             </div>
             <InstallAppButton />
@@ -121,7 +121,7 @@ export default async function DashboardAccountPage() {
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="text-2xl uppercase text-white">Administración</h2>
+                <h2 className="text-2xl text-white">Administración</h2>
                 <p className="mt-1 text-sm text-[var(--anc-muted-text)]">Productoras, ventas, comisiones y salud del sistema.</p>
               </div>
               <LinkButton href="/ingreso">Panel de administración</LinkButton>

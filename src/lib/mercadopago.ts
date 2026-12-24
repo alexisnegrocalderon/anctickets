@@ -211,7 +211,7 @@ export class MpApiError extends Error {
 /**
  * Consulta un pago. Los pagos de un marketplace viven en la cuenta del
  * VENDEDOR (el productor), así que hay que consultarlos con el token del
- * vendedor; el token de ANC solo sirve como respaldo.
+ * vendedor; el token de TIDO solo sirve como respaldo.
  */
 export async function getMpPayment(paymentId: string, accessToken: string): Promise<MpPayment> {
   const response = await fetch(

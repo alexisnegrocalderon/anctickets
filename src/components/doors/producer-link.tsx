@@ -9,7 +9,7 @@ export default function ProducerLink() {
     <Link
       href="/productores"
       onClick={() => rememberSide("productor")}
-      className="inline-flex min-h-11 items-center font-bold text-white underline decoration-[var(--anc-vermilion)] decoration-2 underline-offset-4"
+      className="inline-flex min-h-11 items-center font-bold text-white underline decoration-[var(--anc-accent)] decoration-2 underline-offset-4"
     >
       Publica el tuyo gratis
     </Link>

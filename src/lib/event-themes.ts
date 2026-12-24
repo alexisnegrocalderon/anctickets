@@ -1,6 +1,9 @@
 import type { EventTheme } from "@/lib/database.types";
 import { darken, isValidHex, lighten, pickReadableText } from "@/lib/color";
 
+/** Color con que nace un evento nuevo; la productora lo cambia cuando quiere. */
+export const TIDO_GREEN = "#8EDB3C";
+
 export const EVENT_THEME_OPTIONS: { value: EventTheme; label: string }[] = [
   { value: "magenta", label: "Magenta Night" },
   { value: "yellow", label: "Yellow Rave" },

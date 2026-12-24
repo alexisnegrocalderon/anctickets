@@ -33,10 +33,10 @@ export async function generateMetadata({
     event.description?.slice(0, 160) ??
     `${new Date(event.event_date).toLocaleDateString("es-CL", { dateStyle: "long" })}${
       event.venue ? ` · ${event.venue}` : ""
-    } — entradas con ANC Tickets.`;
+    } — entradas con TIDO Tickets.`;
 
   return {
-    title: `${event.title} — ANC Tickets`,
+    title: `${event.title} | TIDO Tickets`,
     description,
     alternates: { canonical: `/${event.slug}` },
     openGraph: {
@@ -81,7 +81,7 @@ export default async function EventPublicPage({
     .eq("id", event.organizer_id)
     .single<Pick<Profile, "organizer_name">>();
 
-  // Productora suspendida por ANC: la página se ve, pero no se puede comprar.
+  // Productora suspendida por TIDO: la página se ve, pero no se puede comprar.
   const salesSuspended = !!(await readSuspendedAt(admin, event.organizer_id));
 
   // Compra directa (sin cuenta) si la productora la activó; si no se puede leer, "con cuenta".

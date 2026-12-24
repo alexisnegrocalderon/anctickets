@@ -1,6 +1,6 @@
 "use client";
 
-/** ANC — la acción primaria del productor: entrar con Google y publicar. */
+/** TIDO — la acción primaria del productor: entrar con Google y publicar. */
 import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";

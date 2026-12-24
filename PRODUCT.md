@@ -72,13 +72,12 @@ Restricciones:
 
 ## Brand Commitments
 
-- Nombre **ANC Tickets**; isotipo existente en `public/anc-mark.png` — ambos se
-  mantienen, confirmado por el usuario.
-- Paleta "Retro Future" confirmada: magenta `#FF206E`, amarillo `#FBFF12`,
-  turquesa `#41EAD4`, charcoal `#222222`, sobre fondo casi negro `#090909`.
-- El video del hero es el único material visual existente que el usuario quiere
-  conservar.
-- Tono: cercano, directo y fiestero — no corporativo, no "élite exclusiva".
+- Nombre **TIDO Tickets** (antes ANC Tickets), parte de TIDO: POS, Tickets, Stock y Control. Decidido por el dueño el 24-dic-2026.
+- Isotipo: la boleta con dos barras (`src/lib/tido.ts`). Sin ® hasta registrar la marca.
+- **Tido** es el acompañante: el mismo isotipo, con las barras como ojos. Reemplaza a Tico. Habla poco, claro y sin exagerar.
+- Color: grafito y piedra con un solo verde. Verde vivo `#8EDB3C` en lo que mira el público; verde salvia `#95BD88` / `#516749`
+  donde se trabaja (panel, administración). Sigue el modo claro u oscuro del dispositivo.
+- Tono: cercano, directo y chileno. TIDO no grita: sin mayúsculas forzadas ni promesas de lo que aún no se puede usar.
 - Idioma: español de Chile.
 
 ## Evidence on Hand

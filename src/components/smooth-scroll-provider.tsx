@@ -1,6 +1,6 @@
 "use client";
 
-/** ANC Rave Editorial Noir: scroll con inercia (Lenis) sincronizado al ticker de GSAP. */
+/** TIDO Rave Editorial Noir: scroll con inercia (Lenis) sincronizado al ticker de GSAP. */
 import { useEffect } from "react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";

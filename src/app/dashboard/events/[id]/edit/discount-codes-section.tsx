@@ -21,7 +21,7 @@ export default function DiscountCodesSection({
 
   return (
     <Card className="mb-6">
-      <h2 className="mb-1 text-2xl uppercase text-white">Códigos de descuento</h2>
+      <h2 className="mb-1 text-2xl text-white">Códigos de descuento</h2>
       <p className="mb-4 text-sm text-neutral-400">
         El comprador los escribe al elegir sus entradas. El cargo de servicio se calcula sobre el precio ya
         descontado.
@@ -72,7 +72,7 @@ export default function DiscountCodesSection({
             <select
               name="kind"
               defaultValue="percent"
-              className="w-full rounded-lg border border-white/15 bg-[#101010] px-3 py-2 text-sm text-[#f5f4f1] focus:border-[var(--anc-accent)] focus:outline-none"
+              className="w-full rounded-lg border border-white/15 bg-[var(--anc-surface)] px-3 py-2 text-sm text-[#f5f4f1] focus:border-[var(--anc-accent)] focus:outline-none"
             >
               <option value="percent">Porcentaje (%)</option>
               <option value="fixed">Monto fijo por entrada ($)</option>

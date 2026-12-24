@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ANC dashboard: el link corto y memorable del evento. Muestra el dominio
+ * TIDO dashboard: el link corto y memorable del evento. Muestra el dominio
  * fijo como prefijo no editable y deja escribir solo la parte que importa,
  * normalizada en vivo (minúsculas, sin acentos, guiones) para que lo que ve
  * el productor sea exactamente lo que va a quedar en la URL.

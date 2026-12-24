@@ -6,11 +6,11 @@
  * caminos: crear el evento al tiro (Google → asistente) o ver la portada.
  * Solo la ve quien llega sin contexto: el resto se redirige en el servidor.
  */
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
-import Tico from "@/components/tico";
+import Tido from "@/components/tido";
+import TidoLogo from "@/components/tido-logo";
 import { CREATE_EVENT_PATH } from "@/lib/entry-routing";
 import { startGoogle } from "./google-start";
 import { rememberSide, restoreSideCookie } from "./remember-side";
@@ -53,10 +53,9 @@ export default function DoorsScreen() {
           href="/productores"
           className="doors-logo glass"
           style={{ ["--gr" as string]: "9999px" }}
-          aria-label="ANC Tickets, cómo funciona para productoras"
+          aria-label="TIDO Tickets, cómo funciona para productoras"
         >
-          <Image src="/anc-mark.png" alt="" width={24} height={24} priority />
-          <span className="font-display text-lg uppercase">ANC</span>
+          <TidoLogo size={30} />
         </Link>
         <div className="flex items-center gap-1">
           <Link href="/login" className="doors-enter">
@@ -68,19 +67,19 @@ export default function DoorsScreen() {
             onClick={() => createEvent("encabezado")}
             disabled={loading}
           >
-            <span aria-hidden="true">✚</span> Crear evento
+            Crear evento
           </button>
         </div>
       </header>
 
       <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-5 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-6 sm:gap-8 sm:px-8">
         <div className="flex items-end justify-between gap-2">
-          <h1 className="doors-title font-display uppercase">
+          <h1 className="doors-title font-display">
             ¿Qué vienes
             <br /> a hacer <span className="text-[var(--doors-yellow)]">hoy?</span>
           </h1>
-          {/* Tico saluda desde la esquina; en pantallas bajas se achica para no empujar las puertas. */}
-          <Tico pose="saluda" width={150} priority className="doors-tico -mb-1 shrink-0" />
+          {/* Tido saluda desde la esquina; en pantallas bajas se achica para no empujar las puertas. */}
+          <Tido mood="guino" width={150} className="doors-tido -mb-1 shrink-0" />
         </div>
 
         {error ? (
@@ -98,8 +97,9 @@ export default function DoorsScreen() {
               track("puerta_eventos");
             }}
           >
-            <span className="door-title font-display uppercase">
-              <span aria-hidden="true">🎟 </span>Próximos eventos
+            <span className="door-title font-display">
+              <svg viewBox="0 0 24 24" className="door-ico" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16v3.2a2 2 0 0 0 0 3.6V17H4v-3.2a2 2 0 0 0 0-3.6zM14.5 7.5v1.5M14.5 11.3v1.4M14.5 15v1.5" /></svg>
+              Próximos eventos
             </span>
             <span className="door-text">Descubre qué hay esta semana, reacciona y compra tus entradas.</span>
             <span className="door-foot">
@@ -113,8 +113,9 @@ export default function DoorsScreen() {
               <i aria-hidden="true" />
               2:00 para crear tu evento
             </span>
-            <span className="door-title font-display uppercase">
-              <span aria-hidden="true">🎤 </span>Soy productor
+            <span className="door-title font-display">
+              <svg viewBox="0 0 24 24" className="door-ico" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" /></svg>
+              Soy productor
             </span>
             <span className="door-text">Vende entradas, mira las ventas en vivo y cobra en tu Mercado Pago.</span>
             <span className="door-foot">
@@ -138,8 +139,8 @@ export default function DoorsScreen() {
           <span className="doors-sheet-grip" aria-hidden="true" />
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Tico pose="pulgar" width={64} />
-              <h2 id="doors-sheet-title" className="font-display text-3xl uppercase">
+              <Tido mood="feliz" width={64} />
+              <h2 id="doors-sheet-title" className="font-display text-3xl">
                 Soy productor
               </h2>
             </div>

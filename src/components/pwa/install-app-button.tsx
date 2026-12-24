@@ -18,7 +18,7 @@ export function InstallAppButton({
   variant = "primary",
   className,
 }: {
-  variant?: "primary" | "ghost" | "glass";
+  variant?: "primary" | "ghost" | "glass" | "soft";
   className?: string;
 }) {
   const standalone = useSyncExternalStore(subscribeInstall, getStandalone, serverTrue);
@@ -29,10 +29,10 @@ export function InstallAppButton({
 
   if (standalone) return null;
 
-  const glass = variant === "glass";
+  const glass = variant === "glass" || variant === "soft";
   const base = glass
-    ? "gbtn gbtn--primary"
-    : "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2 text-sm font-semibold transition active:scale-[.98]";
+    ? `gbtn ${variant === "soft" ? "gbtn--ghost" : "gbtn--primary"}`
+    : "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[18px] px-5 py-2 text-sm font-semibold transition active:scale-[.98]";
   const tone = glass
     ? ""
     : variant === "primary"
@@ -60,7 +60,7 @@ export function InstallAppButton({
         {guide ? (
           <>
             {iosNonSafari ? (
-              <p className="mb-4 rounded-xl border border-[var(--anc-vermilion)]/40 bg-[var(--anc-vermilion)]/10 p-3 text-sm text-white">
+              <p className="mb-4 rounded-xl border border-[var(--anc-accent)]/40 bg-[var(--anc-accent)]/10 p-3 text-sm text-white">
                 Abre esta página en Safari para poder instalarla.
               </p>
             ) : null}
@@ -72,7 +72,7 @@ export function InstallAppButton({
                 Desliza hacia abajo en el menú si no la ves.
               </Step>
               <Step n={3} icon={<CheckIcon className="h-6 w-6" />} title="Toca «Agregar»">
-                ANC Tickets queda en tu pantalla de inicio, como cualquier app.
+                TIDO Tickets queda en tu pantalla de inicio, como cualquier app.
               </Step>
             </ol>
           </>
@@ -103,7 +103,7 @@ export function InstallAppButton({
 function Step({ n, icon, title, children }: { n: number; icon: ReactNode; title: string; children: ReactNode }) {
   return (
     <li className="flex items-start gap-3 rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-bg)] p-3.5">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--anc-vermilion)]/15 text-[var(--anc-vermilion)]">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--anc-accent)]/15 text-[var(--anc-accent)]">
         {icon}
       </span>
       <div className="min-w-0">

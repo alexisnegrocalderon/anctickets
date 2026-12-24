@@ -22,7 +22,7 @@ export const EMPTY_IDENTITY: IdentityValues = { fullName: "", documentType: "rut
 
 export const inputClass =
   "w-full min-w-0 rounded-lg border bg-transparent px-3 py-3 text-base text-[var(--anc-text)] placeholder:text-[var(--anc-muted-text)] focus:border-[var(--anc-accent)] focus:outline-none sm:text-sm";
-export const labelClass = "font-mono text-[10px] font-bold uppercase tracking-[.18em] text-neutral-500";
+export const labelClass = "font-mono text-xs font-bold text-neutral-500";
 export const linkButtonClass =
   "inline-flex min-h-11 items-center text-xs font-semibold text-[var(--anc-accent-light)] underline underline-offset-2";
 

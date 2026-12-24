@@ -7,8 +7,8 @@
 export const COMING_SOON_FEATURES = [
   {
     id: "barra",
-    title: "Barra",
-    blurb: "Tus productos, combos y stock, listos para vender en la barra del evento.",
+    title: "TIDO Stock",
+    blurb: "Tus productos, combos y stock, el mismo en todas las cajas de la barra.",
   },
   {
     id: "caja",
@@ -18,12 +18,12 @@ export const COMING_SOON_FEATURES = [
   {
     id: "sitio",
     title: "Sitio web propio",
-    blurb: "Tu página de eventos con tu marca y tu dominio, con ANC detrás.",
+    blurb: "Tu página de eventos con tu marca y tu dominio, con TIDO detrás.",
   },
   {
     id: "smart",
-    title: "Smart App en la máquina",
-    blurb: "La caja completa dentro de la máquina Point Smart, con voucher y boleta impresos.",
+    title: "TIDO POS en la máquina",
+    blurb: "La caja completa dentro de la máquina Point Smart, con el voucher impreso.",
   },
 ] as const;
 

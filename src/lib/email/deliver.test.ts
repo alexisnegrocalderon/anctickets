@@ -91,7 +91,7 @@ describe("deliverOrderEmail", () => {
     expect(await deliverOrderEmail(db.client, "o1")).toBe(true);
     const [buyerMail, producerMail] = sent;
     expect(buyerMail.to).toBe("camila@demo.cl");
-    expect(buyerMail.from).toBe("Productora Demo vía ANC Tickets <tickets@ancdigital.cl>");
+    expect(buyerMail.from).toBe("Productora Demo vía TIDO Tickets <tickets@ancdigital.cl>");
     expect(buyerMail.replyTo).toBe("hola@demo.cl");
     expect(buyerMail.subject).toBe("Tus entradas para Noche Neón");
     expect(buyerMail.html).toContain("Hola Camila");
@@ -231,7 +231,7 @@ describe("envío por lotes", () => {
       expect(m.cc).toBeUndefined();
       expect(m.bcc).toBeUndefined();
       expect(m.replyTo).toBe("hola@prod.cl");
-      expect(m.from).toBe("Prod vía ANC Tickets <tickets@ancdigital.cl>");
+      expect(m.from).toBe("Prod vía TIDO Tickets <tickets@ancdigital.cl>");
     }
     expect(new Set(batches.flat().map((m) => m.to[0])).size).toBe(250);
   });

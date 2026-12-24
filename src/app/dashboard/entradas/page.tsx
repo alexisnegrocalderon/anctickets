@@ -7,7 +7,7 @@ import { EntradasListSkeleton } from "@/components/dashboard/skeletons";
 import type { Event, TicketType } from "@/lib/database.types";
 import { LinkButton, PageHeader } from "@/components/dashboard/ui";
 
-export const metadata: Metadata = { title: "Entradas — ANC Tickets" };
+export const metadata: Metadata = { title: "Entradas | TIDO Tickets" };
 
 const PAGE_SIZE = 1000;
 
@@ -44,7 +44,7 @@ export default async function EntradasPage({ searchParams }: { searchParams: Pro
             href={id === "ventas" ? "/dashboard/entradas" : "/dashboard/entradas?tab=escaner"}
             aria-current={active === id ? "page" : undefined}
             className={`flex min-h-11 items-center justify-center rounded-full text-sm font-semibold transition-colors ${
-              active === id ? "bg-[var(--anc-vermilion)] text-[var(--anc-ink)]" : "text-[var(--anc-muted-text)] hover:text-white"
+              active === id ? "bg-[var(--anc-accent)] text-[var(--anc-ink)]" : "text-[var(--anc-muted-text)] hover:text-white"
             }`}
           >
             {label}
@@ -121,7 +121,7 @@ async function EntradasList({ active }: { active: "ventas" | "escaner" }) {
     <>
       {list.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/20 px-6 py-14 text-center">
-          <p className="font-display text-3xl uppercase text-white">
+          <p className="font-display text-3xl text-white">
             {active === "ventas" ? "Aún no hay eventos" : "No hay eventos publicados"}
           </p>
           <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--anc-muted-text)]">
@@ -160,7 +160,7 @@ async function EntradasList({ active }: { active: "ventas" | "escaner" }) {
                   </div>
                   <div className="min-w-0">
                     <dt className="text-xs text-[var(--anc-muted-text)]">Recibes</dt>
-                    <dd className="mt-0.5 truncate text-lg font-bold text-[var(--anc-vermilion)]">{clp(revenue.get(event.id) ?? 0)}</dd>
+                    <dd className="mt-0.5 truncate text-lg font-bold text-[var(--anc-accent)]">{clp(revenue.get(event.id) ?? 0)}</dd>
                   </div>
                 </dl>
                 <LinkButton href={`/dashboard/events/${event.id}/edit?tab=ventas`} className="mt-4 w-full">

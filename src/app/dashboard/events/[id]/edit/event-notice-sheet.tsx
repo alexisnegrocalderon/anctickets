@@ -3,7 +3,7 @@
 /**
  * "Avisar a los compradores": la productora elige Cambio o Cancelación, escribe
  * un mensaje (solo texto, hasta 500) y confirma viendo cuántos compradores lo
- * recibirán. El correo usa una plantilla fija de ANC. Muestra el historial.
+ * recibirán. El correo usa una plantilla fija de TIDO. Muestra el historial.
  */
 import { useState, useTransition } from "react";
 import { Button } from "@/components/dashboard/ui";
@@ -137,7 +137,7 @@ export default function EventNoticeSheet({
 
         {step === "confirm" ? (
           <>
-            <div className="rounded-2xl border border-[var(--anc-vermilion)]/40 bg-[var(--anc-vermilion)]/10 p-4">
+            <div className="rounded-2xl border border-[var(--anc-accent)]/40 bg-[var(--anc-accent)]/10 p-4">
               <p className="text-lg font-semibold text-white">
                 Se enviará a {n} {n === 1 ? "comprador" : "compradores"}
               </p>
@@ -146,7 +146,7 @@ export default function EventNoticeSheet({
               </p>
             </div>
             <div className="rounded-xl border border-white/10 p-4">
-              <p className="mb-1 text-xs font-bold uppercase tracking-[.14em] text-neutral-400">Tu mensaje</p>
+              <p className="mb-1 text-xs font-bold text-neutral-400">Tu mensaje</p>
               <p className="whitespace-pre-wrap break-words text-sm text-white">{trimmed}</p>
             </div>
             {error ? (
@@ -178,7 +178,7 @@ export default function EventNoticeSheet({
         ) : null}
 
         <div className="border-t border-white/10 pt-4">
-          <h3 className="mb-2 text-lg uppercase text-white">Avisos enviados</h3>
+          <h3 className="mb-2 text-lg text-white">Avisos enviados</h3>
           {data.notices.length === 0 ? (
             <p className="text-sm text-neutral-400">Todavía no enviaste avisos de este evento.</p>
           ) : (

@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #1d1d1d;
-  --foreground: #ffffff;
+  --background: #1e1f1d;
+  --foreground: #f2f3ef;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-poster);
+  --font-sans: var(--font-hanken);
+  --font-mono: var(--font-hanken);
+  --font-display: var(--font-hanken);
 }
 
 html {
@@ -22,14 +22,13 @@ body {
   overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-hanken), Arial, Helvetica, sans-serif;
 }
 
-/* Titular condensado de marca en todo el producto (home, evento, panel). Ya
-   trae su propio apretado óptico: el tracking negativo agresivo heredado
-   (-.06em a -.11em, afinado para Arial) hace que las letras se toquen, así que
-   se fuerza un valor seguro sin editar cada clase de Tailwind una por una. */
+/* Titulares: la misma Hanken del cuerpo, más pesada y apretada. La itálica del logo
+   (--font-poster) queda para el nombre del evento. */
 h1, h2, h3, .font-display {
-  font-family: var(--font-poster), "Arial Narrow", var(--font-geist-sans), sans-serif;
-  letter-spacing: -0.005em !important;
+  font-family: var(--font-hanken), Arial, sans-serif;
+  letter-spacing: -0.02em !important;
+  text-wrap: balance;
 }

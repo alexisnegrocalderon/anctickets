@@ -15,7 +15,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import BuyForm from "@/app/(app)/events/[id]/buy-form";
 import { setReaction } from "@/app/eventos/actions";
 import ProducerLink from "@/components/doors/producer-link";
-import Tico from "@/components/tico";
+import Tido from "@/components/tido";
+import TidoLogo from "@/components/tido-logo";
 import { startGoogle } from "@/components/doors/google-start";
 import {
   FILTER_LABEL,
@@ -25,7 +26,7 @@ import {
   eventBadges,
   matchesFilter,
   reactionCountLabel,
-  ticoSay,
+  tidoSay,
   type CarteleraFilter,
   type ReactionKey,
 } from "@/lib/cartelera";
@@ -166,7 +167,7 @@ export default function CarteleraWall({
   const [counts, setCounts] = useState<Record<string, Partial<Record<ReactionKey, number>>>>(() =>
     Object.fromEntries(events.map((e) => [e.id, e.counts])),
   );
-  // Evento donde Tico está celebrando una reacción (unos segundos).
+  // Evento donde Tido está celebrando una reacción (unos segundos).
   const [celebrating, setCelebrating] = useState<string | null>(null);
   const [bursts, setBursts] = useState<{ id: number; emoji: string; x: number; y: number; dx: number; r: number; delay: number }[]>([]);
 
@@ -389,8 +390,8 @@ export default function CarteleraWall({
   return (
     <main className="cw-app anc-cw">
       <div className="cw-top">
-        <Link href="/" className="cw-logo cw-glass" aria-label="ANC Tickets, inicio">
-          ANC
+        <Link href="/" className="cw-logo cw-glass" aria-label="TIDO Tickets, inicio">
+          <TidoLogo size={30} />
         </Link>
         <div className="flex items-center gap-2">
           {isLoggedIn ? (
@@ -432,10 +433,10 @@ export default function CarteleraWall({
         {shown === 0 ? (
           <section className="cw-slide cw-empty">
             <div>
-              <Tico pose="idle" width={170} className="mx-auto" />
-              <p className="font-display mt-3 text-4xl uppercase">Nada por ahora</p>
+              <Tido mood="atento" width={170} className="mx-auto" />
+              <p className="font-display mt-3 text-4xl">Nada por ahora</p>
               <p className="mt-2 text-sm text-[var(--cw-mut)]">
-                {filter === "todo" ? "Tico está atento: cuando se publique un evento, aparece aquí." : "Prueba con “Todo” o mira el calendario."}
+                {filter === "todo" ? "Tido está atento: cuando se publique un evento, aparece aquí." : "Prueba con “Todo” o mira el calendario."}
               </p>
               {filter !== "todo" ? (
                 <button type="button" className="cw-pill cw-glass mt-5" onClick={() => chooseFilter("todo")}>
@@ -456,7 +457,7 @@ export default function CarteleraWall({
           const isLast = i === totalSlides - 1;
           const nextTitle = i + 1 < shown ? list[i + 1].title : withComingSoon ? "Próximamente" : null;
           const near = loaded.has(i);
-          const tico = ticoSay(ev.eventDate, ev.tiers, serverNow);
+          const tido = tidoSay(ev.eventDate, ev.tiers, serverNow);
           const artStyle = { "--from": ev.theme.from, "--to": ev.theme.to } as CSSProperties;
           return (
             <section key={ev.id} className="cw-slide" aria-label={ev.title}>
@@ -475,9 +476,9 @@ export default function CarteleraWall({
               </div>
               <div className="cw-shade" aria-hidden="true" />
 
-              <div className="cw-tico">
-                <Tico pose={celebrating === ev.id ? "celebra" : tico.pose} width={78} motion={celebrating === ev.id ? "pop" : "bob"} />
-                <p className="cw-tico-say cw-glass">{tico.text}</p>
+              <div className="cw-tido">
+                <Tido mood={celebrating === ev.id ? "feliz" : tido.mood} width={74} sheet motion={celebrating === ev.id ? "pop" : "calm"} />
+                <p className="cw-tido-say cw-glass">{tido.text}</p>
               </div>
 
               <div className="cw-react" aria-label="Reacciones">
@@ -570,8 +571,8 @@ export default function CarteleraWall({
         {withComingSoon ? (
           <section className="cw-slide cw-empty" aria-label="Próximamente">
             <div>
-              <Tico pose="saluda" width={190} className="mx-auto" />
-              <p className="font-display mt-3 text-5xl uppercase">Próximamente</p>
+              <Tido mood="guino" width={190} className="mx-auto" />
+              <p className="font-display mt-3 text-5xl">Próximamente</p>
               <p className="mt-2 text-sm text-[var(--cw-mut)]">Más fechas en camino. Vuelve pronto.</p>
               <p className="mt-6 text-sm text-[var(--cw-mut)]">
                 ¿Produces eventos? <ProducerLink />
@@ -589,7 +590,7 @@ export default function CarteleraWall({
       {/* ---------- Calendario ---------- */}
       <div className="cw-timeline" data-open={calOpen ? "" : undefined} role="dialog" aria-modal="true" aria-label="Calendario" hidden={!calOpen}>
         <div className="flex items-center justify-between">
-          <span className="font-display text-3xl uppercase">Calendario</span>
+          <span className="font-display text-3xl">Calendario</span>
           <button type="button" className="cw-pill cw-glass" onClick={() => setCalOpen(false)}>
             ✕ Cerrar
           </button>
@@ -657,7 +658,7 @@ export default function CarteleraWall({
             <span className="cw-grab" aria-hidden="true" />
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-display text-3xl uppercase leading-none">{buying.title}</p>
+                <p className="font-display text-3xl leading-none">{buying.title}</p>
                 <p className="mt-1.5 text-[13px] text-[var(--cw-mut)]">
                   {formatChileDate(buying.eventDate)}
                   {buying.venue ? ` · ${buying.venue}` : ""}

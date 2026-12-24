@@ -1,9 +1,9 @@
 /**
  * Cartelera (/eventos): lógica pura para etiquetas de tandas, filtros por
- * fecha, calendario y la frase de Tico. Todo sale de datos reales de la base
+ * fecha, calendario y la frase de Tido. Todo sale de datos reales de la base
  * (tandas y fecha del evento); nada se inventa. Hora de Chile.
  */
-import type { TicoPose } from "@/lib/tico";
+import type { TidoMood } from "@/lib/tido";
 import { remainingTickets, tierStatus, type TierLike } from "@/lib/tiers";
 
 const TZ = "America/Santiago";
@@ -130,25 +130,25 @@ export function calendarDays(eventIsos: string[], now: number, count = 21): { da
   });
 }
 
-/** Lo que dice Tico en un evento y la pose con que lo dice, según los datos reales. */
-export function ticoSay(eventIso: string, tiers: CarteleraTier[], now: number): { text: string; pose: TicoPose } {
+/** Lo que dice Tido en un evento y la expresión con que lo dice, según los datos reales. */
+export function tidoSay(eventIso: string, tiers: CarteleraTier[], now: number): { text: string; mood: TidoMood } {
   const badges = eventBadges(tiers, now);
   const at = Date.parse(eventIso);
   const days = Number.isNaN(at) ? 99 : chileDaysBetween(now, at);
-  if (badges.some((b) => b.text === "Agotado")) return { text: "Se agotó. Atento a la próxima fecha.", pose: "idle" };
-  if (badges.some((b) => b.text.startsWith("Queda"))) return { text: "¡Quedan pocas! Yo no lo pensaría mucho.", pose: "saluda" };
-  if (days === 0) return { text: "¡Es hoy! Prepara la mejor pinta.", pose: "celebra" };
-  if (days === 1) return { text: "Mañana se arma. ¿Ya tienes tu entrada?", pose: "pulgar" };
-  if (badges.some((b) => b.text.startsWith("Preventa · sube"))) return { text: "La preventa se acaba pronto. Aprovecha el precio.", pose: "saluda" };
-  if (badges.some((b) => b.text === "Próximamente")) return { text: "Todavía no abren las entradas. Guárdalo.", pose: "idle" };
-  if (badges.some((b) => b.text === "Última tanda")) return { text: "Es la última tanda. Después, nada.", pose: "saluda" };
-  if (days <= 7) return { text: "Es esta semana. Avísale a tu gente.", pose: "pulgar" };
-  return { text: "Anótalo en el calendario, este viene bueno.", pose: "bienvenida" };
+  if (badges.some((b) => b.text === "Agotado")) return { text: "Se agotó. Atento a la próxima fecha.", mood: "atento" };
+  if (badges.some((b) => b.text.startsWith("Queda"))) return { text: "¡Quedan pocas! Yo no lo pensaría mucho.", mood: "guino" };
+  if (days === 0) return { text: "¡Es hoy! Prepara la mejor pinta.", mood: "feliz" };
+  if (days === 1) return { text: "Mañana se arma. ¿Ya tienes tu entrada?", mood: "feliz" };
+  if (badges.some((b) => b.text.startsWith("Preventa · sube"))) return { text: "La preventa se acaba pronto. Aprovecha el precio.", mood: "guino" };
+  if (badges.some((b) => b.text === "Próximamente")) return { text: "Todavía no abren las entradas. Guárdalo.", mood: "atento" };
+  if (badges.some((b) => b.text === "Última tanda")) return { text: "Es la última tanda. Después, nada.", mood: "guino" };
+  if (days <= 7) return { text: "Es esta semana. Avísale a tu gente.", mood: "feliz" };
+  return { text: "Anótalo en el calendario, este viene bueno.", mood: "feliz" };
 }
 
 /** Solo la frase (compatibilidad y pruebas). */
-export function ticoLine(eventIso: string, tiers: CarteleraTier[], now: number): string {
-  return ticoSay(eventIso, tiers, now).text;
+export function tidoLine(eventIso: string, tiers: CarteleraTier[], now: number): string {
+  return tidoSay(eventIso, tiers, now).text;
 }
 
 /** Reacciones permitidas: la clave va a la base (CHECK); el carácter solo se muestra. */

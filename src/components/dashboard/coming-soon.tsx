@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ANC dashboard: lo que viene ("Próximamente") con un botón "Avísame" por función.
+ * TIDO dashboard: lo que viene ("Próximamente") con un botón "Avísame" por función.
  * Sin precios: mientras no se pueda pagar, no se promete ninguno.
  */
 import { useState, useTransition } from "react";
@@ -36,8 +36,8 @@ export default function ComingSoon({ initial }: { initial: FeatureId[] }) {
 
   return (
     <section aria-labelledby="proximamente" className="mt-12">
-      <h2 id="proximamente" className="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-[var(--anc-muted-text)]">
-        Próximamente en ANC Tickets
+      <h2 id="proximamente" className="font-mono text-[11px] font-bold text-[var(--anc-muted-text)]">
+        Próximamente en TIDO Tickets
       </h2>
       <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {COMING_SOON_FEATURES.map((feature) => {
@@ -48,7 +48,7 @@ export default function ComingSoon({ initial }: { initial: FeatureId[] }) {
               <div>
                 <p className="flex items-center gap-2 text-base font-semibold text-white">
                   {feature.title}
-                  <span className="rounded-full border border-white/20 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[.12em] text-neutral-300">
+                  <span className="rounded-full border border-white/20 px-2 py-0.5 font-mono text-xs font-bold text-neutral-300">
                     Pronto
                   </span>
                 </p>

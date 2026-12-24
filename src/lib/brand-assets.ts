@@ -1,26 +1,38 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { svgDataUri, tidoLogoSvg, tidoSvg, type TidoMood } from "@/lib/tido";
 
-let cachedMarkDataUri: string | null = null;
+/** Colores de TIDO para las imágenes al compartir (satori no lee variables CSS). */
+export const SHARE = { graphite: "#1e1f1d", bone: "#f2f3ef", green: "#8edb3c", ink: "#1c1d1b", muted: "#a9aca4" } as const;
 
-/** Isotipo de ANC embebido como data URI — sin depender de fetch de red externa. */
-export async function getMarkDataUri(): Promise<string> {
-  if (cachedMarkDataUri) return cachedMarkDataUri;
-
-  const filePath = path.join(process.cwd(), "src/assets/anc-mark.png");
-  const buffer = await readFile(filePath);
-  cachedMarkDataUri = `data:image/png;base64,${buffer.toString("base64")}`;
-  return cachedMarkDataUri;
+/** El logo completo en claro, para fondos oscuros. */
+export function logoImage(height: number): { src: string; width: number; height: number } {
+  const { svg, ratio } = tidoLogoSvg({ ink: SHARE.bone, eyes: SHARE.green });
+  return { src: svgDataUri(svg), width: Math.round(height * ratio), height };
 }
 
-let cachedPosterFont: ArrayBuffer | null = null;
+/** Tido con la hoja rellena, para que se lea sobre cualquier afiche. */
+export function tidoImage(mood: TidoMood): string {
+  return svgDataUri(tidoSvg(mood, { ink: SHARE.bone, eyes: SHARE.green, sheet: SHARE.graphite }));
+}
 
-/** Anton (tipografía de los afiches) para las imágenes al compartir. Licencia OFL. */
-export async function getPosterFont(): Promise<ArrayBuffer> {
-  if (cachedPosterFont) return cachedPosterFont;
-  const buffer = await readFile(path.join(process.cwd(), "src/assets/fonts/Anton-Regular.ttf"));
-  cachedPosterFont = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;
-  return cachedPosterFont;
+type ShareFont = { name: string; data: ArrayBuffer; weight: 500 | 700 | 800; style: "normal" | "italic" };
+let cachedFonts: Promise<ShareFont[]> | null = null;
+
+/** Hanken Grotesk para los textos y Montserrat itálica para el nombre del evento. Licencia OFL. */
+export function getShareFonts(): Promise<ShareFont[]> {
+  const load = async (file: string) => {
+    const b = await readFile(path.join(process.cwd(), "src/assets/fonts", file));
+    return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+  };
+  cachedFonts ??= Promise.all([load("Hanken-Medium.ttf"), load("Hanken-Bold.ttf"), load("Montserrat-ExtraBoldItalic.woff")]).then(
+    ([medium, bold, poster]) => [
+      { name: "Hanken", data: medium, weight: 500, style: "normal" },
+      { name: "Hanken", data: bold, weight: 700, style: "normal" },
+      { name: "Poster", data: poster, weight: 800, style: "italic" },
+    ],
+  );
+  return cachedFonts;
 }
 
 /**
@@ -44,26 +56,4 @@ export async function fetchPosterDataUri(
   } catch {
     return null;
   }
-}
-
-let cachedTicoDataUri: string | null = null;
-
-/** Tico (la mascota de ANC, recortado del reel oficial) embebido para las imágenes al compartir. */
-export async function getTicoDataUri(): Promise<string> {
-  if (cachedTicoDataUri) return cachedTicoDataUri;
-  const buffer = await readFile(path.join(process.cwd(), "src/assets/tico.png"));
-  cachedTicoDataUri = `data:image/png;base64,${buffer.toString("base64")}`;
-  return cachedTicoDataUri;
-}
-
-const cachedPoses = new Map<string, string>();
-
-/** Una pose de Tico (PNG de /public/tico) como data URI, para las imágenes al compartir. */
-export async function getTicoPoseDataUri(pose: "idle" | "celebra" | "lentes" | "pulgar" | "saluda" | "bienvenida"): Promise<string> {
-  const hit = cachedPoses.get(pose);
-  if (hit) return hit;
-  const buffer = await readFile(path.join(process.cwd(), "public/tico", `${pose}.png`));
-  const uri = `data:image/png;base64,${buffer.toString("base64")}`;
-  cachedPoses.set(pose, uri);
-  return uri;
 }

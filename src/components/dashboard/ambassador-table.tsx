@@ -74,7 +74,7 @@ export default function AmbassadorTable({
     <div>
       <div className="overflow-x-auto rounded-lg border border-white/10">
         <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="bg-white/5 text-xs uppercase tracking-wide text-neutral-400">
+          <thead className="bg-white/5 text-xs text-neutral-400">
             <tr>
               <th className="px-3 py-2">Embajador</th>
               <th className="px-3 py-2 text-right">Órdenes</th>
@@ -130,7 +130,7 @@ export default function AmbassadorTable({
           Exportar embajadores (CSV)
         </Button>
         <p className="text-xs text-neutral-500">
-          La comisión es solo informativa: ANC no la paga, tú se la pagas a cada embajador.
+          La comisión es solo informativa: TIDO no la paga, tú se la pagas a cada embajador.
         </p>
       </div>
     </div>

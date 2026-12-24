@@ -4,9 +4,9 @@
  */
 import Link from "next/link";
 import JsonLd from "@/components/json-ld";
-import Tico from "@/components/tico";
+import Tido from "@/components/tido";
 import type { Faq } from "@/lib/faqs";
-import type { TicoPose } from "@/lib/tico";
+import type { TidoMood } from "@/lib/tido";
 import { SEO_PAGES } from "@/lib/seo-pages";
 import { breadcrumbJsonLd, faqJsonLd, absoluteUrl, SITE_NAME } from "@/lib/seo";
 
@@ -20,7 +20,7 @@ export default function SeoPage({
   answer,
   sections,
   faqs,
-  pose = "saluda",
+  mood = "guino",
   datePublished = "2026-12-01",
 }: {
   path: string;
@@ -31,7 +31,7 @@ export default function SeoPage({
   answer: string;
   sections: SeoSection[];
   faqs: Faq[];
-  pose?: TicoPose;
+  mood?: TidoMood;
   datePublished?: string;
 }) {
   const others = SEO_PAGES.filter((p) => p.path !== path);
@@ -61,17 +61,17 @@ export default function SeoPage({
         ]}
       />
 
-      <nav aria-label="Ruta" className="font-mono text-xs uppercase tracking-[.12em] text-neutral-400">
+      <nav aria-label="Ruta" className="font-mono text-xs text-neutral-400">
         <Link href="/" className="hover:text-white">Inicio</Link>
         {" / "}
         <Link href="/productores" className="hover:text-white">Productores</Link>
       </nav>
 
       <div className="mt-6 flex items-end gap-3">
-        <Tico pose={pose} width={72} priority />
-        <p className="font-mono text-xs font-black uppercase tracking-[.2em] text-[var(--anc-vermilion)]">{eyebrow}</p>
+        <Tido mood={mood} width={72} />
+        <p className="font-mono text-xs font-black text-[var(--anc-accent)]">{eyebrow}</p>
       </div>
-      <h1 className="mt-3 text-[clamp(2rem,6vw,3.4rem)] font-black uppercase leading-[1.02] tracking-tight">{h1}</h1>
+      <h1 className="mt-3 text-[clamp(2rem,6vw,3.4rem)] font-black leading-[1.02] tracking-tight">{h1}</h1>
 
       <p className="glass mt-6 rounded-2xl px-5 py-4 text-lg leading-8 text-white" style={{ ["--gr" as string]: "20px" }}>
         {answer}
@@ -121,22 +121,22 @@ export default function SeoPage({
           <ul className="mt-3 space-y-2">
             {others.map((p) => (
               <li key={p.path}>
-                <Link href={p.path} className="font-semibold text-white underline decoration-[var(--anc-vermilion)] decoration-2 underline-offset-4">
+                <Link href={p.path} className="font-semibold text-white underline decoration-[var(--anc-accent)] decoration-2 underline-offset-4">
                   {p.label}
                 </Link>
                 <span className="text-neutral-400"> — {p.summary}</span>
               </li>
             ))}
             <li>
-              <Link href="/productores" className="font-semibold text-white underline decoration-[var(--anc-vermilion)] decoration-2 underline-offset-4">
-                Todo lo que incluye ANC Tickets
+              <Link href="/productores" className="font-semibold text-white underline decoration-[var(--anc-accent)] decoration-2 underline-offset-4">
+                Todo lo que incluye TIDO Tickets
               </Link>
             </li>
           </ul>
         </section>
 
         <p className="text-sm text-neutral-500">
-          ANC Tickets opera hoy en Chile y cobra en pesos chilenos. El cargo de servicio del 10% lo paga quien compra la entrada.
+          TIDO Tickets opera hoy en Chile y cobra en pesos chilenos. El cargo de servicio del 10% lo paga quien compra la entrada.
         </p>
       </div>
     </main>

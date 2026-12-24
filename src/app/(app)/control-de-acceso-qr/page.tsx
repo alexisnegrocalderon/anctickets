@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SeoPage from "@/components/seo-page";
 
 export const metadata: Metadata = {
-  title: "Control de acceso con QR gratis para eventos | ANC Tickets",
+  title: "Control de acceso con QR gratis para eventos | TIDO Tickets",
   description:
     "Controla la entrada de tu evento escaneando códigos QR con el celular de tu staff, sin comprar equipos. Cada entrada con nombre y RUT. Gratis para productoras en Chile.",
   alternates: { canonical: "/control-de-acceso-qr" },
@@ -15,8 +15,8 @@ export default function Page() {
       breadcrumbName="Control de acceso QR"
       eyebrow="Control de acceso"
       h1="Control de acceso con QR para tu evento, sin pagar equipos"
-      answer="Con ANC Tickets cada entrada trae un código QR único y tu staff lo escanea desde su propio celular, sin instalar nada. Un código ya usado no vuelve a entrar y ves en vivo cuánta gente ha ingresado. Es gratis para la productora."
-      pose="lentes"
+      answer="Con TIDO Tickets cada entrada trae un código QR único y tu staff lo escanea desde su propio celular, sin instalar nada. Un código ya usado no vuelve a entrar y ves en vivo cuánta gente ha ingresado. Es gratis para la productora."
+      mood="atento"
       sections={[
         {
           h2: "Cómo funciona en la puerta",

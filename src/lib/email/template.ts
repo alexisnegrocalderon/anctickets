@@ -20,7 +20,7 @@ import {
   para,
   row,
   softBox,
-  ticoSeal,
+  tidoSeal,
 } from "./layout";
 import {
   EMAIL_LIMITS,
@@ -132,7 +132,7 @@ ${cover}<tr><td class="em-bar" height="4" bgcolor="${p.btnBg}" style="height:4px
 }
 
 export function footerFor(producerName: string, siteUrl: string, extra = ""): string {
-  return `${ticoSeal(siteUrl)}${extra}<strong>${esc(producerName)}</strong><br><span style="opacity:.85;">Entradas por ANC Tickets</span><br><a href="${esc(siteUrl)}/mis-entradas" class="em-muted" style="color:${LIGHT.muted};text-decoration:underline;">${esc(siteUrl.replace(/^https?:\/\//, ""))}/mis-entradas</a>`;
+  return `${tidoSeal(siteUrl)}${extra}<strong>${esc(producerName)}</strong><br><span style="opacity:.85;">Entradas por TIDO Tickets</span><br><a href="${esc(siteUrl)}/mis-entradas" class="em-muted" style="color:${LIGHT.muted};text-decoration:underline;">${esc(siteUrl.replace(/^https?:\/\//, ""))}/mis-entradas</a>`;
 }
 
 function ticketCard(
@@ -177,7 +177,7 @@ export function renderTicketEmail(data: TicketEmailData): RenderedEmail {
   const site = data.siteUrl.replace(/\/+$/, "");
   const ev = data.event;
   const p = buildPalette(resolveAccent(ev.theme, ev.accentColor));
-  const producer = sanitizeText(data.producerName ?? "", 80, { multiline: false }) || "ANC Tickets";
+  const producer = sanitizeText(data.producerName ?? "", 80, { multiline: false }) || "TIDO Tickets";
   const title = sanitizeText(ev.title, 140, { multiline: false }) || "Tu evento";
   const venue = sanitizeText(ev.venue ?? "", 160, { multiline: false });
   const when = formatEventWhen(ev.eventDate);
@@ -305,7 +305,7 @@ ${para("Si no ves los códigos, ábrelos desde ese botón con tu cuenta.", { siz
     if (blocks.whatsappUrl) t.push(`WhatsApp: ${blocks.whatsappUrl}`);
     if (blocks.contactEmail) t.push(`Correo: ${blocks.contactEmail}`);
   }
-  t.push("", "--", `${producer} · Entradas por ANC Tickets`);
+  t.push("", "--", `${producer} · Entradas por TIDO Tickets`);
 
   return {
     subject: safeSubject(data.isTest ? "[Prueba] Tus entradas para " : "Tus entradas para ", ev.title),

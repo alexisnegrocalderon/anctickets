@@ -1,10 +1,10 @@
 "use client";
 
-/** ANC dashboard: copia el link público del evento al portapapeles. */
+/** TIDO dashboard: copia el link público del evento al portapapeles. */
 import { useState } from "react";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-h-11 rounded-full border border-white/20 px-5 py-2 text-sm font-semibold text-white transition hover:border-[var(--anc-accent-light)] hover:text-[var(--anc-accent-light)]";
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap min-h-11 rounded-[18px] border border-white/20 px-5 py-2 text-sm font-semibold text-white transition hover:border-[var(--anc-accent-light)] hover:text-[var(--anc-accent-light)]";
 
 export default function CopyEventLinkButton({
   slug,

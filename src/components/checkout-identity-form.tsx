@@ -67,7 +67,7 @@ export default function CheckoutIdentityForm({
   return (
     <div className="flex flex-col gap-3">
       <fieldset className="rounded-xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4" disabled={disabled}>
-        <legend className="px-1 font-mono text-[10px] font-bold uppercase tracking-[.18em] text-[var(--anc-yellow)]">
+        <legend className="px-1 font-mono text-xs font-bold text-[var(--anc-yellow)]">
           Tus datos
         </legend>
 
@@ -148,7 +148,7 @@ export default function CheckoutIdentityForm({
 
       {entries.length >= 2 || (single && !firstIsMe) ? (
         <fieldset className="rounded-xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4" disabled={disabled}>
-          <legend className="px-1 font-mono text-[10px] font-bold uppercase tracking-[.18em] text-[var(--anc-yellow)]">
+          <legend className="px-1 font-mono text-xs font-bold text-[var(--anc-yellow)]">
             {single ? "Quién usa la entrada" : `Quién usa cada entrada (${entries.length})`}
           </legend>
           <p className="mb-3 text-xs leading-5 text-neutral-400">

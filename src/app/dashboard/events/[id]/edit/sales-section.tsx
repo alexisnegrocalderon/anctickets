@@ -25,7 +25,7 @@ const clp = (n: number) => `$${Math.round(n).toLocaleString("es-CL")}`;
 export default function SalesSection({ eventId, data }: { eventId: string; data: SalesData }) {
   return (
     <Card className="mb-6">
-      <h2 className="mb-4 text-2xl uppercase text-white">Ventas</h2>
+      <h2 className="mb-4 text-2xl text-white">Ventas</h2>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
@@ -65,7 +65,7 @@ export default function SalesSection({ eventId, data }: { eventId: string; data:
       {data.perType.length > 0 ? (
         <div className="mt-5 overflow-x-auto rounded-lg border border-white/10">
           <table className="w-full min-w-[420px] text-left text-sm">
-            <thead className="bg-white/5 text-xs uppercase tracking-wide text-neutral-400">
+            <thead className="bg-white/5 text-xs text-neutral-400">
               <tr>
                 <th className="px-3 py-2">Entrada</th>
                 <th className="px-3 py-2 text-right">Vendidas</th>

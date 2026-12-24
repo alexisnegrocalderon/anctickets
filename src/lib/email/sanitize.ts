@@ -228,15 +228,15 @@ function headerSafe(text: string): string {
     .trim();
 }
 
-const SENDER_SUFFIX = " vía ANC Tickets";
+const SENDER_SUFFIX = " vía TIDO Tickets";
 
-/** "<productora> vía ANC Tickets" sanitizado y de 60 caracteres como máximo. */
+/** "<productora> vía TIDO Tickets" sanitizado y de 60 caracteres como máximo. */
 export function safeSenderName(producerName: string | null | undefined): string {
   const name = headerSafe(typeof producerName === "string" ? producerName : "");
-  if (!name) return "ANC Tickets";
+  if (!name) return "TIDO Tickets";
   const room = EMAIL_LIMITS.senderName - Array.from(SENDER_SUFFIX).length;
   const cut = Array.from(name).slice(0, room).join("").trim();
-  return cut ? `${cut}${SENDER_SUFFIX}` : "ANC Tickets";
+  return cut ? `${cut}${SENDER_SUFFIX}` : "TIDO Tickets";
 }
 
 const DEFAULT_FROM_ADDRESS = "tickets@ancdigital.cl";
@@ -252,9 +252,9 @@ export function senderAddress(envValue: string | undefined = process.env.RESEND_
   return validateContactEmail(candidate) ?? DEFAULT_FROM_ADDRESS;
 }
 
-/** `from` a partir de un nombre ya armado ("X vía ANC Tickets"): se vuelve a sanear y se recorta a 60. */
+/** `from` a partir de un nombre ya armado ("X vía TIDO Tickets"): se vuelve a sanear y se recorta a 60. */
 export function fromHeaderForSender(senderName: string, envValue?: string): string {
-  const name = Array.from(headerSafe(senderName)).slice(0, EMAIL_LIMITS.senderName).join("").trim() || "ANC Tickets";
+  const name = Array.from(headerSafe(senderName)).slice(0, EMAIL_LIMITS.senderName).join("").trim() || "TIDO Tickets";
   return `${name} <${senderAddress(envValue)}>`;
 }
 
@@ -267,7 +267,7 @@ export function buildFromHeader(producerName: string | null | undefined, envValu
 export function safeSubject(prefix: string, title: string | null | undefined): string {
   const cleanTitle = sanitizeText(title ?? "", EMAIL_LIMITS.subject, { multiline: false });
   const subject = sanitizeText(`${prefix}${cleanTitle}`, EMAIL_LIMITS.subject + prefix.length, { multiline: false });
-  return subject || "ANC Tickets";
+  return subject || "TIDO Tickets";
 }
 
 /** Enmascara un correo para los logs: "ca***@gm***.com". */

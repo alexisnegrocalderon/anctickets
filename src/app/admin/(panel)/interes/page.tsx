@@ -15,7 +15,7 @@ export default async function AdminInterestPage() {
 
   return (
     <div>
-      <h2 className="text-3xl uppercase leading-none text-white">Interés</h2>
+      <h2 className="text-3xl leading-none text-white">Interés</h2>
       <p className="mt-1.5 text-sm text-[var(--anc-muted-text)]">
         Productoras que tocaron «Avísame» en una función que aún no sale. Úsalo para decidir qué construir primero.
       </p>

@@ -33,7 +33,7 @@ export default function TeamAccessSection({ email, hasTotp, hasPassword, viaGoog
 
   return (
     <Card>
-      <h2 className="text-2xl uppercase text-white">Acceso con clave y 2 pasos</h2>
+      <h2 className="text-2xl text-white">Acceso con clave y 2 pasos</h2>
       <p className={muted}>
         Una forma alternativa de entrar a la administración sin Google. Entras con correo, clave y código en un solo
         paso. La clave sola no sirve de nada: sin el código no se crea ninguna sesión.
@@ -48,7 +48,7 @@ export default function TeamAccessSection({ email, hasTotp, hasPassword, viaGoog
 
       <div className="mt-4 flex flex-col gap-3">
         <div className={sub}>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-[var(--anc-muted-text)]">
+          <p className="font-mono text-[11px] font-bold text-[var(--anc-muted-text)]">
             Tu acceso con clave
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -250,7 +250,7 @@ function EnrollFlow({ onCancel }: { onCancel: () => void }) {
       }
       const { data, error: enrollError } = await supabase.auth.mfa.enroll({
         factorType: "totp",
-        friendlyName: "ANC Tickets · Administración",
+        friendlyName: "TIDO Tickets · Administración",
       });
       if (enrollError || !data) {
         setError("No se pudo iniciar la activación. Inténtalo de nuevo.");

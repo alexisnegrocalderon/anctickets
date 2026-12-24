@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ANC: hoja (sheet) que sube desde abajo. Siempre está montada y se anima con
+ * TIDO: hoja (sheet) que sube desde abajo. Siempre está montada y se anima con
  * transform (ver .anc-sheet en brand.css), así el cierre también es suave y
  * los formularios de dentro no pierden lo escrito. Escape o el fondo la cierran.
  */
@@ -51,7 +51,7 @@ export default function Sheet({
       >
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/20" aria-hidden="true" />
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id={titleId} className="text-2xl uppercase text-white">
+          <h2 id={titleId} className="text-2xl text-white">
             {title}
           </h2>
           <button

@@ -49,7 +49,7 @@ export function tierRejectionMessage(
 
 /** Mapea los errores de las RPC a mensajes para el comprador. */
 export function friendlyRpcError(message: string, ticketTypes?: Map<string, TicketType>): CheckoutError | null {
-  // Productora suspendida por ANC (migración 0010): no se crean órdenes nuevas.
+  // Productora suspendida por TIDO (migración 0010): no se crean órdenes nuevas.
   if (message.includes("ORGANIZER_SUSPENDED")) {
     return new CheckoutError("Las ventas de este evento no están disponibles por ahora.", 403);
   }

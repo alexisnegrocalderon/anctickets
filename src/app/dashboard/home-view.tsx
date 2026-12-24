@@ -24,7 +24,7 @@ import {
 import InstallBanner from "@/components/pwa/install-banner";
 import HomeStack, { type HomeStackItem } from "@/components/dashboard/home-stack";
 import ShareEventButton from "@/components/dashboard/share-event-button";
-import Tico from "@/components/tico";
+import Tido from "@/components/tido";
 
 export type HomeEventRow = Pick<Event, "id" | "title" | "slug" | "event_date" | "venue" | "image_url" | "status" | "theme" | "accent_color">;
 export type HomeTierRow = Pick<
@@ -45,7 +45,7 @@ export interface HomeViewProps {
 
 const STATUS_LABEL: Record<Event["status"], string> = { draft: "Borrador", published: "Publicado", cancelled: "Cancelado" };
 
-/** Inicio del panel (bento de vidrio líquido). Solo dibuja: los datos llegan listos desde page.tsx. */
+/** Inicio del panel. Solo dibuja: los datos llegan listos desde page.tsx. */
 export default function HomeView({ name, mpConnected, events: rawEvents, tiers, weekOrders, recentOrders, now }: HomeViewProps) {
   // La fecha del evento viene como hora de pared; aquí se pasa al instante real (ver eventInstant).
   const events = rawEvents.map((e) => ({ ...e, event_date: eventInstant(e.event_date) }));
@@ -104,7 +104,7 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
           <li key={item.id} className={`rounded-2xl px-3.5 py-2.5 ${i === 0 ? "lg-hl shadow-[0_14px_30px_-18px_rgba(0,0,0,.35)]" : ""}`}>
             <div className="flex items-center justify-between gap-2">
               <p className="flex min-w-0 items-center gap-2 truncate text-[13.5px] font-bold">
-                <span className={`h-2 w-2 shrink-0 rounded-full ${item.tone === "ok" ? "bg-[#34C759]" : "bg-[#FF9F0A]"}`} />
+                <span className={`h-2 w-2 shrink-0 rounded-full ${item.tone === "ok" ? "bg-[var(--anc-ok)]" : "bg-[var(--anc-warn)]"}`} />
                 <span className="truncate">{item.title}</span>
               </p>
               {item.amount !== null ? <span className="shrink-0 text-[13px] font-semibold">{clp(item.amount)}</span> : null}
@@ -159,7 +159,7 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
               }`}
             >
               {d.day}
-              {eventDays.has(d.key) && !d.today ? <span className="absolute -bottom-0.5 h-1.5 w-1.5 rounded-full bg-[var(--anc-vermilion)]" /> : null}
+              {eventDays.has(d.key) && !d.today ? <span className="absolute -bottom-0.5 h-1.5 w-1.5 rounded-full bg-[var(--anc-accent)]" /> : null}
             </span>
           </div>
         ))}
@@ -175,7 +175,7 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
                 <span className="flex-1 border-t border-dashed border-[var(--anc-border-dark)]" />
               </p>
               <Link href={`/dashboard/events/${item.eventId}/edit`} className="flex items-center gap-3 pb-1.5">
-                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--anc-fill)] ${item.kind === "event" ? "text-[var(--anc-vermilion)]" : "text-[var(--anc-muted-text)]"}`}>
+                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--anc-fill)] ${item.kind === "event" ? "text-[var(--anc-accent)]" : "text-[var(--anc-muted-text)]"}`}>
                   {item.kind === "event" ? <StarGlyph /> : <TicketGlyph />}
                 </span>
                 <span className="min-w-0">
@@ -221,8 +221,8 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
       <InstallBanner />
 
       {/* ---------- Saludo + accesos rápidos ---------- */}
-      <div className="grid gap-3 lg:grid-cols-[1.45fr_repeat(4,1fr)] lg:gap-3.5">
-        <header className="flex items-center justify-between gap-4 lg:flex-col lg:items-start lg:justify-center lg:pr-2">
+      <div className="grid gap-3 lg:grid-cols-4 xl:grid-cols-[1.45fr_repeat(4,1fr)] lg:gap-3.5">
+        <header className="flex items-center justify-between gap-4 lg:col-span-4 lg:flex-col lg:items-start lg:justify-center lg:pr-2 xl:col-span-1">
           <div className="min-w-0">
             <p className="text-[13px] font-medium text-[var(--anc-muted-text)]">{todayLabel(now)}</p>
             <h1 className="mt-0.5 truncate text-[clamp(1.75rem,7vw,2.25rem)] leading-[1.05] lg:whitespace-normal">
@@ -250,13 +250,13 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
             </p>
           </div>
           <span className="lg relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full lg:hidden">
-            <Tico pose="idle" width={34} motion="none" />
+            <Tido mood="atento" width={34} motion="none" />
           </span>
         </header>
 
         {/* Ventas de la semana (celular; en escritorio va en el saludo) */}
         <section className="lg relative overflow-hidden rounded-[24px] px-5 py-3.5 lg:hidden" aria-label="Ventas de la semana">
-          <p className="font-mono text-[10.5px] font-bold uppercase tracking-[.12em] text-[var(--anc-at)]">Ventas esta semana</p>
+          <p className="font-mono text-[10.5px] font-bold text-[var(--anc-at)]">Ventas esta semana</p>
           <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.04em]">{clp(week.total)}</p>
           <p className={`mt-2 text-[12.5px] font-semibold ${week.total > 0 ? "text-[var(--anc-ok)]" : "text-[var(--anc-muted-text)]"}`}>
             {week.change === null ? `${week.tickets} entradas en 7 días` : `${week.change >= 0 ? "▲" : "▼"} ${Math.abs(week.change)}% vs semana pasada`}
@@ -291,12 +291,12 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
 
       {events.length === 0 ? (
         <section className="lg mt-3.5 flex flex-col items-center rounded-[28px] px-6 py-12 text-center">
-          <Tico pose="bienvenida" width={190} className="mb-2" />
+          <Tido mood="feliz" width={190} className="mb-2" />
           <h2 className="text-2xl">Tu primer evento te espera</h2>
           <p className="mt-2 max-w-sm text-sm text-[var(--anc-muted-text)]">
             Créalo en unos minutos y comparte el link para empezar a vender. Aquí vas a ver tus ventas, tu agenda y cada compra en vivo.
           </p>
-          <Link href="/dashboard/events/new" className="neon mt-6 inline-flex min-h-12 items-center rounded-full px-6 text-sm">
+          <Link href="/dashboard/events/new" className="neon mt-6 inline-flex min-h-12 items-center rounded-[18px] px-6 text-sm">
             + Crear evento
           </Link>
         </section>
@@ -332,7 +332,7 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
             <div className="grid grid-cols-2 gap-3.5 lg:col-start-3 lg:row-start-2 lg:grid-cols-1">
               <RingCard
                 percent={occ.percent}
-                color="var(--anc-vermilion)"
+                color="var(--anc-accent)"
                 labelColor="var(--anc-at)"
                 label="Ocupación"
                 value={next ? `${occ.sold} de ${occ.total}` : "—"}
@@ -340,7 +340,7 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
               />
               <RingCard
                 percent={onSale ? occupancy([onSale]).percent : 0}
-                color="#34C759"
+                color="var(--anc-ok)"
                 labelColor="var(--anc-ok)"
                 label="En venta"
                 value={onSale ? `${onSale.sold_count} de ${onSale.quantity}` : "—"}
@@ -420,7 +420,7 @@ function QaBody({ label, longLabel, hint, icon, primary }: { label: string; long
     <>
       <span
         className={`absolute left-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-[11px] lg:left-4 lg:top-4 lg:h-[52px] lg:w-[52px] lg:rounded-2xl ${
-          primary ? "anc-fab anc-on-dark text-white" : "border border-[var(--anc-border)] bg-[var(--anc-fill)] text-[var(--anc-vermilion)]"
+          primary ? "anc-fab anc-on-dark text-white" : "border border-[var(--anc-border)] bg-[var(--anc-fill)] text-[var(--anc-accent)]"
         }`}
       >
         {icon}
@@ -470,7 +470,7 @@ function Tag({ tone, children }: { tone: "accent" | "muted"; children: ReactNode
   return (
     <span
       className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
-        tone === "accent" ? "bg-[var(--anc-vermilion)]/15 text-[var(--anc-at)]" : "bg-[var(--anc-fill)] text-[var(--anc-muted-text)]"
+        tone === "accent" ? "bg-[var(--anc-accent)]/15 text-[var(--anc-at)]" : "bg-[var(--anc-fill)] text-[var(--anc-muted-text)]"
       }`}
     >
       {children}
@@ -481,7 +481,7 @@ function Tag({ tone, children }: { tone: "accent" | "muted"; children: ReactNode
 function Bar({ percent, className = "" }: { percent: number; className?: string }) {
   return (
     <span className={`lg-track block h-1.5 overflow-hidden rounded-full ${className}`} role="img" aria-label={`${percent}%`}>
-      <span className="block h-full rounded-full bg-[var(--anc-vermilion)]" style={{ width: `${Math.max(percent, percent > 0 ? 4 : 0)}%` }} />
+      <span className="block h-full rounded-full bg-[var(--anc-accent)]" style={{ width: `${Math.max(percent, percent > 0 ? 4 : 0)}%` }} />
     </span>
   );
 }
@@ -493,7 +493,7 @@ function Spark({ values, className = "" }: { values: number[]; className?: strin
       {values.map((v, i) => (
         <span
           key={i}
-          className={`w-[9px] rounded-[4px] bg-[var(--anc-vermilion)] ${i === values.length - 1 ? "" : "opacity-35"}`}
+          className={`w-[9px] rounded-[4px] bg-[var(--anc-accent)] ${i === values.length - 1 ? "" : "opacity-35"}`}
           style={{ height: `${Math.max(12, (v / max) * 100)}%` }}
         />
       ))}
@@ -540,7 +540,7 @@ function RingCard({
         </text>
       </svg>
       <div className="min-w-0">
-        <p className="truncate font-mono text-[9.5px] font-bold uppercase tracking-[.08em]" style={{ color: labelColor }}>
+        <p className="truncate font-mono text-[9.5px] font-bold" style={{ color: labelColor }}>
           {label}
         </p>
         <p className="truncate text-[13.5px] font-bold">{value}</p>
@@ -559,7 +559,7 @@ function Poster({ event }: { event: EventRow }) {
         <img src={event.image_url} alt="" className="h-full w-full object-cover" loading="lazy" />
       ) : (
         <span className="flex h-full w-full items-end p-1.5" style={{ backgroundImage: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}>
-          <span className="line-clamp-3 text-[13px] font-black uppercase leading-[.95]" style={{ color: theme.ink }}>
+          <span className="line-clamp-3 text-[13px] font-black leading-[.95]" style={{ color: theme.ink }}>
             {event.title}
           </span>
         </span>
@@ -571,11 +571,11 @@ function Poster({ event }: { event: EventRow }) {
 function Promo({ next, mpConnected }: { next: EventRow | null; mpConnected: boolean }) {
   const shell =
     "anc-promo anc-on-dark relative flex min-h-[250px] flex-col items-center justify-center gap-2 overflow-hidden rounded-[26px] px-6 py-7 text-center text-white lg:col-start-2 lg:row-start-2";
-  const button = "mt-1.5 inline-flex min-h-11 items-center rounded-full bg-white/95 px-5 text-[13px] font-semibold text-[#111]";
+  const button = "mt-1.5 inline-flex min-h-11 items-center rounded-[18px] bg-white/95 px-5 text-[13px] font-semibold text-[#111]";
   if (!mpConnected) {
     return (
       <section className={shell}>
-        <Tico pose="bienvenida" width={120} motion="none" />
+        <Tido mood="feliz" width={120} motion="none" />
         <h2 className="text-[21px]">Conecta Mercado Pago</h2>
         <p className="max-w-[16rem] text-[12.5px] text-white/90">Para recibir el dinero de tus ventas directo en tu cuenta.</p>
         <Link href="/dashboard/mercadopago/connect" className={button}>
@@ -587,7 +587,7 @@ function Promo({ next, mpConnected }: { next: EventRow | null; mpConnected: bool
   if (next) {
     return (
       <section className={shell}>
-        <Tico pose="celebra" width={120} motion="none" />
+        <Tido mood="feliz" width={120} motion="none" />
         <h2 className="max-w-full truncate text-[21px]">Comparte {next.title}</h2>
         <p className="max-w-[16rem] text-[12.5px] text-white/90">Mientras más se mueve el link, más entradas vendes.</p>
         <ShareEventButton slug={next.slug} title={next.title} className={button} copiedLabel="Link copiado ✓">
@@ -598,7 +598,7 @@ function Promo({ next, mpConnected }: { next: EventRow | null; mpConnected: bool
   }
   return (
     <section className={shell}>
-      <Tico pose="lentes" width={110} motion="none" />
+      <Tido mood="piensa" width={110} motion="none" />
       <h2 className="text-[21px]">¿Qué viene ahora?</h2>
       <p className="max-w-[16rem] text-[12.5px] text-white/90">Arma tu próximo evento y deja la venta andando sola.</p>
       <Link href="/dashboard/events/new" className={button}>

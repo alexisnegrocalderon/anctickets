@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ANC — detalles inmersivos de la portada, todo con un solo grupo de listeners
+ * TIDO — detalles inmersivos de la portada, todo con un solo grupo de listeners
  * pasivos y rAF:
  *  - brillo radial que sigue el dedo/mouse en [data-glow] (--mx, --my)
  *  - inclinación (máx. 8°) del celular fijo [data-tilt-global]: mouse en

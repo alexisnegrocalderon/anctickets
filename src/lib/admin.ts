@@ -8,7 +8,7 @@ import { decideAdminAccess, extractAmrMethods, isAdminUser, type AdminAccessDeci
 export * from "@/lib/admin-core";
 
 /**
- * Acceso al panel de administración de ANC.
+ * Acceso al panel de administración de TIDO.
  *
  * Reglas (fallan cerrado):
  *  - Solo entran los correos de la variable de entorno ADMIN_EMAILS (lista

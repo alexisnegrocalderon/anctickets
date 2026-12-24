@@ -54,6 +54,13 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "comparar-ticketeras",
   "_next",
   "anc",
+  "tido",
+  "pos",
+  "stock",
+  "control",
+  "productos",
+  "planes",
+  "precios",
   "ancdigital",
 ]);
 

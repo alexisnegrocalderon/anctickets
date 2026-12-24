@@ -1,5 +1,5 @@
-/* ANC Tickets — service worker escrito a mano. Sube VERSION para invalidar cachés. */
-const VERSION = "v1";
+/* TIDO Tickets — service worker escrito a mano. Sube VERSION para invalidar cachés. */
+const VERSION = "v2";
 const STATIC_CACHE = `anc-static-${VERSION}`;
 const PAGES_CACHE = `anc-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";

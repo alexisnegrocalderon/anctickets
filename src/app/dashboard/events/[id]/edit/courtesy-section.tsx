@@ -13,7 +13,7 @@ export default function CourtesySection({
 }) {
   return (
     <Card className="mb-6">
-      <h2 className="mb-1 text-2xl uppercase text-white">Cortesías</h2>
+      <h2 className="mb-1 text-2xl text-white">Cortesías</h2>
       <p className="mb-4 text-sm text-neutral-400">
         Emite una entrada gratis a una persona (invitados, prensa, artistas). Descuenta del cupo y le llega por correo
         con su QR. Se piden su nombre y RUT o pasaporte porque en la puerta se compara con el carné; para varios
@@ -29,7 +29,7 @@ export default function CourtesySection({
               <select
                 name="ticket_type_id"
                 required
-                className="w-full rounded-lg border border-white/15 bg-[#101010] px-3 py-2 text-sm text-[#f5f4f1] focus:border-[var(--anc-accent)] focus:outline-none"
+                className="w-full rounded-lg border border-white/15 bg-[var(--anc-surface)] px-3 py-2 text-sm text-[#f5f4f1] focus:border-[var(--anc-accent)] focus:outline-none"
               >
                 {ticketTypes.map((t) => (
                   <option key={t.id} value={t.id}>

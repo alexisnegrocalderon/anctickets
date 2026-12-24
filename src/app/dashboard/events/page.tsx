@@ -5,7 +5,7 @@ import type { Event } from "@/lib/database.types";
 import { LinkButton, PageHeader } from "@/components/dashboard/ui";
 import InstallBanner from "@/components/pwa/install-banner";
 import CopyEventLinkButton from "@/components/dashboard/copy-event-link-button";
-import Tico from "@/components/tico";
+import Tido from "@/components/tido";
 import ComingSoon from "@/components/dashboard/coming-soon";
 import { isFeatureId, type FeatureId } from "@/lib/coming-soon";
 import { resolveEventTheme } from "@/lib/event-themes";
@@ -47,7 +47,7 @@ export default async function DashboardEventsPage() {
     <div>
       <InstallBanner />
       {!profile?.mp_connected ? (
-        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-[var(--anc-vermilion)]/40 bg-[var(--anc-vermilion)]/10 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-[var(--anc-accent)]/40 bg-[var(--anc-accent)]/10 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <p className="font-semibold text-white">Conecta tu cuenta de Mercado Pago</p>
             <p className="mt-0.5 text-sm text-[var(--anc-muted-text)]">
@@ -72,8 +72,8 @@ export default async function DashboardEventsPage() {
 
       {!events || events.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-white/20 px-6 py-14 text-center">
-          <Tico pose="bienvenida" width={190} className="mx-auto mb-2" />
-          <p className="font-display text-3xl uppercase text-white">Aún no hay eventos</p>
+          <Tido mood="feliz" width={190} className="mx-auto mb-2" />
+          <p className="font-display text-3xl text-white">Aún no hay eventos</p>
           <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--anc-muted-text)]">
             Crea el primero en unos minutos y comparte el link para empezar a vender.
           </p>
@@ -105,7 +105,7 @@ export default async function DashboardEventsPage() {
                       style={{ backgroundImage: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
                     >
                       <p
-                        className="font-display line-clamp-3 text-3xl uppercase leading-[.98]"
+                        className="font-display line-clamp-3 text-3xl leading-[.98]"
                         style={{ color: theme.ink }}
                       >
                         {event.title}
@@ -113,7 +113,7 @@ export default async function DashboardEventsPage() {
                     </div>
                   )}
                   <span
-                    className={`absolute left-3 top-3 rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[.1em] backdrop-blur ${statusClass[event.status]}`}
+                    className={`absolute left-3 top-3 rounded-full px-3 py-1 font-mono text-[11px] font-bold backdrop-blur ${statusClass[event.status]}`}
                   >
                     {statusLabel[event.status]}
                   </span>

@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+/** La dirección de antes. Cuando el sitio pasa a otra, los enlaces ya compartidos llevan a la nueva. */
+const OLD_HOST = "tickets.ancdigital.cl";
+const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
+const moved = site.startsWith("https://") && new URL(site).host !== OLD_HOST;
+
 const nextConfig: NextConfig = {
   async headers() {
     return [
@@ -19,6 +24,18 @@ const nextConfig: NextConfig = {
     return [
       { source: "/dashboard/tickets", destination: "/mis-entradas", permanent: false },
       { source: "/dashboard/events/:id/scan", destination: "/scan/:id", permanent: false },
+      // /api y /auth se quedan: Mercado Pago avisa los pagos a la dirección con que nació cada compra.
+      // Temporal a propósito: si la dirección nueva falla se puede volver atrás sin que el navegador la recuerde.
+      ...(moved
+        ? [
+            {
+              source: "/:path((?!api/|auth/).*)",
+              has: [{ type: "host" as const, value: OLD_HOST }],
+              destination: `${site}/:path`,
+              permanent: false,
+            },
+          ]
+        : []),
     ];
   },
 };

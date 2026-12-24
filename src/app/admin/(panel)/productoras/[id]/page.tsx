@@ -47,7 +47,7 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
   const cuentaBody = (
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="rounded-2xl bg-[var(--anc-fill)] p-4">
-        <h3 className="text-xl uppercase text-white">Mercado Pago</h3>
+        <h3 className="text-xl text-white">Mercado Pago</h3>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Badge tone={profile.mp_connected ? "success" : "neutral"}>{profile.mp_connected ? "Conectada" : "Sin conectar"}</Badge>
           {mpExpired ? <Badge tone="danger">Autorización vencida</Badge> : null}
@@ -77,7 +77,7 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
         </dl>
       </div>
       <div className="rounded-2xl bg-[var(--anc-fill)] p-4">
-        <h3 className="text-xl uppercase text-white">Datos</h3>
+        <h3 className="text-xl text-white">Datos</h3>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
           <dt className="text-[var(--anc-muted-text)]">Nombre de cuenta</dt>
           <dd className="break-words text-white">{profile.full_name ?? "—"}</dd>
@@ -116,15 +116,15 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
               </div>
               <dl className="mt-3 grid grid-cols-3 gap-3 text-sm">
                 <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Ventas</dt>
+                  <dt className="font-mono text-xs text-[var(--anc-muted-text)]">Ventas</dt>
                   <dd className="font-semibold text-white">{clp(t?.ventaBase ?? 0)}</dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Comisión</dt>
+                  <dt className="font-mono text-xs text-[var(--anc-muted-text)]">Comisión</dt>
                   <dd className="font-semibold text-white">{clp(t?.comisionAnc ?? 0)}</dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-[.14em] text-[var(--anc-muted-text)]">Ingresos</dt>
+                  <dt className="font-mono text-xs text-[var(--anc-muted-text)]">Ingresos</dt>
                   <dd className="font-semibold text-white">
                     {int(tk?.used ?? 0)}/{int(tk?.issued ?? 0)}
                   </dd>
@@ -195,7 +195,7 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
 
       <div className="mt-1 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[clamp(1.9rem,7vw,2.75rem)] uppercase leading-none text-white [overflow-wrap:anywhere]">{name}</h2>
+          <h2 className="text-[clamp(1.9rem,7vw,2.75rem)] leading-none text-white [overflow-wrap:anywhere]">{name}</h2>
           <p className="mt-1.5 break-all text-sm text-[var(--anc-muted-text)]">{profile.email ?? "Sin correo"}</p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             <Badge tone={profile.mp_connected ? "success" : "neutral"}>{profile.mp_connected ? "MP conectada" : "Sin MP"}</Badge>
@@ -207,7 +207,7 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
 
       {profile.suspended_at ? (
         <section role="status" className="mt-5 rounded-2xl border border-red-500/40 bg-red-500/10 p-4">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[.18em] text-red-300">Suspendida</p>
+          <p className="font-mono text-[11px] font-bold text-red-300">Suspendida</p>
           <p className="mt-1 text-sm text-white">
             Desde el {fechaHoraChile(profile.suspended_at)} ({haceCuanto(profile.suspended_at, now)}).
           </p>
@@ -220,7 +220,7 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
       <SectionTitle>Ventas</SectionTitle>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Ventas (recibe ella)" value={clp(summary?.venta_base ?? totals.ventaBase)} sub={totals.ventas === 1 ? "1 venta pagada" : `${int(totals.ventas)} ventas pagadas`} />
-        <StatTile label="Comisión ANC" value={clp(summary?.comision_anc ?? totals.comisionAnc)} sub={`Cargo de servicio ${clp(totals.cargoServicio)}`} />
+        <StatTile label="Comisión TIDO" value={clp(summary?.comision_anc ?? totals.comisionAnc)} sub={`Cargo de servicio ${clp(totals.cargoServicio)}`} />
         <StatTile label="Entradas emitidas" value={int(summary?.entradas_emitidas ?? issued)} sub={`${int(summary?.entradas_ingresadas ?? used)} ingresaron`} />
         <StatTile label="Cortesías" value={int(totals.cortesias)} sub={`Descuentos dados ${clp(totals.descuentos)}`} />
       </div>
@@ -230,7 +230,7 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
       </div>
 
       <section aria-labelledby="zona-peligro" className="mt-10 rounded-2xl border border-red-500/30 bg-red-500/[.04] p-4">
-        <h3 id="zona-peligro" className="text-xl uppercase text-red-300">
+        <h3 id="zona-peligro" className="text-xl text-red-300">
           Zona de peligro
         </h3>
         <p className="mt-1 text-sm text-neutral-300">
@@ -242,7 +242,7 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
             <button
               type="button"
               disabled
-              className="mt-4 inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-full border border-red-500/30 px-5 text-sm font-semibold text-red-300 opacity-50 sm:w-auto"
+              className="mt-4 inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-[18px] border border-red-500/30 px-5 text-sm font-semibold text-red-300 opacity-50 sm:w-auto"
             >
               Eliminar productora
             </button>
@@ -255,7 +255,7 @@ export default async function AdminOrganizerPage({ params }: { params: Promise<{
             <button
               type="button"
               disabled
-              className="mt-4 inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-full border border-red-500/30 px-5 text-sm font-semibold text-red-300 opacity-50 sm:w-auto"
+              className="mt-4 inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-[18px] border border-red-500/30 px-5 text-sm font-semibold text-red-300 opacity-50 sm:w-auto"
             >
               Eliminar productora
             </button>

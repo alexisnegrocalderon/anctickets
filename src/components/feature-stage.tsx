@@ -1,5 +1,5 @@
 /**
- * ANC — las 4 funciones. Cada texto se renderiza UNA sola vez y el CSS elige:
+ * TIDO — las 4 funciones. Cada texto se renderiza UNA sola vez y el CSS elige:
  *  - escritorio (>=1024px): escena sticky, el celular queda fijo (.fs-phone) y su
  *    pantalla cambia mientras pasa el texto de cada función;
  *  - celular y tablet (<1024px): carrusel con scroll-snap, una tarjeta por función
@@ -63,12 +63,12 @@ const FEATURES: Feature[] = [
 
 export default function FeatureStage() {
   return (
-    <section id="funciones" aria-label="Funciones de ANC Tickets" className="fs relative z-[1] px-4 sm:px-8 lg:px-12">
+    <section id="funciones" aria-label="Funciones de TIDO Tickets" className="fs relative z-[1] px-4 sm:px-8 lg:px-12">
       <div className="fs-inner mx-auto max-w-6xl">
         {/* Celular fijo (modo sticky). */}
         <div className="fs-phone">
           <div className="fs-phone-tilt" data-tilt-global>
-            <Phone label="Celular con las funciones de ANC Tickets: crear evento, ventas en vivo, escáner QR y embajadores">
+            <Phone label="Celular con las funciones de TIDO Tickets: crear evento, ventas en vivo, escáner QR y embajadores">
               {FEATURES.map((f, i) => (
                 <div key={i} className={`fs-screen${i === 0 ? " is-active" : ""}`}>
                   {f.screen()}
@@ -91,12 +91,12 @@ export default function FeatureStage() {
               data-rev={i % 2 ? "" : undefined}
             >
               <div className="fs-copy">
-                <p className="font-mono text-xs font-black uppercase tracking-[.2em] text-[var(--anc-vermilion)]">
+                <p className="font-mono text-xs font-black text-[var(--anc-accent)]">
                   {f.eyebrow}
                 </p>
                 <RevealHeading
                   parts={f.title}
-                  className="mt-3 text-[clamp(2.4rem,9vw,4.6rem)] uppercase leading-[.96] text-white"
+                  className="mt-3 text-[clamp(2.4rem,9vw,4.6rem)] leading-[.96] text-white"
                 />
                 <p className="mt-4 max-w-[46ch] text-base leading-7 text-white/75 sm:text-lg">{f.body}</p>
               </div>

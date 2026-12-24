@@ -24,7 +24,7 @@ export interface OutgoingEmail {
 export function toOutgoing(to: string, r: RenderedEmail, fromName: "producer" | "anc" = "producer"): OutgoingEmail {
   const replyTo = validateContactEmail(r.replyTo ?? "");
   return {
-    from: fromHeaderForSender(fromName === "anc" ? "ANC Tickets" : r.senderName),
+    from: fromHeaderForSender(fromName === "anc" ? "TIDO Tickets" : r.senderName),
     to,
     subject: r.subject,
     html: r.html,
@@ -56,7 +56,7 @@ export async function sendTicketConfirmationEmail(params: { to: string; data: Ti
   return rendered;
 }
 
-/** Aviso de venta / resumen a la productora: remitente "ANC Tickets", sin reply_to. */
+/** Aviso de venta / resumen a la productora: remitente "TIDO Tickets", sin reply_to. */
 export async function sendAncEmail(to: string, rendered: RenderedEmail): Promise<void> {
   await sendEmail(toOutgoing(to, rendered, "anc"));
 }

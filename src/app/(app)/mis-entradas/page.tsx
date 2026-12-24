@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import Tico from "@/components/tico";
+import Tido from "@/components/tido";
 import { getVerifiedUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Badge, Card } from "@/components/dashboard/ui";
@@ -12,7 +12,7 @@ import { attendeeKey, type AttendeeInfo } from "@/lib/identity";
 import ResendEmailButton from "./resend-button";
 import LiquidWallpaper from "@/components/liquid/liquid-wallpaper";
 
-export const metadata: Metadata = { title: "Mis entradas — ANC Tickets" };
+export const metadata: Metadata = { title: "Mis entradas | TIDO Tickets" };
 
 interface OrderRow {
   id: string;
@@ -98,14 +98,14 @@ export default async function MyTicketsPage({
     <div className="anc-panel anc-liquid flex flex-1 flex-col bg-[var(--anc-bg)] text-[var(--anc-text)]">
       <LiquidWallpaper />
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:py-14">
-      <p className="font-mono text-xs font-bold uppercase tracking-[.2em] text-[var(--anc-accent)]">Tu acceso</p>
+      <p className="font-mono text-xs font-bold text-[var(--anc-accent)]">Tu acceso</p>
       <h1 className="mt-1 text-4xl font-black tracking-tight sm:text-5xl">Mis entradas</h1>
 
       {hasPendingHighlighted ? <div className="mt-4"><OrderPoller /></div> : null}
 
       {orders.length === 0 ? (
         <div className="mt-8 flex flex-col items-center gap-2 text-center sm:flex-row sm:text-left">
-          <Tico pose="idle" width={120} className="shrink-0" />
+          <Tido mood="atento" width={120} className="shrink-0" />
           <p className="text-neutral-400">
             Todavía no tienes entradas. Cuando compres, aparecerán aquí con su código QR.{" "}
             <Link href="/eventos" className="text-[var(--anc-accent-light)] underline">
@@ -184,9 +184,9 @@ function OrderCard({ order, highlighted, attendees }: { order: OrderRow; highlig
                 />
               </div>
               <p
-                className={`mt-3 text-xs font-semibold uppercase ${
-                  ticket.status === "valid" ? "text-emerald-400" : ticket.status === "used" ? "text-neutral-500" : "text-red-400"
-                }`}
+                className={`mt-3 text-xs font-semibold ${
+ ticket.status ==="valid" ?"text-emerald-400" : ticket.status ==="used" ?"text-neutral-500" :"text-red-400"
+ }`}
               >
                 {ticket.status === "valid" ? "Válida" : ticket.status === "used" ? "Ya utilizada" : "Anulada"}
               </p>

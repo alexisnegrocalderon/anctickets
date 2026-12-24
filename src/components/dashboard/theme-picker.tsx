@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * ANC dashboard: selector de mood/color de marca para el formulario plano de
+ * TIDO dashboard: selector de mood/color de marca para el formulario plano de
  * "Datos del evento" en la edición (a diferencia del wizard, que lleva su
  * propio estado de React). Expone `theme` y `accent_color` como inputs
  * ocultos para que funcione con un <form action={serverAction}> normal.
  */
 import { useState } from "react";
 import { isValidHex } from "@/lib/color";
-import { EVENT_THEME_OPTIONS, EVENT_THEME_STYLES } from "@/lib/event-themes";
+import { EVENT_THEME_OPTIONS, EVENT_THEME_STYLES, TIDO_GREEN } from "@/lib/event-themes";
 import type { EventTheme } from "@/lib/database.types";
 
 export default function ThemePicker({
@@ -20,7 +20,7 @@ export default function ThemePicker({
 }) {
   const [theme, setTheme] = useState<EventTheme>(defaultTheme);
   const [accentColor, setAccentColor] = useState(
-    defaultAccentColor && isValidHex(defaultAccentColor) ? defaultAccentColor : "#FF206E",
+    defaultAccentColor && isValidHex(defaultAccentColor) ? defaultAccentColor : TIDO_GREEN,
   );
 
   return (
@@ -78,7 +78,7 @@ export default function ThemePicker({
             type="text"
             value={accentColor}
             onChange={(e) => setAccentColor(e.target.value)}
-            placeholder="#FF206E"
+            placeholder={TIDO_GREEN}
             className="w-32 rounded-lg border border-white/15 bg-transparent px-3 py-1.5 text-sm font-mono uppercase text-[#f5f4f1] focus:border-[var(--anc-accent)] focus:outline-none"
           />
           {!isValidHex(accentColor) ? (

@@ -27,7 +27,7 @@ export default function InstallBanner() {
   return (
     <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-[var(--anc-border)] bg-[var(--anc-surface)] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
       <div className="min-w-0">
-        <p className="font-semibold text-white">Instala ANC Tickets en tu celular</p>
+        <p className="font-semibold text-white">Instala TIDO Tickets en tu celular</p>
         <p className="mt-0.5 text-sm text-[var(--anc-muted-text)]">
           Ábrela como una app y escanea entradas incluso sin internet.
         </p>

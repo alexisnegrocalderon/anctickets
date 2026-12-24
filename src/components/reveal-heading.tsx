@@ -1,5 +1,5 @@
 /**
- * ANC — titular que entra palabra por palabra, de borroso a nítido, al aparecer
+ * TIDO — titular que entra palabra por palabra, de borroso a nítido, al aparecer
  * en pantalla. El texto completo está en el HTML inicial (SEO, sin JS); el
  * efecto lo activa ScrollReveal con .motion-on y se apaga con reduced motion.
  * No se usa en el H1 del hero para no tocar el LCP.
@@ -21,7 +21,7 @@ export default function RevealHeading({
   return (
     <Tag className={`rh ${className}`}>
       {parts.map((part, pi) => (
-        <span key={pi} className={part.accent ? "text-[var(--anc-vermilion)]" : undefined}>
+        <span key={pi} className={part.accent ? "text-[var(--anc-accent)]" : undefined}>
           {part.t
             .split(" ")
             .filter(Boolean)

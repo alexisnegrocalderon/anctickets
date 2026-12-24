@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ANC dashboard: crear un evento en 3 pasos.
+ * TIDO dashboard: crear un evento en 3 pasos.
  *   1 · Lo básico   — nombre, fecha, lugar y flyer (todo lo demás, opcional y plegado).
  *   2 · Entradas    — plantillas de un toque, o una entrada armada a mano.
  *   3 · Revisar y publicar — vista previa como la ve el comprador y qué falta.
@@ -29,7 +29,7 @@ import TierFields, { EMPTY_TIER_DRAFT, tierDraftError, type TierDraft } from "@/
 import { isoToChileInput, chileLocalToIso } from "@/lib/datetime";
 import { tierDatesSummary } from "@/lib/tiers";
 import { isValidHex } from "@/lib/color";
-import { EVENT_THEME_OPTIONS, EVENT_THEME_STYLES, resolveEventTheme } from "@/lib/event-themes";
+import { EVENT_THEME_OPTIONS, EVENT_THEME_STYLES, resolveEventTheme, TIDO_GREEN } from "@/lib/event-themes";
 import { slugify } from "@/lib/slug";
 import { TICKET_TEMPLATES, buildTemplateTiers, templateError, type TemplateId } from "@/lib/ticket-templates";
 import type { EventTheme } from "@/lib/database.types";
@@ -82,7 +82,7 @@ function TierSummary({
   return (
     <li
       className={`rounded-2xl border p-4 ${
-        editing ? "border-[var(--anc-vermilion)]/60 bg-[var(--anc-vermilion)]/[.06]" : "border-white/10 bg-white/[.03]"
+        editing ? "border-[var(--anc-accent)]/60 bg-[var(--anc-accent)]/[.06]" : "border-white/10 bg-white/[.03]"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -92,7 +92,7 @@ function TierSummary({
       <p className="mt-0.5 text-sm text-neutral-400">Cupo {tier.quantity}</p>
       <p className="mt-1 text-sm text-neutral-300">{tierDatesSummary(tier)}</p>
       {editing ? (
-        <p className="mt-2 font-mono text-[11px] font-bold uppercase tracking-[.14em] text-[var(--anc-vermilion)]">
+        <p className="mt-2 font-mono text-[11px] font-bold text-[var(--anc-accent)]">
           Editando abajo
         </p>
       ) : null}
@@ -161,10 +161,10 @@ function LivePreview({
 
   return (
     <div>
-      <p className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[.18em] text-neutral-500">
+      <p className="mb-3 font-mono text-xs font-bold text-neutral-500">
         Así lo ve quien compra, en vivo
       </p>
-      <div className="anc-on-dark overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d0d] shadow-[0_20px_50px_-20px_rgba(0,0,0,.7)]">
+      <div className="anc-on-dark overflow-hidden rounded-2xl border border-white/10 bg-[var(--anc-surface)] shadow-[0_20px_50px_-20px_rgba(0,0,0,.7)]">
         <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-neutral-900">
           {imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -192,7 +192,7 @@ function LivePreview({
           )}
         </div>
         <div className="p-5">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[.18em]" style={{ color: style.text }}>
+          <p className="font-mono text-xs font-bold" style={{ color: style.text }}>
             {venue || "Tu recinto"}
           </p>
           <p className="mt-1 text-xl font-black leading-tight text-[#f5f4f1]">
@@ -213,8 +213,8 @@ function LivePreview({
               ))}
             </ul>
           ) : null}
-          <p className="mt-4 border-t border-white/10 pt-3 font-mono text-[9px] uppercase tracking-[.16em] text-neutral-600">
-            Powered by ANC Tickets
+          <p className="mt-4 border-t border-white/10 pt-3 font-mono text-xs text-neutral-600">
+            Con TIDO Tickets
           </p>
         </div>
       </div>
@@ -232,8 +232,8 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [theme, setTheme] = useState<EventTheme>("magenta");
-  const [accentColor, setAccentColor] = useState("#FF206E");
+  const [theme, setTheme] = useState<EventTheme>("custom");
+  const [accentColor, setAccentColor] = useState(TIDO_GREEN);
   const [organizerLogoUrl, setOrganizerLogoUrl] = useState("");
   const [title, setTitle] = useState("");
   const [customSlug, setCustomSlug] = useState("");
@@ -591,16 +591,16 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                   <span className="h-1 overflow-hidden rounded-full bg-white/10">
                     <motion.span
                       className="block h-full rounded-full"
-                      style={{ backgroundColor: current ? "var(--anc-vermilion)" : "rgba(255,255,255,.55)", transformOrigin: "left" }}
+                      style={{ backgroundColor: current ? "var(--anc-accent)" : "rgba(255,255,255,.55)", transformOrigin: "left" }}
                       initial={false}
                       animate={{ scaleX: visited ? 1 : 0 }}
                       transition={stepTransition}
                     />
                   </span>
                   <span
-                    className={`truncate text-[10px] font-semibold uppercase tracking-wide transition-colors ${
-                      current ? "text-white" : visited ? "text-neutral-300 group-hover:text-white" : "text-neutral-600"
-                    }`}
+                    className={`truncate text-xs font-semibold transition-colors ${
+ current ?"text-white" : visited ?"text-neutral-300 group-hover:text-white" :"text-neutral-600"
+ }`}
                   >
                     {label}
                   </span>
@@ -610,7 +610,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
           })}
         </ol>
       </nav>
-      <p className="mb-6 font-mono text-[11px] font-bold uppercase tracking-[.16em] text-[var(--anc-muted-text)]">
+      <p className="mb-6 font-mono text-[11px] font-bold text-[var(--anc-muted-text)]">
         Paso {step + 1} de {TOTAL_STEPS} · {STEP_LABELS[step]}
       </p>
 
@@ -628,7 +628,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
             >
               {step === 0 ? (
                 <div className="flex flex-col gap-5">
-                  <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] uppercase leading-[1] text-white">
+                  <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] leading-[1] text-white">
                     Cuéntanos de tu evento
                   </h1>
                   <p className="text-sm text-neutral-400">
@@ -638,7 +638,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                     <Input
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      placeholder="Fiesta ANC Verano"
+                      placeholder="Fiesta de verano"
                       autoFocus
                     />
                   </Field>
@@ -685,7 +685,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                                 }}
                               >
                                 <span
-                                  className="font-mono text-[10px] font-bold uppercase tracking-[.16em]"
+                                  className="font-mono text-xs font-bold"
                                   style={{ color: style.ink, opacity: 0.75 }}
                                 >
                                   {selected ? "Elegido ✓" : "Elegir"}
@@ -711,7 +711,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                             </span>
                             <span
                               className="h-8 w-8 shrink-0 rounded-full border-2 border-white/30"
-                              style={{ backgroundColor: isValidHex(accentColor) ? accentColor : "#FF206E" }}
+                              style={{ backgroundColor: isValidHex(accentColor) ? accentColor : TIDO_GREEN }}
                               aria-hidden="true"
                             />
                           </button>
@@ -720,7 +720,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                           <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
                             <input
                               type="color"
-                              value={isValidHex(accentColor) ? accentColor : "#FF206E"}
+                              value={isValidHex(accentColor) ? accentColor : TIDO_GREEN}
                               onChange={(e) => setAccentColor(e.target.value)}
                               className="h-10 w-14 cursor-pointer rounded-lg border border-white/15 bg-transparent"
                               aria-label="Elegir color de marca"
@@ -728,11 +728,11 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                             <Input
                               value={accentColor}
                               onChange={(e) => setAccentColor(e.target.value)}
-                              placeholder="#FF206E"
-                              className="max-w-[10rem] font-mono uppercase"
+                              placeholder={TIDO_GREEN}
+                              className="max-w-[10rem] font-mono"
                             />
                             {!isValidHex(accentColor) ? (
-                              <p className="text-xs text-red-400">Escribe un hex válido (ej. #FF206E)</p>
+                              <p className="text-xs text-red-400">Escribe un hex válido (ej. {TIDO_GREEN})</p>
                             ) : null}
                           </div>
                         ) : null}
@@ -741,7 +741,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                       <div className="flex flex-col gap-2 border-t border-white/10 pt-5">
                         <p className="text-sm font-medium text-white">Tu logo</p>
                         <p className="text-sm text-neutral-400">
-                          Si lo subes, tu página lo muestra en vez del logo de ANC — es tu marca, tu evento.
+                          Si lo subes, tu página lo muestra en vez del logo de TIDO: es tu marca, tu evento.
                         </p>
                         <ImageUpload variant="logo" defaultValue={organizerLogoUrl} onChange={setOrganizerLogoUrl} />
                       </div>
@@ -771,13 +771,13 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
 
               {step === 1 ? (
                 <div className="flex flex-col gap-5">
-                  <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] uppercase leading-[1] text-white">
+                  <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] leading-[1] text-white">
                     ¿Qué entradas vas a vender?
                   </h1>
 
                   {ticketTypes.length > 0 ? (
                     <div className="flex flex-col gap-2">
-                      <h2 className="font-mono text-[11px] font-bold uppercase tracking-[.16em] text-neutral-400">
+                      <h2 className="font-mono text-[11px] font-bold text-neutral-400">
                         Entradas agregadas ({ticketTypes.length})
                       </h2>
                       <ul className="flex flex-col gap-3">
@@ -816,7 +816,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                               onClick={() => setTemplateId(t.id)}
                               className={`rounded-2xl border p-4 text-left transition active:scale-[.99] ${
                                 selected
-                                  ? "border-[var(--anc-vermilion)]/70 bg-[var(--anc-vermilion)]/[.08]"
+                                  ? "border-[var(--anc-accent)]/70 bg-[var(--anc-accent)]/[.08]"
                                   : "border-white/10 bg-white/[.03] hover:border-white/25"
                               }`}
                             >
@@ -872,7 +872,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                   <div ref={tierFormRef} className="scroll-mt-4">
                     {customOpen || editingTierId ? (
                       <div className="rounded-2xl border border-white/10 p-4">
-                        <h2 className="mb-4 text-xl uppercase text-white">
+                        <h2 className="mb-4 text-xl text-white">
                           {editingTierId ? "Editar entrada" : "Armar una entrada a mi manera"}
                         </h2>
                         <TierFields
@@ -914,7 +914,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
 
               {step === 2 ? (
                 <div className="flex flex-col gap-4">
-                  <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] uppercase leading-[1] text-white">
+                  <h1 className="text-[clamp(1.9rem,7vw,2.6rem)] leading-[1] text-white">
                     Revisa y publica
                   </h1>
                   <p className="text-sm text-neutral-400">
@@ -966,12 +966,12 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                           key={issue.id}
                           className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between ${
                             issue.blocking
-                              ? "border-[var(--anc-vermilion)]/50 bg-[var(--anc-vermilion)]/10"
+                              ? "border-[var(--anc-accent)]/50 bg-[var(--anc-accent)]/10"
                               : "border-white/10 bg-white/[.03]"
                           }`}
                         >
                           <p className="text-sm text-neutral-100">
-                            <span className="mr-1.5 font-mono text-[11px] font-bold uppercase tracking-[.14em] text-[var(--anc-vermilion)]">
+                            <span className="mr-1.5 font-mono text-[11px] font-bold text-[var(--anc-accent)]">
                               {issue.blocking ? "Falta" : "Sugerencia"}
                             </span>
                             {issue.text}
@@ -979,7 +979,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
                           {issue.href ? (
                             <Link
                               href={issue.href}
-                              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-[var(--anc-vermilion)] px-5 text-sm font-semibold text-[var(--anc-ink)]"
+                              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[18px] bg-[var(--anc-accent)] px-5 text-sm font-semibold text-[var(--anc-ink)]"
                             >
                               {issue.label}
                             </Link>
@@ -1034,7 +1034,7 @@ export default function EventWizard({ mpConnected = true }: { mpConnected?: bool
             {step === 0 ? (
               <Link
                 href="/dashboard/events"
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-[var(--anc-accent-light)] hover:text-[var(--anc-accent-light)]"
+                className="inline-flex min-h-11 items-center justify-center rounded-[18px] border border-white/20 px-5 text-sm font-semibold text-white transition hover:border-[var(--anc-accent-light)] hover:text-[var(--anc-accent-light)]"
               >
                 Atrás
               </Link>

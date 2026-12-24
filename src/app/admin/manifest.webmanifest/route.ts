@@ -8,9 +8,9 @@ export const dynamic = "force-static";
 
 export function GET() {
   const manifest = {
-    name: "ANC Admin",
-    short_name: "ANC Admin",
-    description: "Administración de ANC Tickets.",
+    name: "TIDO Admin",
+    short_name: "TIDO Admin",
+    description: "Administración de TIDO Tickets.",
     lang: "es-CL",
     id: "/admin",
     start_url: "/ingreso",

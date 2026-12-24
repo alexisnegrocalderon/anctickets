@@ -8,7 +8,7 @@ import { getSupabase } from "@/lib/auth";
  * "no suspendida" para no romper el panel ni la página pública.
  */
 
-export const SUSPENDED_ACCOUNT_MESSAGE = "Tu cuenta está suspendida. Contacta a ANC.";
+export const SUSPENDED_ACCOUNT_MESSAGE = "Tu cuenta está suspendida. Contacta a TIDO.";
 export const SUSPENDED_SALES_MESSAGE = "Las ventas de este evento no están disponibles por ahora.";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
