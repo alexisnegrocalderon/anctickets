@@ -10,12 +10,13 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { TidoMark } from "@/components/tido-logo";
 import { useState, type ComponentType } from "react";
+import { LockIcon } from "@/components/dashboard/lock-icon";
 import AdminSearch from "@/components/admin/admin-search";
 import "./nav-feedback.css";
 
 type IconProps = { className?: string };
 
-type NavItem = { label: string; href: string; icon: ComponentType<IconProps>; match: (path: string) => boolean; action?: "search" };
+type NavItem = { label: string; href: string; icon: ComponentType<IconProps>; match: (path: string) => boolean; action?: "search"; locked?: boolean };
 
 const HOME: NavItem = { label: "Inicio", href: "/dashboard", icon: HomeIcon, match: (path) => path === "/dashboard" };
 const EVENTS: NavItem = {
@@ -59,6 +60,24 @@ const SIDE: NavItem[] = [HOME, EVENTS, NEW, TICKETS, SCAN, ACCOUNT];
 const BOTTOM_CAJA: (NavItem | "fab")[] = [HOME, EVENTS, "fab", CAJA, ACCOUNT];
 const SIDE_CAJA: NavItem[] = [HOME, EVENTS, NEW, TICKETS, SCAN, CAJA, ACCOUNT];
 
+/** Lo de los planes pagados, con candado: se puede abrir para ver qué es, no para usarlo. */
+const lockedItem = (label: string, id: string, icon: NavItem["icon"]): NavItem => ({
+  label,
+  href: `/dashboard/planes/${id}`,
+  icon,
+  match: (path) => path === `/dashboard/planes/${id}`,
+  locked: true,
+});
+const CAJA_LOCKED: NavItem = { ...CAJA, locked: true };
+const COMING = [lockedItem("Guardarropía", "guardarropia", HangerIcon), lockedItem("Cocina", "cocina", PotIcon)];
+const BOTTOMS = { no: BOTTOM, yes: BOTTOM_CAJA, only: [], locked: [HOME, EVENTS, "fab", CAJA_LOCKED, ACCOUNT] } satisfies Record<string, (NavItem | "fab")[]>;
+const SIDES: Record<keyof typeof BOTTOMS, NavItem[]> = {
+  no: SIDE,
+  yes: [...SIDE_CAJA.slice(0, -1), ...COMING, ACCOUNT],
+  only: [CAJA],
+  locked: [HOME, EVENTS, NEW, TICKETS, SCAN, CAJA_LOCKED, lockedItem("Máquinas", "maquinas", MachineIcon), ...COMING, ACCOUNT],
+};
+
 /* ---------- Administración: mismas reglas, otros destinos ---------- */
 const ADMIN_HOME: NavItem = { label: "Inicio", href: "/admin", icon: HomeIcon, match: (path) => path === "/admin" };
 const ADMIN_ORGS: NavItem = {
@@ -86,14 +105,14 @@ const AREAS = {
   },
 } as const;
 
-/** caja "yes": la productora también usa la caja. "only": a esta persona le dieron acceso a la caja de otra y no tiene eventos. */
-export default function DashboardNav({ area = "producer", isAdmin = false, caja = "no" }: { area?: keyof typeof AREAS; isAdmin?: boolean; caja?: "no" | "yes" | "only" }) {
+/** caja "yes": la productora también usa la caja. "locked": no tiene plan y la ve con candado. "only": a esta persona le dieron acceso a la caja de otra y no tiene eventos. */
+export default function DashboardNav({ area = "producer", isAdmin = false, caja = "no" }: { area?: keyof typeof AREAS; isAdmin?: boolean; caja?: keyof typeof BOTTOMS }) {
   const pathname = usePathname();
   // auto: riel en tablet, abierta en escritorio. "open"/"closed": el usuario decidió.
   const [mode, setMode] = useState<"auto" | "open" | "closed">("auto");
   const [searchOpen, setSearchOpen] = useState(false);
   const base = AREAS[area];
-  const config = caja === "no" ? base : { ...base, bottom: caja === "yes" ? BOTTOM_CAJA : [], side: caja === "yes" ? SIDE_CAJA : [CAJA] };
+  const config = caja === "no" ? base : { ...base, bottom: BOTTOMS[caja] as (NavItem | "fab")[], side: SIDES[caja] };
   const footerLink: NavItem | null = area === "producer" ? (isAdmin ? GO_ADMIN : null) : config.footer;
   const Fab = config.fab.icon;
 
@@ -125,7 +144,7 @@ export default function DashboardNav({ area = "producer", isAdmin = false, caja 
                 </li>
               );
             }
-            const { label, href, icon: Icon, match } = item;
+            const { label, href, icon: Icon, match, locked } = item;
             const active = match(pathname);
             return (
               <li key={href}>
@@ -134,7 +153,7 @@ export default function DashboardNav({ area = "producer", isAdmin = false, caja 
                   aria-current={active ? "page" : undefined}
                   className="anc-nav-item group block"
                 >
-                  <NavItemBody label={label} icon={Icon} active={active} variant="bottom" />
+                  <NavItemBody label={label} icon={Icon} active={active} variant="bottom" locked={locked} />
                 </Link>
               </li>
             );
@@ -156,8 +175,8 @@ export default function DashboardNav({ area = "producer", isAdmin = false, caja 
           </Link>
         </div>
 
-        <nav aria-label={config.label} className="flex flex-1 flex-col gap-1 px-3 py-2">
-          {config.side.map(({ label, href, icon: Icon, match, action }) => {
+        <nav aria-label={config.label} className="scrollbar-none flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-2">
+          {config.side.map(({ label, href, icon: Icon, match, action, locked }) => {
             const active = match(pathname);
             if (action === "search") {
               return (
@@ -173,11 +192,11 @@ export default function DashboardNav({ area = "producer", isAdmin = false, caja 
               <Link
                 key={href}
                 href={href}
-                title={label}
+                title={locked ? `${label}, con candado` : label}
                 aria-current={active ? "page" : undefined}
                 className="anc-nav-item group block"
               >
-                <NavItemBody label={label} icon={Icon} active={active} variant="side" />
+                <NavItemBody label={label} icon={Icon} active={active} variant="side" locked={locked} />
               </Link>
             );
           })}
@@ -226,11 +245,13 @@ function NavItemBody({
   icon: Icon,
   active,
   variant,
+  locked = false,
 }: {
   label: string;
   icon: ComponentType<IconProps>;
   active: boolean;
   variant: "bottom" | "side";
+  locked?: boolean;
 }) {
   const { pending } = useLinkStatus();
   const on = active || pending;
@@ -243,8 +264,9 @@ function NavItemBody({
           on ? "text-[var(--anc-accent)]" : "text-[var(--anc-muted-text)]"
         }`}
       >
-        <Icon className="h-6 w-6" />
+        {locked ? <span className="anc-lock"><Icon className="h-6 w-6" /><LockIcon /></span> : <Icon className="h-6 w-6" />}
         {label}
+        {locked ? <span className="sr-only">, con candado</span> : null}
         {pending ? <span hidden data-nav-pending="" /> : null}
       </span>
     );
@@ -257,7 +279,7 @@ function NavItemBody({
         on ? "bg-[var(--anc-accent)]/15 text-[var(--anc-accent)]" : "text-[var(--anc-muted-text)] group-hover:bg-white/5 group-hover:text-white"
       }`}
     >
-      <Icon className="h-5 w-5 shrink-0" />
+      {locked ? <span className="anc-lock"><Icon className="h-5 w-5" /><LockIcon /></span> : <Icon className="h-5 w-5 shrink-0" />}
       <span className="anc-side-label truncate">{label}</span>
       {pending ? <span hidden data-nav-pending="" /> : null}
     </span>
@@ -272,6 +294,30 @@ function HomeIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
       <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function MachineIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
+      <path d="M8 7V3.5h8V7M7 7h10a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM8.5 11h7M8.5 15.5h3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function HangerIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
+      <path d="M9.5 7a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8l8.3 5.2c1 .7.6 2.3-.7 2.3H4.4c-1.3 0-1.7-1.6-.7-2.3L12 11" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function PotIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
+      <path d="M5 11h14v5.5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V11ZM2.5 13H5M19 13h2.5M9 7.5c0-1.2 1-1.3 1-2.5M14 7.5c0-1.2 1-1.3 1-2.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

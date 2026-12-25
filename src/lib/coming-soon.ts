@@ -12,7 +12,7 @@ export const COMING_SOON_FEATURES = [
   },
   {
     id: "caja",
-    title: "Caja en tu celular",
+    title: "Plan Caja",
     blurb: "Cobra en la barra con el celular y las máquinas de Mercado Pago, con cierre de caja.",
   },
   {
@@ -22,8 +22,8 @@ export const COMING_SOON_FEATURES = [
   },
   {
     id: "smart",
-    title: "TIDO POS en la máquina",
-    blurb: "La caja completa dentro de la máquina Point Smart, con el voucher impreso.",
+    title: "Plan Full",
+    blurb: "Tus máquinas de pago conectadas, con el voucher impreso, guardarropía y cocina.",
   },
 ] as const;
 

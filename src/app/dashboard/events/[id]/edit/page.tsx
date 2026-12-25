@@ -29,6 +29,8 @@ import { validateContactEmail } from "@/lib/email/sanitize";
 import { MAX_NOTICE_RECIPIENTS } from "@/lib/email/send";
 import { NOTICE_MAX_PER_EVENT } from "@/lib/email/deliver";
 import BarSection, { EventTotalCard } from "./bar-section";
+import { getVerifiedUser } from "@/lib/auth";
+import { hasPaidPlan } from "@/lib/plan-access";
 import { posEnabled } from "@/lib/pos/db";
 import { fromPos } from "@/lib/pos/server";
 import { eventBar } from "@/lib/pos/totals";
@@ -110,6 +112,7 @@ export default async function EditEventPage({
     supabase.from("profiles").select("mp_connected").eq("id", user.id).single<{ mp_connected: boolean }>(),
   ]);
 
+  const paid = hasPaidPlan(await getVerifiedUser());
   const barPromise = fromPos((query) => eventBar(query, user.id, id));
 
   const ticketTypes = ticketTypesRes.data ?? [];
@@ -416,7 +419,7 @@ export default async function EditEventPage({
             ),
           },
           { id: "cortesias", label: "Cortesías", content: <CourtesySection eventId={id} ticketTypes={ticketTypes} /> },
-          { id: "ventas", label: "Ventas", content: <><SalesSection eventId={id} data={sales} />{posEnabled() ? <BarSection bar={bar} /> : null}</> },
+          { id: "ventas", label: "Ventas", content: <><SalesSection eventId={id} data={sales} />{posEnabled() ? <BarSection bar={bar} locked={!paid} /> : null}</> },
         ]}
       />
     </div>

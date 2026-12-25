@@ -15,8 +15,8 @@ const TODAY = `((now() at time zone '${ZONE}') - interval '8 hours')::date`;
 const DATA = `select json_build_object(
   'email', $2::text, 'role', $3::text,
   'businesses', (select json_agg(json_build_object('id', x.id, 'name', x.name, 'current', x.id = b.id) order by x.name) from pos.businesses x
-    where x.owner_id = $1 or exists (select 1 from pos.members y where y.business_id = x.id and y.email = $2)),
-  'canCreate', exists (select 1 from pos.producers o where o.id = $1 and o.organizer_name is not null),
+    where (x.owner_id = $1 and $5) or exists (select 1 from pos.members y where y.business_id = x.id and y.email = $2)),
+  'canCreate', $5 and exists (select 1 from pos.producers o where o.id = $1 and o.organizer_name is not null),
   'people', case when $3 = 'owner' then coalesce((select json_agg(json_build_object('email', y.email, 'role', y.role, 'you', y.email = $2) order by y.email) from pos.members y where y.business_id = b.id), '[]') else '[]' end,
   'business', json_build_object('id', b.id, 'name', b.name, 'initials', b.initials, 'accent', b.accent, 'checkVouchers', b.check_vouchers),
   'events', coalesce((select json_agg(json_build_object('id', e.id, 'name', e.name) order by e.event_date desc) from pos.events e where e.organizer_id = b.owner_id and e.status <> 'cancelled'), '[]'),
@@ -58,7 +58,12 @@ select json_build_object(
 ) report`;
 
 /** Quien inició sesión en Tickets. El correo es el que Google verificó. */
-export type Person = { id: string; email: string };
+export type Person = {
+  id: string;
+  email: string;
+  /** Tiene un plan con caja. Sin él no usa la suya, pero sí entra a donde lo invitaron. */
+  paid: boolean;
+};
 export type Access = { business: string; role: PosRole };
 
 const LEVEL: Record<PosRole, number> = { viewer: 0, manager: 1, owner: 2 };
@@ -74,15 +79,15 @@ export async function findAccess(query: Query, person: Person, wanted: string | 
   const [row] = await query<Access>(
     `select b.id business, case when b.owner_id = $1 then 'owner' else m.role end "role"
      from pos.businesses b left join pos.members m on m.business_id = b.id and m.email = $2
-     where b.owner_id = $1 or m.email is not null
+     where (b.owner_id = $1 and $4) or m.email is not null
      order by b.id is not distinct from $3::uuid desc, b.owner_id = $1 desc, b.created_at limit 1`,
-    [person.id, person.email, v.isId(wanted) ? wanted : null],
+    [person.id, person.email, v.isId(wanted) ? wanted : null, person.paid],
   );
   return row ?? null;
 }
 
 export async function readData(query: Query, person: Person, access: Access): Promise<PosData> {
-  const [row] = await query<{ data: PosData }>(DATA, [person.id, person.email, access.role, access.business]);
+  const [row] = await query<{ data: PosData }>(DATA, [person.id, person.email, access.role, access.business, person.paid]);
   return row.data;
 }
 
@@ -174,6 +179,7 @@ export function panelRoutes({
     /** Crea la caja de la productora (o un negocio más). Nace con un punto de venta para poder conectar una máquina altiro. */
     "POST caja/business/new": known(async (ctx) => {
       const { body, person } = ctx;
+      if (!person.paid) throw new Problem(403, "La caja es parte de los planes pagados", "plan");
       const [producer] = await query<{ name: string | null; mine: number }>(
         `select p.organizer_name "name", (select count(*)::int from pos.businesses b where b.owner_id = p.id) mine from pos.producers p where p.id = $1`, [person.id]);
       if (!producer?.name) throw new Problem(403, "Primero completa el nombre de tu productora en Cuenta");

@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { getVerifiedUser } from "@/lib/auth";
+import { hasPaidPlan } from "@/lib/plan-access";
 import { createClient } from "@/lib/supabase/server";
 import { createHandler, type Query, type Route } from "./core";
 import { posEnabled, posQuery } from "./db";
@@ -11,7 +12,7 @@ type SessionUser = { id: string; email?: string; email_confirmed_at?: string | n
 
 /** Solo cuenta un correo confirmado: con él se entregan los accesos a la caja de otros. */
 const toPerson = (user: SessionUser): Person | null =>
-  user?.email && user.email_confirmed_at ? { id: user.id, email: user.email.toLowerCase() } : null;
+  user?.email && user.email_confirmed_at ? { id: user.id, email: user.email.toLowerCase(), paid: hasPaidPlan({ ...user, email_confirmed_at: user.email_confirmed_at }) } : null;
 
 async function identify(): Promise<Person | null> {
   const supabase = await createClient();
