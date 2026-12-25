@@ -1,4 +1,5 @@
 import { Card, LinkButton } from "@/components/dashboard/ui";
+import { LockIcon } from "@/components/dashboard/lock-icon";
 import type { EventBar } from "@/lib/pos/totals";
 
 const clp = (n: number) => `$${Math.round(n).toLocaleString("es-CL")}`;
@@ -23,7 +24,16 @@ export function EventTotalCard({ tickets, bar }: { tickets: number; bar: number 
 }
 
 /** Lo que vendió la caja en este evento. */
-export default function BarSection({ bar }: { bar: EventBar | null }) {
+export default function BarSection({ bar, locked = false }: { bar: EventBar | null; locked?: boolean }) {
+  if (!bar && locked) {
+    return (
+      <Card className="mb-6">
+        <h2 className="flex items-center gap-2.5 text-2xl text-white">Barra <LockIcon className="h-5 w-5" /></h2>
+        <p className="mb-4 mt-1 text-sm text-[var(--anc-muted-text)]">Con el plan Caja, lo que vendas en la barra se suma aquí, junto a tus entradas.</p>
+        <LinkButton href="/dashboard/caja">Ver cómo es</LinkButton>
+      </Card>
+    );
+  }
   if (!bar) {
     return (
       <Card className="mb-6">

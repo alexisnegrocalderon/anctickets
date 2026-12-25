@@ -48,8 +48,8 @@ function browser(as?: string): Call {
 }
 
 /** Una persona con cuenta en Tickets. Con [producer] además es productora. */
-async function person(name: string, producer = true) {
-  const p = { id: randomUUID(), email: `${name}@caja.test` };
+async function person(name: string, producer = true, paid = true) {
+  const p = { id: randomUUID(), email: `${name}@caja.test`, paid };
   signed.set(name, p);
   await owner("insert into public.profiles (id, email, organizer_name) values ($1, $2, $3)", [p.id, p.email, producer ? `Negocio ${name}` : null]);
   return { ...p, call: browser(name) };
@@ -487,3 +487,17 @@ test('si la base falla no se cuentan detalles', async () => {
   assert.equal(res.status, 503)
   assert.doesNotMatch(await res.text(), /clave/)
 })
+
+test("sin plan no se crea ni se usa una caja propia, pero sí la de quien invita", async () => {
+  const free = await person("gratis", true, false);
+  expect(await free.call("POST", "caja/business/new", {})).toMatchObject({ status: 403, error: "plan" });
+  // Una caja creada antes de perder el plan queda guardada y cerrada.
+  await owner("insert into pos.businesses (owner_id, name) values ($1, 'Antigua')", [free.id]);
+  expect((await free.call("GET", "caja/data")).status).toBe(403);
+  expect((await free.call("POST", "caja/category", { name: "Tragos" })).status).toBe(403);
+  const boss = await account("conplan");
+  await boss.call("POST", "caja/people/invite", { email: free.email, role: "viewer" });
+  const seen = await free.call("GET", "caja/data");
+  expect(seen).toMatchObject({ status: 200, role: "viewer", canCreate: false });
+  expect(seen.businesses).toHaveLength(1);
+});

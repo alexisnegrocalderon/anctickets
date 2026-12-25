@@ -149,7 +149,7 @@ export default async function DashboardEventsPage() {
         </ul>
       )}
 
-      {comingSoonAvailable ? <ComingSoon initial={wantedFeatures} ready={posEnabled() ? ["barra"] : []} /> : null}
+      {comingSoonAvailable ? <ComingSoon initial={wantedFeatures} ready={posEnabled() ? ["barra", "caja", "smart"] : []} /> : null}
     </div>
   );
 }

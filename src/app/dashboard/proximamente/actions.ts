@@ -32,6 +32,6 @@ export async function setFeatureInterest(feature: string, wanted: boolean): Prom
     return { ok: false, error: missing ? "Esto aún no está disponible. Inténtalo más tarde." : "No pudimos guardar tu aviso. Inténtalo de nuevo." };
   }
 
-  revalidatePath("/dashboard/events");
+  revalidatePath("/dashboard", "layout");
   return { ok: true, wanted };
 }

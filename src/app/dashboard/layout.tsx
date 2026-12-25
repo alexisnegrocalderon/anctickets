@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getAdminUser } from "@/lib/admin";
 import { getOrganizerProfile, getVerifiedUser } from "@/lib/auth";
 import { getOwnSuspendedAt, SUSPENDED_ACCOUNT_MESSAGE } from "@/lib/suspension";
+import { hasPaidPlan } from "@/lib/plan-access";
 import { posEnabled } from "@/lib/pos/db";
 import { getPosAccess } from "@/lib/pos/server";
 import DashboardNav from "@/components/dashboard/dashboard-nav";
@@ -26,9 +27,11 @@ export default async function DashboardLayout({
 
   // Sin nombre de productora solo entra quien tiene acceso a la caja de otra.
   const guest = !profile?.organizer_name;
-  if (guest && !(await getPosAccess().catch(() => null))) {
+  const access = guest || !hasPaidPlan(user) ? await getPosAccess().catch(() => null) : null;
+  if (guest && !access) {
     redirect("/onboarding");
   }
+  const caja = guest ? "only" : !posEnabled() ? "no" : hasPaidPlan(user) || access ? "yes" : "locked";
 
   const [suspendedAt, admin] = await Promise.all([getOwnSuspendedAt(user.id), getAdminUser()]);
 
@@ -36,7 +39,7 @@ export default async function DashboardLayout({
     <div className="anc-panel anc-liquid tido-work min-h-dvh bg-[var(--anc-bg)] text-[var(--anc-text)] md:flex">
       <LiquidWallpaper />
       <div className="anc-progress" aria-hidden="true" />
-      <DashboardNav isAdmin={!!admin} caja={guest ? "only" : posEnabled() ? "yes" : "no"} />
+      <DashboardNav isAdmin={!!admin} caja={caja} />
       <main className="min-w-0 flex-1 px-4 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))] md:px-8 md:pb-12 md:pt-10 lg:px-12">
         <div className="mx-auto w-full max-w-6xl">
           <div className="mb-6 empty:hidden">
