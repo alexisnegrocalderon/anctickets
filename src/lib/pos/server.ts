@@ -1,3 +1,4 @@
+import type { UserAppMetadata } from "@supabase/supabase-js";
 import { cache } from "react";
 import { getVerifiedUser } from "@/lib/auth";
 import { hasPaidPlan } from "@/lib/plan-access";
@@ -8,7 +9,7 @@ import { deviceRoutes } from "./device";
 import { sendInvitation } from "./invitation";
 import { findAccess, panelRoutes, readData, type Person } from "./panel";
 
-type SessionUser = { id: string; email?: string; email_confirmed_at?: string | null } | null;
+type SessionUser = { id: string; email?: string; email_confirmed_at?: string | null; app_metadata?: UserAppMetadata } | null;
 
 /** Solo cuenta un correo confirmado: con él se entregan los accesos a la caja de otros. */
 const toPerson = (user: SessionUser): Person | null =>
