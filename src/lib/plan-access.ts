@@ -1,11 +1,16 @@
-import { isAdminUser } from "@/lib/admin-core";
+import { hasVerifiedEmail, isAdminUser } from "@/lib/admin-core";
+
+type Account = Parameters<typeof isAdminUser>[0];
+const PAID_PLANS = ["caja", "full"];
 
 /**
- * Quién puede usar lo de los planes pagados. Todos parten en Gratis: por ahora solo entra el equipo de TIDO
- * (ADMIN_EMAILS). Cuando los planes se puedan contratar, aquí se suma quien tenga uno al día.
+ * Quién puede usar lo de los planes pagados: el equipo de TIDO (ADMIN_EMAILS) y las cuentas con un plan asignado.
+ * El plan va en `app_metadata.plan` de la cuenta ("caja" o "full"): lo escribe solo el servidor, nadie puede dárselo a sí mismo
+ * (a diferencia de user_metadata). No hace administrador a nadie. Cuando los planes se puedan contratar, el pago lo asigna.
  * A quien un dueño con plan invita a su caja no le hace falta plan propio (ver findAccess en lib/pos/panel.ts).
  */
-export const hasPaidPlan = (user: Parameters<typeof isAdminUser>[0]): boolean => isAdminUser(user);
+export const hasPaidPlan = (user: Account): boolean =>
+  isAdminUser(user) || (hasVerifiedEmail(user) && PAID_PLANS.includes(user?.app_metadata?.plan));
 
 export const LOCKED_IDS = ["caja", "maquinas", "guardarropia", "cocina"] as const;
 export type LockedId = (typeof LOCKED_IDS)[number];
