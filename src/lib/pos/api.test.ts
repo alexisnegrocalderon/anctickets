@@ -301,7 +301,7 @@ test('el código conecta una sola máquina y vence', async () => {
 
 test('probar códigos al azar se bloquea', async () => {
   const call = browser()
-  for (let i = 0; i < 10; i++) assert.equal((await call('POST', 'device/pair', { code: '00000000' })).status, 400)
+  for (let i = 0; i < 30; i++) assert.equal((await call('POST', 'device/pair', { code: '00000000' })).status, 400)
   assert.equal((await call('POST', 'device/pair', { code: '00000000' })).status, 429)
 })
 
@@ -500,4 +500,67 @@ test("sin plan no se crea ni se usa una caja propia, pero sí la de quien invita
   const seen = await free.call("GET", "caja/data");
   expect(seen).toMatchObject({ status: 200, role: "viewer", canCreate: false });
   expect(seen.businesses).toHaveLength(1);
+});
+
+test("un navegador vende como una caja más, sin recibir su llave ni los PIN", async () => {
+  const { call, data } = await account("navegador");
+  await call("POST", "caja/cashier", { name: "Ana", pin: "1111", manager: false });
+  await call("POST", "caja/cashier", { name: "Jefa", pin: "2222", manager: true });
+  const { code } = await call("POST", "caja/device/code", { pointId: data.points[0].id, name: "Celular" });
+  const web = browser();
+  const paired = await web("POST", "device/pair", { code, web: true, version: "web" });
+  expect(paired.status).toBe(200);
+  expect(paired.set).toMatch(/^tido_equipo=web\..+; Path=\/api\/device; HttpOnly; SameSite=Strict; Max-Age=31536000; Secure$/);
+  expect(paired).not.toHaveProperty("token");
+  expect(paired.register).not.toHaveProperty("pinKey");
+  expect(paired.register.cashiers).toEqual([{ name: "Ana", manager: false }, { name: "Jefa", manager: true }]);
+
+  expect(await web("POST", "device/pin", { pin: "1111" })).toMatchObject({ status: 200, name: "Ana", manager: false });
+  expect(await web("POST", "device/pin", { pin: "9999" })).toMatchObject({ status: 403, error: "pin" });
+
+  const one = sale({ payment: "CASH", reference: null, cardLast4: null });
+  const first = await web("POST", "device/void", { pin: "2222", saleId: one.id });
+  expect(first.status).toBe(409); // todavía no sube
+  const synced = await web("POST", "device/sync", { version: "web", sales: [one], voids: [{ saleId: one.id, at: Date.now(), by: "Nadie" }] });
+  expect([synced.saved, synced.savedVoids, synced.voided]).toEqual([[one.id], [], []]); // sin PIN no se anula
+  expect(synced.register).not.toHaveProperty("pinKey");
+  expect((await call("GET", "caja/sales")).cash).toBe(10_500);
+
+  expect((await web("POST", "device/void", { pin: "1111", saleId: one.id })).status).toBe(403);
+  expect(await web("POST", "device/void", { pin: "2222", saleId: one.id })).toMatchObject({ status: 200, by: "Jefa" });
+  expect(await call("GET", "caja/sales")).toMatchObject({ count: 0, cash: 0, voided: { count: 1 } });
+  const other = await device(b.call, b.data.points[0].id);
+  const theirs = sale();
+  await other.sync([theirs]);
+  expect((await web("POST", "device/void", { pin: "2222", saleId: theirs.id })).status).toBe(409); // de otro negocio
+});
+
+test("probar PIN al azar en un navegador se bloquea", async () => {
+  const { call, data } = await account("azar");
+  const { code } = await call("POST", "caja/device/code", { pointId: data.points[0].id, name: "Celular" });
+  const web = browser();
+  await web("POST", "device/pair", { code, web: true });
+  for (let i = 0; i < 20; i++) expect((await web("POST", "device/pin", { pin: "0000" })).status).toBe(403);
+  expect((await web("POST", "device/pin", { pin: "0000" })).status).toBe(429);
+  expect((await browser()("POST", "device/pin", { pin: "0000" })).error).toBe("unlinked");
+});
+
+test("la máquina y el navegador llevan una sola cuenta del evento y un solo stock", async () => {
+  const { call, data, id } = await account("juntas");
+  const event = await addEvent(id, "Fiesta");
+  const pointId = data.points[0].id;
+  await call("POST", "caja/point", { id: pointId, name: "Barra", eventId: event });
+  const category = (await call("POST", "caja/category", { name: "Tragos" })).categories[0];
+  const ron = (await call("POST", "caja/product", { categoryId: category.id, name: "Ron", price: 5000, stock: 10 })).products[0];
+  const machine = await device(call, pointId);
+  const { code } = await call("POST", "caja/device/code", { pointId, name: "Celular" });
+  const web = browser();
+  await web("POST", "device/pair", { code, web: true });
+  const sell = (quantity: number, payment: string) => sale({ payment, tip: 0, total: 5000 * quantity, lines: [{ productId: ron.id, name: "Ron", unitPrice: 5000, quantity }] });
+  await machine.sync([sell(3, "CARD")]);
+  const synced = await web("POST", "device/sync", { sales: [sell(2, "CASH")] });
+  expect(synced.register.products[0].stock).toBe(5); // ya descuenta lo que vendió la máquina
+  expect((await machine.sync()).register.products[0].stock).toBe(5);
+  expect(await eventTotals(server, id, [event])).toEqual([{ eventId: event, count: 2, total: 25_000, tips: 0 }]);
+  expect(await call("GET", "caja/sales")).toMatchObject({ count: 2, subtotal: 25_000, cash: 10_000 });
 });

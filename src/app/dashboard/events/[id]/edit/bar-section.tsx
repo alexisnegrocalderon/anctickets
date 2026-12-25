@@ -39,7 +39,7 @@ export default function BarSection({ bar, locked = false }: { bar: EventBar | nu
       <Card className="mb-6">
         <h2 className="text-2xl text-white">Barra</h2>
         <p className="mb-4 mt-1 text-sm text-[var(--anc-muted-text)]">
-          Todavía no hay ventas de la caja en este evento. Para que se sumen aquí, elige el evento en el punto de venta de tus máquinas.
+          Todavía no hay ventas de la caja en este evento. Para que se sumen aquí, elige el evento en el punto donde vendes.
         </p>
         <LinkButton href="/dashboard/caja/maquinas">Elegir en Máquinas</LinkButton>
       </Card>

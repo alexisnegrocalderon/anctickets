@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/acceso-equipo", "/api/", "/dashboard", "/scan", "/compra", "/mis-entradas", "/login", "/onboarding", "/offline"],
+        disallow: ["/admin", "/acceso-equipo", "/api/", "/dashboard", "/scan", "/vender$", "/compra", "/mis-entradas", "/login", "/onboarding", "/offline"],
       },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),

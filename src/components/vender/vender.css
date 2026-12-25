@@ -1,0 +1,136 @@
+/* La caja en el navegador. Usa las piezas de caja.css. Dos formas: una columna (celular) y carta con pedido al lado (tablet y computador). */
+.vender { height: 100dvh; display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overflow: hidden; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+.vender input { -webkit-user-select: text; user-select: text; }
+.vender .espera { margin: auto; max-width: 25rem; padding: 24px; display: grid; justify-items: center; gap: 16px; text-align: center; }
+
+/* Código y PIN */
+.vender .teclado { margin: auto; width: 100%; max-width: 23rem; max-height: 100%; overflow-y: auto; padding: 20px 20px 24px; display: grid; gap: clamp(16px, 3.5vh, 32px); }
+.vender .teclado-cabeza { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.vender .teclado-cabeza > p { min-height: 2.8em; text-wrap: balance; }
+.vender .aro strong { font-size: 1.6rem; }
+.vender .codigo-escrito { letter-spacing: .1em; line-height: 1.15; }
+.vender .teclas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.vender .teclas button { min-height: clamp(52px, 8.6vh, 72px); border-radius: 22px; box-shadow: var(--out); font-size: 1.6rem; font-weight: 700; }
+.vender .teclas button:active:not(:disabled) { box-shadow: var(--in); color: var(--ink); }
+.vender .teclado-pie { display: grid; justify-items: center; gap: 12px; text-align: center; }
+
+/* Vender */
+.vender .mostrador { flex: 1; min-height: 0; display: grid; }
+.vender .carta-venta { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 0; }
+.vender .arriba { display: flex; align-items: center; gap: 14px; }
+.vender .arriba h1 { font-size: 1.375rem; }
+.vender .estado { align-self: start; padding: 8px 14px; border-radius: 14px; color: var(--anc-warn); background: var(--anc-warn-bg); font-size: .9375rem; font-weight: 700; }
+.vender .oferta, .vender .rebajado { color: var(--ink); font-weight: 700; }
+.vender .rebajado { display: flex; flex-wrap: wrap; column-gap: 6px; }
+.vender .rebajado s { font-weight: 500; }
+.vender .carta-venta > .segmented { flex: none; }
+/* El margen negativo deja lugar a la sombra de las tarjetas, que el recorte cortaría. */
+.vender .productos { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -4px -16px 0; padding: 10px 16px 24px; display: grid; align-content: start; gap: 22px; }
+.vender .productos h2 { margin-bottom: 12px; font-size: .9375rem; }
+.vender .mosaico { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(6.25rem, 27vw, 9.5rem), 1fr)); gap: 14px; }
+.vender .tile { position: relative; min-height: 104px; gap: 2px; font-size: clamp(.9375rem, 3.8vw, 1.0625rem); transition: transform .12s; }
+.vender .tile .tag { margin-bottom: auto; padding-right: 26px; }
+.vender .tile:active:not(:disabled) { transform: scale(.97); }
+.vender .tile.elegido { outline: 2px solid var(--ink); outline-offset: -2px; }
+.vender .cuenta { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 14px; background: var(--anc-accent); color: var(--anc-on-accent); font-size: .9375rem; font-weight: 700; }
+.vender .barra-cobrar { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 60px; margin-bottom: 16px; font-size: 1.125rem; }
+
+.vender aside { min-width: 0; min-height: 0; }
+.vender .pedido { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 20px 20px; }
+.vender .pedido > header { display: flex; align-items: center; gap: 14px; min-height: 48px; }
+.vender .pedido > header h2 { flex: 1; font-size: 1.375rem; }
+.vender .volver { width: 48px; height: 48px; border-radius: 50%; box-shadow: var(--out-small); font-size: 1.6rem; line-height: 1; padding-bottom: 4px; }
+.vender .volver:active { box-shadow: var(--in); }
+.vender .lineas { flex: 0 1 auto; min-height: 5rem; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px; border-radius: 24px; box-shadow: var(--in); }
+.vender .lineas li { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
+.vender .lineas li + li { border-top: 1px solid var(--line); }
+.vender .mas { flex: none; width: 46px; height: 46px; border-radius: 50%; box-shadow: var(--out-small); font-size: 1.35rem; font-weight: 700; line-height: 1; }
+.vender .mas:active:not(:disabled) { box-shadow: var(--in); color: var(--ink); }
+.vender .cuantos { min-width: 1.6ch; text-align: center; font-size: 1.125rem; font-weight: 700; }
+.vender .nada { flex: 1; display: grid; place-items: center; text-align: center; }
+.vender .pie { margin-top: auto; display: grid; gap: 14px; }
+.vender .pie .segmented button { flex: 1; }
+.vender .pie .boton { font-size: 1.0625rem; }
+.vender .pie .boton.main { min-height: 62px; font-size: 1.125rem; }
+.vender .total { display: flex; justify-content: space-between; align-items: center; gap: 14px; font-weight: 700; line-height: 1.25; }
+.vender .total b { font-size: 2rem; letter-spacing: -.03em; }
+.vender .pagar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vender .cobro { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 16px; margin: 0 -6px; padding: 6px; }
+.vender .grande { margin: -10px 0 6px; font-size: clamp(2.75rem, 13vw, 3.5rem); font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.vender .cobro .campo input { min-height: 60px; font-size: 1.375rem; font-weight: 700; }
+.vender .billetes { display: flex; flex-wrap: wrap; gap: 12px; }
+.vender .billetes .boton { flex: 1; padding: 0 10px; }
+.vender .billetes .boton[aria-pressed=true] { box-shadow: var(--in); color: var(--ink); }
+.vender .vuelto { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font-weight: 700; }
+.vender .vuelto b { color: var(--ink); font-size: 2.25rem; letter-spacing: -.03em; line-height: 1.1; }
+.vender .listo { align-items: center; justify-content: safe center; text-align: center; overflow-y: auto; }
+.vender .listo > .aro { margin-top: auto; color: var(--ink); }
+.vender .listo h2 { font-size: 1.75rem; }
+.vender .listo .vuelto { align-items: center; padding: 12px 20px; border-radius: 20px; box-shadow: var(--in); }
+.vender .entregar { font-size: 1.1875rem; }
+.vender .listo .pie { width: 100%; padding-top: 10px; }
+
+.vender .cierre { display: grid; gap: 10px; }
+.vender .cierre > div { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.vender .cierre dd { font-weight: 700; }
+.vender .cierre .suma { padding-top: 12px; border-top: 1px solid var(--line); font-weight: 700; }
+.vender .cierre .suma dd { font-size: 1.75rem; letter-spacing: -.03em; }
+.vender .del-turno { max-height: 38dvh; overflow-y: auto; }
+
+/* Celular: el pedido cubre la carta */
+@media (max-width: 799px), (orientation: landscape) and (max-height: 520px) {
+  .vender .mostrador > * { grid-area: 1 / 1; }
+  .vender aside { display: none; z-index: 1; background: var(--anc-bg); }
+  .vender .abierto aside { display: block; animation: caja-sube .2s cubic-bezier(.2, .9, .3, 1); }
+  .vender .abierto .carta-venta { visibility: hidden; }
+  .vender .pedido { width: 100%; max-width: 34rem; margin: 0 auto; }
+}
+@media (max-width: 420px) { .vender .mosaico { gap: 12px; } }
+
+/* Tablet y computador: carta y pedido a la vez */
+@media (min-width: 800px) and (min-height: 521px), (min-width: 800px) and (orientation: portrait) {
+  .vender .mostrador { grid-template-columns: minmax(0, 1fr) clamp(20rem, 34vw, 26rem); }
+  .vender .carta-venta { padding: 22px 12px 0 26px; gap: 16px; }
+  .vender .productos { margin: -4px -12px 0 -26px; padding: 10px 12px 30px 26px; }
+  .vender .barra-cobrar, .vender .solo-celular { display: none; }
+  .vender .mosaico { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 16px; }
+  .vender .tile { min-height: 112px; padding: 13px; }
+  .vender aside { padding: 18px 20px 18px 10px; }
+  .vender .pedido { border-radius: 30px; box-shadow: var(--out); background: var(--lg-solid); }
+  .vender .aviso { bottom: 26px; }
+}
+@media (min-width: 1400px) { .vender .mosaico { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); } .vender .tile { min-height: 128px; } }
+
+/* Celular acostado: lo que se vende a la izquierda, lo que se cobra a la derecha */
+@media (orientation: landscape) and (max-height: 520px) {
+  .vender .teclado { max-width: 46rem; grid-template-columns: 1fr 1fr; align-items: center; gap: 12px 40px; }
+  .vender .teclas { gap: 10px; }
+  .vender .teclas button { min-height: 48px; }
+  .vender .teclado-pie { grid-column: 1 / -1; }
+  .vender .carta-venta { gap: 10px; padding-top: 10px; }
+  .vender .mosaico { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+  .vender .tile { min-height: 84px; }
+  .vender .barra-cobrar { min-height: 50px; margin-bottom: 10px; }
+  .vender .pedido { max-width: 56rem; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 8px 28px; padding-block: 12px; }
+  .vender .pedido > header { grid-column: 1 / -1; }
+  .vender .pedido > .lineas { align-self: start; max-height: 100%; }
+  .vender .pedido > .pie { margin: 0; align-self: center; }
+  .vender .cobro { gap: 9px; }
+  .vender .grande { margin: -6px 0 0; font-size: 2.25rem; }
+  .vender .cobro .campo input, .vender .billetes .boton { min-height: 46px; }
+  .vender .listo { grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr); justify-items: center; align-content: center; }
+  .vender .listo > .pie { grid-area: 1 / 2 / -1 / 3; }
+}
+/* Pantallas bajas: el círculo de "Pagado" cede su lugar a lo que hay que entregar */
+@media (max-height: 640px) { .vender .listo > .aro { display: none; } }
+
+/* El voucher: se ve solo en el papel, y es lo único que sale */
+.voucher { display: none; }
+@media print {
+  @page { margin: 4mm; }
+  .anc-liquid-wall, .vender { display: none !important; }
+  .anc-panel:has(.voucher), html:has(.voucher), body:has(.voucher) { background: #fff !important; min-height: 0 !important; height: auto !important; }
+  .voucher { display: grid; gap: 6px; max-width: 72mm; color: #000; font: 500 12pt/1.3 var(--font-hanken), sans-serif; text-align: center; }
+  .voucher strong { font-size: 24pt; line-height: 1.1; }
+  .voucher ul { margin: 8px 0; padding: 8px 0; border-block: 1px dashed #000; text-align: left; font-size: 16pt; font-weight: 700; }
+}

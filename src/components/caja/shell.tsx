@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import Tido from "@/components/tido";
 import type { PosData, PosRole } from "@/lib/pos/types";
+import SellHere from "./sell-here";
 import { call, Dialog, Field, Form, messageOf } from "./ui";
 import "./caja.css";
 
@@ -62,7 +63,8 @@ export default function CajaShell({ initial, children }: { initial: PosData; chi
     <Context.Provider value={{ data, change, refresh, toast }}>
       <div className="caja">
         <div className="sticky top-0 z-30 -mx-4 mb-7 border-b border-[var(--anc-border)] bg-[var(--anc-bg)]/95 px-4 backdrop-blur md:-mx-8 md:px-8 lg:-mx-12 lg:px-12">
-          <nav aria-label="Secciones de la caja" className="anc-tabs scrollbar-none flex items-center overflow-x-auto sm:gap-1">
+          <div className="flex items-center gap-3 py-1.5">
+          <nav aria-label="Secciones de la caja" className="anc-tabs scrollbar-none flex min-w-0 flex-1 items-center overflow-x-auto sm:gap-1">
             {tabs.map((tab) => {
               const active = tab.href === pathname;
               return (
@@ -88,6 +90,8 @@ export default function CajaShell({ initial, children }: { initial: PosData; chi
               </select>
             ) : null}
           </nav>
+          <SellHere />
+          </div>
         </div>
         <div key={data.business.id}>
           {allowed ? children : <div className="vacio narrow"><p>Tu acceso a {data.business.name} no incluye esta página.</p></div>}

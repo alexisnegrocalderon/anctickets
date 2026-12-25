@@ -37,7 +37,7 @@ const REPORT = `with r as (
   el as (select l.* from pos.sale_lines l join every s on s.id = l.sale_id),
   k as (select k.*, p.name place from pos.pickups k join s on s.id = k.sale_id join pos.devices d on d.id = k.device_id join pos.points p on p.id = d.point_id where k.business_id = $1)
 select json_build_object(
-  'count', (select count(*) from s), 'subtotal', (select coalesce(sum(subtotal), 0) from s), 'tips', (select coalesce(sum(tip), 0) from s),
+  'count', (select count(*) from s), 'subtotal', (select coalesce(sum(subtotal), 0) from s), 'cash', (select coalesce(sum(total) filter (where payment = 'CASH'), 0) from s), 'tips', (select coalesce(sum(tip), 0) from s),
   'hours', coalesce((select json_agg(h) from (select extract(hour from sold_at at time zone '${ZONE}')::int "hour", count(*)::int "count", sum(subtotal) total from s group by 1) h), '[]'),
   'products', coalesce((select json_agg(q) from (select name, sum(quantity)::int quantity, sum(quantity * unit_price::bigint) total from l group by name order by 3 desc, 1 limit 12) q), '[]'),
   'points', coalesce((select json_agg(q) from (select point "name", count(*)::int "count", sum(subtotal) total, sum(tip) tips from s group by 1 order by 3 desc) q), '[]'),

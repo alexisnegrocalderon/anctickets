@@ -79,7 +79,7 @@ function SaleDetail({ sale, act, canEdit, onClose }: { sale: PosSale; act: (path
           <p className="note">Anulada a las {clockTime(sale.voidedAt)} por {sale.voidedBy}. {sale.refundedAt ? "El dinero ya se devolvió." : "Falta devolver el dinero."}</p>
         ) : canEdit ? (
           <>
-            <p className="muted small">Anular la saca de los totales y devuelve el stock. El dinero no vuelve solo: tienes que devolverlo en Mercado Pago. Pide el voucher, porque con él todavía se puede retirar.</p>
+            <p className="muted small">Anular la saca de los totales y devuelve el stock. El dinero no vuelve solo: tienes que devolverlo tú. Pide el voucher, porque con él todavía se puede retirar.</p>
             <Remove label="Anular esta venta" confirm={`Confirmar: anular ${money(total)}`} onConfirm={async () => { await act("sale/void", sale.id); onClose(); }} />
           </>
         ) : null}
@@ -93,8 +93,8 @@ function Steps() {
   const { data } = useCaja();
   const steps = [
     { done: data.products.length > 0, href: "/dashboard/caja/carta", title: "Arma tu carta", hint: "Los productos y precios que verá quien vende." },
-    { done: data.cashiers.length > 0, href: "/dashboard/caja/equipo", title: "Agrega a quien vende", hint: "Cada persona entra a la máquina con su PIN." },
-    { done: data.devices.length > 0, href: "/dashboard/caja/maquinas", title: "Conecta tu máquina", hint: "Con un código de 8 números." },
+    { done: data.cashiers.length > 0, href: "/dashboard/caja/equipo", title: "Agrega a quien vende", hint: "Cada persona entra a la caja con su PIN." },
+    { done: data.devices.length > 0, href: "/dashboard/caja/maquinas", title: "Conecta dónde vender", hint: "Toca Vender para usar este equipo, o conecta otro." },
   ];
   if (data.role !== "owner" || steps.every((s) => s.done)) return null;
   return (
@@ -196,6 +196,7 @@ export default function Sales() {
             <Clock report={report} key={`${report.range}${demo}`} />
             <div className="grid gap-3 text-center">
               <p>Propinas <b>{money(report.tips)}</b>{report.count > 0 ? <><span className="muted">, promedio por venta </span><b>{money(Math.round(report.subtotal / report.count))}</b></> : null}</p>
+              {report.cash > 0 ? <p>Efectivo <b>{money(report.cash)}</b><span className="muted">, tarjeta </span><b>{money(report.subtotal + report.tips - report.cash)}</b></p> : null}
               {report.voided.count > 0 ? <p><span className="muted">Aparte, {plural(report.voided.count, "venta anulada", "ventas anuladas")} por</span> <b>{money(report.voided.total)}</b></p> : null}
               {report.picked > 0 ? <p>Retirados en la barra <b>{report.picked}</b> <span className="muted">de {plural(report.count, "pedido", "pedidos")}</span></p> : null}
             </div>
@@ -217,7 +218,7 @@ export default function Sales() {
             {report.refunds.length > 0 ? (
               <section>
                 <h2>Falta devolver el dinero</h2>
-                <p className="muted small mb-3">Son ventas anuladas de cualquier día. Devuelve cada una en Mercado Pago y después márcala aquí.</p>
+                <p className="muted small mb-3">Son ventas anuladas de cualquier día. Devuelve cada una, en Mercado Pago o en efectivo, y después márcala aquí.</p>
                 <ul className="lista">{report.refunds.map((r) => (
                   <li key={r.id}>
                     <span className="grow"><b>{money(r.total)}</b>, pedido {r.number} de {r.point}<br />
@@ -229,7 +230,7 @@ export default function Sales() {
             ) : null}
             {report.last.length === 0 ? (
               <div className="vacio">
-                <p>{demo ? "No hay ventas de demostración en este período." : "Todavía no hay ventas en este período. Aparecen aquí apenas se cobra en una máquina."}</p>
+                <p>{demo ? "No hay ventas de demostración en este período." : "Todavía no hay ventas en este período. Aparecen aquí apenas se cobran."}</p>
                 {data.role === "owner" && !data.devices.length ? <Link className="boton inline-flex items-center" href="/dashboard/caja/maquinas">Conectar una máquina</Link> : null}
               </div>
             ) : (
