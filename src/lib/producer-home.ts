@@ -78,6 +78,59 @@ export function weekSales(orders: HomeOrder[], now: number): WeekSales {
   return { total, previous, change, days, tickets };
 }
 
+export interface HourSales {
+  hour: number;
+  tickets: number;
+  bar: number;
+  count: number;
+}
+
+export interface PeriodSales {
+  tickets: number;
+  bar: number;
+  /** Ventas pagadas (no entradas gratis ni cortesías). */
+  count: number;
+  /** Solo las horas con ventas. */
+  hours: HourSales[];
+}
+
+export interface SalesClock {
+  today: PeriodSales;
+  week: PeriodSales;
+  /** Entradas y barra por día, del más antiguo a hoy. */
+  days: { key: string; weekday: string; total: number }[];
+}
+
+/** Entradas y barra juntas por hora de Chile, hoy y en los últimos 7 días (hoy incluido). */
+export function salesClock(orders: HomeOrder[], bar: { day: string; hour: number; count: number; total: number }[], now: number): SalesClock {
+  const today = chileDayKey(now);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const key = addDays(today, i - 6);
+    const weekday = new Date(`${key}T12:00:00Z`).toLocaleDateString("es-CL", { weekday: "short", timeZone: "UTC" }).replace(".", "");
+    return { key, weekday: weekday[0].toUpperCase() + weekday.slice(1), total: 0 };
+  });
+  const byDay = new Map(days.map((d) => [d.key, d]));
+  const empty = (): PeriodSales => ({ tickets: 0, bar: 0, count: 0, hours: Array.from({ length: 24 }, (_, hour) => ({ hour, tickets: 0, bar: 0, count: 0 })) });
+  const clock = { today: empty(), week: empty() };
+  const add = (key: string, hour: number, kind: "tickets" | "bar", total: number, count: number) => {
+    const day = byDay.get(key);
+    if (!day) return;
+    day.total += total;
+    for (const p of key === today ? [clock.today, clock.week] : [clock.week]) {
+      p[kind] += total;
+      p.count += count;
+      p.hours[hour][kind] += total;
+      p.hours[hour].count += count;
+    }
+  };
+  for (const o of orders) {
+    if (o.kind === "sale") add(chileDayKey(new Date(o.created_at)), Number(chileTime(o.created_at).slice(0, 2)), "tickets", orderBase(o), 1);
+  }
+  for (const b of bar) add(b.day, b.hour, "bar", b.total, b.count);
+  for (const p of [clock.today, clock.week]) p.hours = p.hours.filter((h) => h.count > 0);
+  return { ...clock, days };
+}
+
 /** Próximo evento: el publicado más cercano que aún no termina (hasta 12 h después de empezar); si no hay, el borrador más cercano. */
 export function pickNextEvent<E extends HomeEvent>(events: E[], now: number): E | null {
   const upcoming = events

@@ -14,12 +14,14 @@ export const eventTotals = (query: Query, producer: string, events: string[]) =>
         [producer, events],
       );
 
-/** Vendido por la productora en los últimos [days] días, con o sin evento. */
-export async function recentTotal(query: Query, producer: string, days: number): Promise<number> {
-  const [row] = await query<{ total: number }>(
-    `select coalesce(sum(s.subtotal), 0)::float8 total ${REAL} and s.sold_at > now() - make_interval(days => $2)`, [producer, days]);
-  return row.total;
-}
+/** Vendido por la productora en los últimos [days] días de Chile (hoy incluido), con o sin evento, por día y hora. */
+export type BarHour = { day: string; hour: number; count: number; total: number };
+
+export const recentHours = (query: Query, producer: string, days: number) =>
+  query<BarHour>(
+    `select to_char(t, 'YYYY-MM-DD') "day", extract(hour from t)::int "hour", count(*)::int "count", sum(subtotal)::float8 total
+     from (select s.sold_at at time zone 'America/Santiago' t, s.subtotal ${REAL} and s.sold_at > now() - make_interval(days => $2 + 1)) x
+     where t::date > (now() at time zone 'America/Santiago')::date - $2::int group by 1, 2 order by 1, 2`, [producer, days]);
 
 export type EventBar = EventTotal & { products: { name: string; quantity: number; total: number }[]; points: { name: string; count: number; total: number }[] };
 

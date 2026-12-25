@@ -8,6 +8,7 @@ import {
   eventInstant,
   occupancy,
   pickNextEvent,
+  salesClock,
   shortName,
   timeAgo,
   todayLabel,
@@ -174,5 +175,28 @@ describe("activity", () => {
   it("nombre corto", () => {
     expect(shortName("  ana ")).toBe("Ana");
     expect(shortName(null)).toBeNull();
+  });
+});
+
+describe("salesClock", () => {
+  it("junta entradas y barra por hora de Chile, hoy y en 7 días", () => {
+    const c = salesClock(
+      [
+        order({}), // hoy a las 16:58
+        order({ id: "o2", created_at: "2026-12-09T02:30:00Z" }), // ayer a las 23:30 en Chile
+        order({ id: "o3", kind: "courtesy" }),
+        order({ id: "o4", created_at: "2026-12-02T20:00:00Z" }), // hace 7 días: queda fuera
+      ],
+      [
+        { day: "2026-12-08", hour: 23, count: 3, total: 9_000 },
+        { day: "2026-12-01", hour: 1, count: 1, total: 5_000 },
+      ],
+      NOW,
+    );
+    expect(c.today).toEqual({ tickets: 17_000, bar: 0, count: 1, hours: [{ hour: 16, tickets: 17_000, bar: 0, count: 1 }] });
+    expect(c.week).toMatchObject({ tickets: 34_000, bar: 9_000, count: 5 });
+    expect(c.week.hours.map((h) => [h.hour, h.tickets, h.bar])).toEqual([[16, 17_000, 0], [23, 17_000, 9_000]]);
+    expect(c.days.map((d) => d.total)).toEqual([0, 0, 0, 0, 0, 26_000, 17_000]);
+    expect(c.days[6].weekday).toBe("Mié");
   });
 });
