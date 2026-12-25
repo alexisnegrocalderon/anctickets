@@ -6,7 +6,7 @@ import { createHandler, type Query } from "./core";
 import { deviceRoutes } from "./device";
 import { panelRoutes, type Invitation, type Person } from "./panel";
 import { hmac } from "./security";
-import { eventBar, eventTotals, recentTotal } from "./totals";
+import { eventBar, eventTotals, recentHours } from "./totals";
 
 /** Contra un Postgres de verdad, con los permisos del servidor. Corre con `npm run test:pos`; en `npm test` se salta. */
 const host = process.env.POS_TEST_DIR;
@@ -180,7 +180,7 @@ test("las ventas de la barra se suman a su evento, sin anuladas ni demos", async
   await call("POST", "caja/point", { id: pointId, name: "Barra", eventId: "" });
   await real.sync([sale()]); // sin evento: suma en la semana, no en la fiesta
   expect(await eventTotals(server, id, [event, empty])).toEqual([{ eventId: event, count: 1, total: 10_000, tips: 500 }]);
-  expect(await recentTotal(server, id, 7)).toBe(20_000);
+  expect((await recentHours(server, id, 7)).reduce((n, h) => n + h.total, 0)).toBe(20_000);
   expect(await eventBar(server, id, event)).toMatchObject({ total: 10_000, products: [{ name: "Piscola", quantity: 2, total: 10_000 }], points: [{ name: "Barra", count: 1, total: 10_000 }] });
   expect(await eventBar(server, id, empty)).toBe(null);
   expect(await eventBar(server, b.id, event)).toBe(null); // otra productora no lo ve

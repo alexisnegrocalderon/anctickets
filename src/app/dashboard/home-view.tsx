@@ -17,11 +17,13 @@ import {
   monthLabel,
   occupancy,
   pickNextEvent,
+  salesClock,
   todayLabel,
   weekSales,
   type HomeOrder,
 } from "@/lib/producer-home";
 import InstallBanner from "@/components/pwa/install-banner";
+import SalesClockCard from "@/components/dashboard/sales-clock";
 import HomeStack, { type HomeStackItem } from "@/components/dashboard/home-stack";
 import ShareEventButton from "@/components/dashboard/share-event-button";
 import Tido from "@/components/tido";
@@ -41,18 +43,22 @@ export interface HomeViewProps {
   weekOrders: HomeOrder[];
   recentOrders: HomeOrder[];
   now: number;
-  /** Vendido en la caja en 7 días y por evento. Cero si no la usa. */
-  barWeek?: number;
+  /** Vendido en la caja en 7 días (por día y hora) y por evento. Vacío si no la usa. */
+  barHours?: { day: string; hour: number; count: number; total: number }[];
   barByEvent?: Record<string, number>;
 }
 
 const STATUS_LABEL: Record<Event["status"], string> = { draft: "Borrador", published: "Publicado", cancelled: "Cancelado" };
 
+const NO_BAR: NonNullable<HomeViewProps["barHours"]> = [];
+
 /** Inicio del panel. Solo dibuja: los datos llegan listos desde page.tsx. */
-export default function HomeView({ name, mpConnected, events: rawEvents, tiers, weekOrders, recentOrders, now, barWeek = 0, barByEvent = {} }: HomeViewProps) {
+export default function HomeView({ name, mpConnected, events: rawEvents, tiers, weekOrders, recentOrders, now, barHours = NO_BAR, barByEvent = {} }: HomeViewProps) {
   // La fecha del evento viene como hora de pared; aquí se pasa al instante real (ver eventInstant).
   const events = rawEvents.map((e) => ({ ...e, event_date: eventInstant(e.event_date) }));
   const week = weekSales(weekOrders, now);
+  const clock = salesClock(weekOrders, barHours, now);
+  const barWeek = clock.week.bar;
   const next = pickNextEvent(events, now);
   const nextTiers = next ? sortTiers(tiers.filter((t) => t.event_id === next.id)) : [];
   const occ = occupancy(nextTiers);
@@ -259,15 +265,8 @@ export default function HomeView({ name, mpConnected, events: rawEvents, tiers, 
           </span>
         </header>
 
-        {/* Ventas de la semana (celular; en escritorio va en el saludo) */}
-        <section className="lg relative overflow-hidden rounded-[24px] px-5 py-3.5 lg:hidden" aria-label="Ventas de la semana">
-          <p className="font-mono text-[10.5px] font-bold text-[var(--anc-at)]">Ventas esta semana</p>
-          <p className="mt-1 text-[30px] font-bold leading-none tracking-[-0.04em]">{clp(week.total + barWeek)}</p>
-          <p className={`mt-2 text-[12.5px] font-semibold ${week.total > 0 ? "text-[var(--anc-ok)]" : "text-[var(--anc-muted-text)]"}`}>
-            {barWeek > 0 ? `Entradas ${clp(week.total)} · Barra ${clp(barWeek)}` : week.change === null ? `${week.tickets} entradas en 7 días` : `${week.change >= 0 ? "▲" : "▼"} ${Math.abs(week.change)}% vs semana pasada`}
-          </p>
-          <Spark values={week.days} className="absolute right-5 top-4 h-12" />
-        </section>
+        {/* Celular: justo bajo el saludo. Escritorio: a todo el ancho, bajo los accesos. */}
+        {events.length > 0 || barWeek > 0 ? <SalesClockCard clock={clock} change={barWeek > 0 ? null : week.change} /> : null}
 
         <div className="grid grid-cols-4 gap-2 lg:contents">
           <QuickAction href="/dashboard/events/new" label="Nuevo" longLabel="Nuevo evento" hint="Arma y publica en minutos" icon={<PlusGlyph />} primary />
@@ -487,21 +486,6 @@ function Bar({ percent, className = "" }: { percent: number; className?: string 
   return (
     <span className={`lg-track block h-1.5 overflow-hidden rounded-full ${className}`} role="img" aria-label={`${percent}%`}>
       <span className="block h-full rounded-full bg-[var(--anc-accent)]" style={{ width: `${Math.max(percent, percent > 0 ? 4 : 0)}%` }} />
-    </span>
-  );
-}
-
-function Spark({ values, className = "" }: { values: number[]; className?: string }) {
-  const max = Math.max(...values, 1);
-  return (
-    <span className={`flex items-end gap-[5px] ${className}`} aria-hidden="true">
-      {values.map((v, i) => (
-        <span
-          key={i}
-          className={`w-[9px] rounded-[4px] bg-[var(--anc-accent)] ${i === values.length - 1 ? "" : "opacity-35"}`}
-          style={{ height: `${Math.max(12, (v / max) * 100)}%` }}
-        />
-      ))}
     </span>
   );
 }

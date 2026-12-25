@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Tido from "@/components/tido";
+import { at, HOURS, two, wedge } from "@/lib/clock-dial";
 import type { PosReport, PosSale } from "@/lib/pos/types";
 import { useCaja } from "./shell";
 import { call, Dialog, messageOf, money, plural, Remove, Segmented } from "./ui";
@@ -14,13 +15,6 @@ const shift = (day: string, n: number) => new Date(Date.parse(day) + n * 86_400_
 const nice = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const clockTime = (iso: string) => new Date(iso).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Santiago" });
 const shortDay = (iso: string) => new Date(iso).toLocaleDateString("es-CL", { day: "numeric", month: "short", timeZone: "America/Santiago" });
-const two = (n: number) => String(n).padStart(2, "0");
-const HOURS = Array.from({ length: 24 }, (_, h) => h);
-const at = (hour: number, r: number): [number, number] => {
-  const a = (hour / 24) * 2 * Math.PI;
-  return [200 + r * Math.sin(a), 200 - r * Math.cos(a)];
-};
-const wedge = (h: number) => `M${at(h - 0.5, 104)}L${at(h - 0.5, 200)}A200 200 0 0 1 ${at(h + 0.5, 200)}L${at(h + 0.5, 104)}A104 104 0 0 0 ${at(h - 0.5, 104)}Z`;
 
 /** Las 24 horas alrededor, con la medianoche arriba. Tocar una hora muestra lo suyo al centro. */
 function Clock({ report }: { report: PosReport }) {

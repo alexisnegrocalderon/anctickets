@@ -1,0 +1,44 @@
+/* Reloj de ventas del Inicio: el mismo de la caja, con entradas (acento) y barra (tinta). */
+.reloj-inicio { --ri-tickets: var(--anc-accent); --ri-bar: var(--anc-text); display: grid; gap: 1.25rem; min-width: 0; padding: 1.25rem; border-radius: 26px; font-variant-numeric: tabular-nums; }
+.ri-dial { position: relative; width: min(100%, 290px); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; box-shadow: var(--relief-out); }
+.ri-groove { position: absolute; inset: 7.5%; border-radius: 50%; box-shadow: var(--relief-in); }
+.ri-plate { position: absolute; inset: 24.5%; display: grid; align-content: center; justify-items: center; border-radius: 50%; background: var(--lg-solid); box-shadow: var(--relief-out); color: var(--anc-muted-text); font-size: 0.8125rem; text-align: center; pointer-events: none; }
+.ri-plate strong { color: var(--anc-text); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.035em; line-height: 1.2; }
+.ri-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ri-dial text { fill: var(--anc-muted-text); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.ri-tick { fill: var(--anc-muted-text); opacity: 0.45; }
+.ri-hour { transition: opacity 0.2s; }
+.ri-hour line { stroke-width: 15; stroke-linecap: round; }
+.ri-tickets { stroke: var(--ri-tickets); }
+.ri-bar { stroke: var(--ri-bar); }
+.is-picking .ri-hour:not(.on) { opacity: 0.3; }
+.ri-hit { fill: transparent; cursor: pointer; outline: none; }
+.ri-hit:focus-visible { stroke: var(--anc-at); stroke-width: 3; }
+.ri-side { display: grid; align-content: center; gap: 1rem; min-width: 0; }
+.ri-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.ri-head h2 { font-size: 1.0625rem; }
+.ri-range { display: flex; padding: 4px; border-radius: 22px; box-shadow: var(--relief-in); }
+.ri-range button { min-height: 44px; padding: 0 1rem; border-radius: 18px; color: var(--anc-muted-text); font-size: 0.875rem; }
+.ri-range button[aria-pressed="true"] { color: var(--anc-at); font-weight: 700; box-shadow: var(--relief-out-small); }
+.ri-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
+.ri-split dt { display: flex; align-items: center; gap: 0.5rem; color: var(--anc-muted-text); font-size: 0.875rem; }
+.ri-split i { width: 0.75rem; height: 0.75rem; border-radius: 99px; }
+.ri-dot-tickets { background: var(--ri-tickets); }
+.ri-dot-bar { background: var(--ri-bar); }
+.ri-split dd { margin: 0.15rem 0 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.03em; }
+.ri-note { color: var(--anc-muted-text); font-size: 0.9375rem; line-height: 1.5; }
+.ri-note b { color: var(--anc-text); }
+.ri-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; margin: 0; padding: 0; color: var(--anc-muted-text); font-size: 0.8125rem; list-style: none; text-align: center; }
+.ri-day { display: flex; align-items: flex-end; justify-content: center; height: 56px; margin-bottom: 0.4rem; }
+.ri-day i { width: min(100%, 26px); border-radius: 7px; background: var(--anc-accent); opacity: 0.45; }
+.ri-days .is-today { color: var(--anc-text); font-weight: 700; }
+.ri-days .is-today i { opacity: 1; }
+@media (min-width: 640px) {
+  .reloj-inicio { grid-template-columns: 290px 1fr; gap: 2.25rem; padding: 1.5rem 1.75rem; }
+}
+@media (min-width: 1024px) {
+  .reloj-inicio { order: 1; grid-column: 1 / -1; grid-template-columns: 330px 1fr; gap: 3.5rem; padding: 1.75rem 2.5rem 1.75rem 2rem; }
+  .ri-dial { width: 330px; }
+  .ri-plate strong { font-size: 1.85rem; }
+  .ri-day { height: 84px; }
+}

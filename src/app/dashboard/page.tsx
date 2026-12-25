@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getClaimsUser, getOrganizerProfile, getSupabase } from "@/lib/auth";
 import { serverClock } from "@/lib/tiers";
 import { fromPos } from "@/lib/pos/server";
-import { eventTotals, recentTotal } from "@/lib/pos/totals";
+import { eventTotals, recentHours } from "@/lib/pos/totals";
 import type { HomeOrder } from "@/lib/producer-home";
 import HomeView, { type HomeEventRow as EventRow, type HomeTierRow as TierRow } from "./home-view";
 
@@ -32,7 +32,7 @@ export default async function DashboardHomePage() {
   const ids = events.map((e) => e.id);
   const name = profile.organizer_name;
 
-  const barPromise = fromPos((query) => Promise.all([recentTotal(query, user.id, 7), eventTotals(query, user.id, ids)]));
+  const barPromise = fromPos((query) => Promise.all([recentHours(query, user.id, 7), eventTotals(query, user.id, ids)]));
 
   let tiers: TierRow[] = [];
   let weekOrders: HomeOrder[] = [];
@@ -79,7 +79,7 @@ export default async function DashboardHomePage() {
       weekOrders={weekOrders}
       recentOrders={recentOrders}
       now={now}
-      barWeek={bar?.[0] ?? 0}
+      barHours={bar?.[0] ?? []}
       barByEvent={Object.fromEntries((bar?.[1] ?? []).map((b) => [b.eventId, b.total]))}
     />
   );
