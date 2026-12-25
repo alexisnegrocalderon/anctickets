@@ -41,7 +41,7 @@ export default function LockedFeature({ id, wanted }: { id: LockedId; wanted: bo
             </ul>
           )}
         </div>
-        <span className="candado-sello"><LockIcon className="h-7 w-7" /></span>
+        <p className="candado-sello"><LockIcon />Se abre con el plan {plan.name}</p>
         <span className="candado-ejemplo">Ejemplo</span>
       </div>
 
