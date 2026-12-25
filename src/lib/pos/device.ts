@@ -1,8 +1,18 @@
-import { errorCode, json, Problem, type Body, type Query, type Route } from "./core";
+import { errorCode, json, Problem, type Allow, type Body, type Query, type Route } from "./core";
 import { hash, hmac, newToken, pinKey } from "./security";
-import { id, isId } from "./validate";
+import { id, isId, pin } from "./validate";
 
-/** Lo que habla la app de la máquina: conectarse, subir ventas y revisar retiros. */
+/**
+ * Lo que hablan los equipos que venden: conectarse, subir ventas y revisar retiros. Son dos: la app de la máquina, que manda su
+ * llave en cada llamada, y la caja del navegador (/vender), que la lleva en una cookie que la página no puede leer.
+ */
+
+const COOKIE = "tido_equipo";
+/** Marca la llave de un navegador. La máquina revisa los PIN sin internet; un navegador no recibe cómo: los revisa el servidor. */
+const WEB = "web.";
+const cookieOf = (request: Request) => request.headers.get("cookie")?.match(/(?:^|;\s*)tido_equipo=([\w.-]+)/)?.[1];
+const cookie = (token: string, url: URL) =>
+  ({ "set-cookie": `${COOKIE}=${token}; Path=/api/device; HttpOnly; SameSite=Strict; Max-Age=31536000${url.protocol === "https:" ? "; Secure" : ""}` });
 
 const MAX_SALES = 50;
 const MAX_PICKUPS = 200;
@@ -29,25 +39,38 @@ const REGISTER = `select json_build_object(
 /** Un dato malo en una venta no puede impedir que suban las demás; una falla de la base sí corta todo. */
 const isBadData = (error: unknown) => /^(P0001|22|23)/.test(errorCode(error) ?? "");
 
-type Device = { id: string; business_id: string };
+type Device = { id: string; business_id: string; web: boolean };
 const list = (value: unknown, max: number) => (Array.isArray(value) ? (value.slice(0, max) as (Body | null)[]) : []);
 
 export function deviceRoutes({ query, secret }: { query: Query; secret: string }): Record<string, Route> {
   async function register(device: Device) {
     const [row] = await query<{ register: Record<string, unknown> }>(REGISTER, [device.id]);
-    return { ...row.register, pinKey: pinKey(secret, device.business_id) };
+    if (!device.web) return { ...row.register, pinKey: pinKey(secret, device.business_id) };
+    const cashiers = row.register.cashiers as { name: string; manager: boolean }[];
+    return { ...row.register, cashiers: cashiers.map(({ name, manager }) => ({ name, manager })) };
   }
 
   const version = (body: Body) => String(body.version ?? "").slice(0, 40);
 
   async function known(request: Request, body: Body) {
-    const token = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
+    const token = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? cookieOf(request) ?? "";
     const [device] = await query<Device>(
       "update pos.devices set last_seen_at = now(), app_version = $2 where token_hash = $1 and blocked_at is null returning id, business_id",
       [hash(token), version(body)],
     );
     if (!device) throw new Problem(401, "Esta máquina ya no está conectada", "unlinked");
-    return device;
+    return { ...device, web: token.startsWith(WEB) };
+  }
+
+  /** Quién es, según su PIN. Cuenta cada intento: son solo 10.000 combinaciones. */
+  async function whoIs(device: Device, value: unknown, allow: Allow) {
+    await allow(`pin:${device.id}`, 20, 5);
+    const [person] = await query<{ name: string; manager: boolean }>(
+      "select name, role = 'manager' manager from pos.cashiers where business_id = $1 and pin_hash = $2 and active",
+      [device.business_id, hmac(pinKey(secret, device.business_id), pin(value))],
+    );
+    if (!person) throw new Problem(403, "Ese PIN no es de tu equipo", "pin");
+    return person;
   }
 
   /** Un reloj adelantado no puede dejar nada en el futuro. */
@@ -72,11 +95,12 @@ export function deviceRoutes({ query, secret }: { query: Query; secret: string }
   }
 
   return {
-    "POST device/pair": async ({ body, ip, allow }) => {
-      await allow(`pair:${ip}`, 10, 15);
+    "POST device/pair": async ({ body, ip, allow, url }) => {
+      await allow(`pair:${ip}`, 30, 15); // todos los equipos de un evento salen por el mismo wifi
       await allow("pair", 300, 15); // tope general: con 8 dígitos y 15 minutos no alcanza para adivinar
       const code = typeof body.code === "string" ? body.code : "";
-      const token = newToken();
+      const web = body.web === true;
+      const token = (web ? WEB : "") + newToken();
       const [device] = /^\d{8}$/.test(code)
         ? await query<Device>(
             `with c as (update pos.pairing_codes set used_at = now() where code_hash = $1 and used_at is null and expires_at > now() returning *)
@@ -86,7 +110,8 @@ export function deviceRoutes({ query, secret }: { query: Query; secret: string }
           )
         : [];
       if (!device) throw new Problem(400, "Ese código no sirve o ya venció. Pide uno nuevo en el panel.");
-      return json({ token, register: await register(device) });
+      const answer = { register: await register({ ...device, web }) };
+      return web ? json(answer, 200, cookie(token, url)) : json({ token, ...answer });
     },
 
     "POST device/sync": async ({ request, body }) => {
@@ -94,7 +119,8 @@ export function deviceRoutes({ query, secret }: { query: Query; secret: string }
       const saved = await saveEach(list(body.sales, MAX_SALES), "id", "Venta", (sale) =>
         query("select pos.record_sale($1, $2::jsonb)", [device.id, JSON.stringify({ ...sale, createdAt: pastTime(sale.createdAt) })]),
       );
-      const savedVoids = await saveEach(list(body.voids, MAX_VOIDS), "saleId", "Anulación", (item) =>
+      // La máquina ya revisó el PIN de quien anuló. En un navegador se anula con device/void, que lo pide.
+      const savedVoids = await saveEach(device.web ? [] : list(body.voids, MAX_VOIDS), "saleId", "Anulación", (item) =>
         query("select pos.void_sale($1, $2, $3, $4)", [device.business_id, item.saleId, String(item.by ?? "").slice(0, 60), pastDate(item.at)]),
       );
       const pickups = list(body.pickups, MAX_PICKUPS).filter((p) => isId(p?.saleId));
@@ -108,6 +134,20 @@ export function deviceRoutes({ query, secret }: { query: Query; secret: string }
         [device.id],
       );
       return json({ saved, savedPickups, savedVoids, voided, register: await register(device) });
+    },
+
+    "POST device/pin": async ({ request, body, allow }) => json(await whoIs(await known(request, body), body.pin, allow)),
+
+    "POST device/void": async ({ request, body, allow }) => {
+      const device = await known(request, body);
+      const person = await whoIs(device, body.pin, allow);
+      if (!person.manager) throw new Problem(403, `${person.name} no puede anular ventas. Se activa en el panel, en Equipo.`, "pin");
+      const [sale] = await query<{ id: string }>("select id from pos.sales where business_id = $1 and id = $2", [device.business_id, id(body.saleId)]);
+      if (!sale) throw new Problem(409, "Esa venta todavía no llega al panel. Prueba de nuevo en unos segundos.");
+      await query("select pos.void_sale($1, $2, $3, now())", [device.business_id, sale.id, person.name]);
+      const [done] = await query<{ by: string; at: number }>(
+        `select voided_by "by", (extract(epoch from voided_at) * 1000)::float8 at from pos.voids where sale_id = $1`, [sale.id]);
+      return json(done);
     },
 
     // La barra pregunta antes de entregar.

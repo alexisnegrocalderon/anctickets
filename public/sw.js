@@ -3,6 +3,8 @@ const VERSION = "v2";
 const STATIC_CACHE = `anc-static-${VERSION}`;
 const PAGES_CACHE = `anc-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
+/** Páginas sin datos de nadie: la caja tiene que abrir sin internet aunque alguien cierre su sesión en el mismo equipo. */
+const SHELLS = [OFFLINE_URL, "/vender"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -51,7 +53,7 @@ async function networkFirstPage(request) {
     if (url.pathname === "/login" && response.status === 200) {
       // Al cerrar sesión se llega a /login: no dejar páginas privadas guardadas.
       for (const key of await cache.keys()) {
-        if (new URL(key.url).pathname !== OFFLINE_URL) await cache.delete(key);
+        if (!SHELLS.includes(new URL(key.url).pathname)) await cache.delete(key);
       }
     } else if (cacheable(response) && !response.redirected) {
       cache.put(request, response.clone());

@@ -32,6 +32,8 @@ export type PosSale = {
 };
 export type PosReport = {
   count: number; subtotal: number; tips: number;
+  /** Lo que se cobró en efectivo, con propinas. */
+  cash: number;
   hours: { hour: number; count: number; total: number }[];
   products: { name: string; quantity: number; total: number }[];
   points: Total[];

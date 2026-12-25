@@ -1,5 +1,6 @@
 "use client";
 
+import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import type { Point } from "@/lib/pos/types";
 import { useCaja } from "./shell";
@@ -19,6 +20,9 @@ type Ticket = { code: string; deviceId: string; seconds: number };
 function Waiting({ ticket, again, onClose }: { ticket: Ticket; again: () => void; onClose: () => void }) {
   const { refresh, toast } = useCaja();
   const [left, setLeft] = useState(ticket.seconds * 1000);
+  const [qr, setQr] = useState<string | null>(null);
+  // El código va después de #: el navegador nunca lo manda a un servidor.
+  useEffect(() => { QRCode.toDataURL(`${location.origin}/vender#${ticket.code}`, { margin: 2, width: 360 }).then(setQr, () => undefined); }, [ticket]);
   useEffect(() => {
     const end = Date.now() + ticket.seconds * 1000;
     let current = true;
@@ -34,8 +38,15 @@ function Waiting({ ticket, again, onClose }: { ticket: Ticket; again: () => void
   }, [ticket, refresh, toast, onClose]);
   return (
     <div className="codigo">
-      <Ring size={250} filled={left / (ticket.seconds * 1000)}><strong>{ticket.code.slice(0, 4)}<br />{ticket.code.slice(4)}</strong></Ring>
-      {left > 0 ? <p className="muted">Abre TIDO en la máquina. Sirve una vez y vence en {plural(Math.ceil(left / 60_000), "minuto", "minutos")}.</p>
+      <Ring size={210} filled={left / (ticket.seconds * 1000)}><strong>{ticket.code.slice(0, 4)}<br />{ticket.code.slice(4)}</strong></Ring>
+      {left > 0 ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {qr ? <img src={qr} width={170} height={170} alt="Código QR para abrir la caja en otro equipo" className="rounded-2xl" /> : null}
+          <p><b>Celular, tablet o computador:</b> escanea el QR, o abre {location.host}/vender y escribe el código.<br /><b>Máquina:</b> abre TIDO y escribe el código.</p>
+          <p className="muted small">Sirve una vez y vence en {plural(Math.ceil(left / 60_000), "minuto", "minutos")}.</p>
+        </>
+      )
         : <><p className="falla">El código venció.</p><button type="button" className="boton" onClick={again}>Crear otro</button></>}
     </div>
   );
@@ -45,10 +56,10 @@ function Pairing({ onClose }: { onClose: () => void }) {
   const { data } = useCaja();
   const [ticket, setTicket] = useState<Ticket | null>(null);
   return (
-    <Dialog title={ticket ? "Escribe este código en la máquina" : "Conectar una máquina"} onClose={onClose}>
+    <Dialog title={ticket ? "Conecta el otro equipo" : "Conectar otro equipo"} onClose={onClose}>
       {ticket ? <Waiting ticket={ticket} again={() => setTicket(null)} onClose={onClose} /> : (
         <Form submit="Crear código" onSubmit={async (f) => setTicket(await call<Ticket>("device/code", f))}>
-          <Field label="Nombre de la máquina" name="name" required maxLength={40} defaultValue={`Máquina ${data.devices.length + 1}`} hint="Para reconocerla aquí. Puedes pegarle una etiqueta igual." />
+          <Field label="Nombre del equipo" name="name" required maxLength={40} defaultValue={`Caja ${data.devices.length + 1}`} hint="Para reconocerla aquí. Puedes pegarle una etiqueta igual." />
           <label className="campo">Dónde va a vender<select name="pointId">{data.points.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         </Form>
       )}
@@ -84,8 +95,8 @@ export default function Devices() {
   return (
     <>
       <div className="head">
-        <div><h1>Máquinas</h1><p className="muted small mt-1">Cada máquina vende en un punto, y cada punto puede ser de un evento.</p></div>
-        <div className="line"><button type="button" className="boton" onClick={() => setOpen({ what: "point", id: null })}>Nuevo punto</button><button type="button" className="boton main" onClick={() => setOpen({ what: "pair" })}>Conectar máquina</button></div>
+        <div><h1>Máquinas</h1><p className="muted small mt-1">Celulares, tablets, computadores y máquinas de pago que venden. Todos suman en la misma cuenta.</p></div>
+        <div className="line"><button type="button" className="boton" onClick={() => setOpen({ what: "point", id: null })}>Nuevo punto</button><button type="button" className="boton main" onClick={() => setOpen({ what: "pair" })}>Conectar otro equipo</button></div>
       </div>
       <div className="stack narrow">{data.points.map((p) => {
         const here = data.devices.filter((d) => d.pointId === p.id);
@@ -94,9 +105,9 @@ export default function Devices() {
             <div className="line between"><div><h2>{p.name}</h2><p className="muted small">{p.event ?? "Sin evento"}</p></div><button type="button" className="enlace" onClick={() => setOpen({ what: "point", id: p.id })}>Editar {p.name}</button></div>
             <ul className="lista mt-3">
               {here.length ? here.map((d) => (
-                <li key={d.id}><div className="grow"><b>{d.name}</b> {d.demo ? <span className="tag">Demo, no cobra</span> : null}<br /><span className="muted small">Última conexión {ago(d.lastSeen)}, versión {d.version || "sin dato"}</span></div>
+                <li key={d.id}><div className="grow"><b>{d.name}</b> {d.demo ? <span className="tag">Demo, no cuenta</span> : null}<br /><span className="muted small">Última conexión {ago(d.lastSeen)}, {d.version === "web" ? "navegador" : `versión ${d.version || "sin dato"}`}</span></div>
                   <button type="button" className="enlace" onClick={() => setOpen({ what: "device", id: d.id })} aria-label={`Editar ${d.name}`}>Editar</button></li>
-              )) : <li className="muted">Sin máquinas</li>}
+              )) : <li className="muted">Sin equipos</li>}
             </ul>
           </section>
         );
@@ -111,7 +122,7 @@ export default function Devices() {
           >
             <Field label="Nombre" name="name" required maxLength={40} defaultValue={device.name} />
             <label className="campo">Dónde vende<select name="pointId" defaultValue={device.pointId}>{data.points.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-            <p className="muted small">Si la desconectas deja de subir ventas. Espera a que termine su turno: lo que no haya subido queda solo en la máquina.</p>
+            <p className="muted small">Si la desconectas deja de subir ventas. Espera a que termine su turno: lo que no haya subido queda solo en ese equipo.</p>
           </Form>
         </Dialog>
       ) : null}

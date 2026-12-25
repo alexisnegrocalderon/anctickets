@@ -103,6 +103,7 @@
 .caja td { padding: 9px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .caja th:not(:first-child), .caja td:not(:first-child) { text-align: right; padding-left: 14px; white-space: nowrap; }
 .caja summary { font-weight: 700; color: var(--ink); padding: 10px 0; }
+.caja .vender-aqui { flex: none; min-height: 44px; }
 
 /* Primeros pasos */
 .caja .pasos { display: grid; gap: 14px; }
