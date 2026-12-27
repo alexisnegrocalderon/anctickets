@@ -85,6 +85,12 @@ function Status({ state }: { state: State }) {
 
 const ALL = "";
 
+const CartIcon = () => (
+  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M2 3h3l2.6 12.2h10.8L21 7H6" /><circle cx="9" cy="20" r="1.4" /><circle cx="17" cy="20" r="1.4" />
+  </svg>
+);
+
 function Till({ state, register, now, onPrint }: { state: State; register: Register; now: number; onPrint: (sale: Sale, copy: boolean) => void }) {
   const [category, setCategory] = useState(ALL);
   const [step, setStep] = useState<Step>("order");
@@ -106,6 +112,7 @@ function Till({ state, register, now, onPrint }: { state: State; register: Regis
   const shown = categories.some((c) => c.id === category) ? category : ALL;
   const back = () => { setStep("order"); setOpen(false); };
   const add = (id: string) => { setStep("order"); setNote(browserStore().add(id)); };
+  const remove = (id: string) => { setStep("order"); setNote(null); browserStore().remove(id); };
   const offers = rules.describe(active);
 
   return (
@@ -126,30 +133,38 @@ function Till({ state, register, now, onPrint }: { state: State; register: Regis
           {register.products.length ? categories.filter((c) => shown === ALL || c.id === shown).map((c) => (
             <section key={c.id} aria-label={c.name}>
               {shown === ALL && categories.length > 1 ? <h2 className="muted">{c.name}</h2> : null}
-              <div className="mosaico">{register.products.filter((p) => p.categoryId === c.id).map((p) => {
+              <ul className="lista-productos">{register.products.filter((p) => p.categoryId === c.id).map((p) => {
                 const product = rules.priced(p, active);
                 const n = rules.quantityOf(cart, p.id);
                 const rest = left.get(p.id);
                 const out = rest !== undefined && rest <= 0;
                 return (
-                  <button type="button" key={p.id} className={`tile ${n ? "elegido" : ""}`} disabled={out && !n} onClick={() => add(p.id)}>
-                    {n ? <span className="cuenta" aria-label={`${n} en el pedido`}>{n}</span> : null}
-                    {out ? <span className="tag">Agotado</span> : rest !== undefined && rest <= 10 ? <span className="tag">{rest === 1 ? "Queda 1" : `Quedan ${rest}`}</span> : null}
-                    <b>{p.name}</b>
-                    <span className={product.offer ? "rebajado" : "muted"}>{money(product.price)}{product.offer?.twoForOne ? " 2x1" : product.offer ? <s className="muted">{money(p.price)}</s> : null}</span>
-                  </button>
+                  <li key={p.id} className={`producto ${n ? "elegido" : ""}`}>
+                    <button type="button" className="info" disabled={out && !n} onClick={() => add(p.id)}>
+                      <b>{p.name}</b>
+                      <span className={product.offer ? "rebajado" : "muted"}>{money(product.price)}{product.offer?.twoForOne ? " 2x1" : product.offer ? <s className="muted">{money(p.price)}</s> : null}</span>
+                      {out ? <span className="tag">Agotado</span> : rest !== undefined && rest <= 10 ? <span className="tag">{rest === 1 ? "Queda 1" : `Quedan ${rest}`}</span> : null}
+                    </button>
+                    {n ? <>
+                      <button type="button" className="mas" aria-label={`Quitar ${p.name}`} onClick={() => remove(p.id)}>−</button>
+                      <span className="cuantos">{n}</span>
+                    </> : null}
+                    <button type="button" className="mas" aria-label={`Agregar ${p.name}`} disabled={rest !== undefined && rest <= n} onClick={() => add(p.id)}>+</button>
+                  </li>
                 );
-              })}</div>
+              })}</ul>
             </section>
           )) : <div className="espera"><Tido mood="atento" width={100} /><h2>Tu carta está vacía</h2><p className="muted">Agrega productos en el panel, en Carta. Aparecen aquí solos.</p></div>}
         </div>
-        {cart.length ? (
-          <button type="button" className="boton main barra-cobrar" onClick={() => { setStep("order"); setOpen(true); }}>
-            <span>Ver pedido ({rules.countOf(cart)})</span><span>{money(rules.subtotalOf(cart))}</span>
-          </button>
-        ) : null}
+        <button type="button" className="boton main barra-cobrar" disabled={!cart.length} onClick={() => { setStep("order"); setOpen(true); }}>
+          <span className="bolsa">
+            <CartIcon />
+            {cart.length ? <i aria-hidden="true">{rules.countOf(cart)}</i> : null}
+          </span>
+          {cart.length ? `Ver carrito · ${money(rules.subtotalOf(cart))}` : "Carrito vacío"}
+        </button>
       </section>
-      <aside aria-label="Pedido" data-lenis-prevent><Order state={state} left={left} step={step} setStep={setStep} paid={paid} setPaid={setPaid} onBack={back} onPrint={onPrint} /></aside>
+      <aside aria-label="Carrito" data-lenis-prevent><Order state={state} left={left} step={step} setStep={setStep} paid={paid} setPaid={setPaid} onBack={back} onPrint={onPrint} /></aside>
       {note ? <div className="aviso" role="status">{note}</div> : null}
       {shift ? <Shift state={state} onClose={() => setShift(false)} onPrint={onPrint} /> : null}
     </div>

@@ -63,7 +63,7 @@ export default function Order({ state, left, step, setStep, paid, setPaid, onBac
     const enough = !received || given >= total;
     return (
       <form className="pedido" onSubmit={(e) => { e.preventDefault(); if (!short && enough) pay(step === "cash" ? "CASH" : "CARD", step === "cash" && received ? given - total : 0); }}>
-        <header><button type="button" className="volver" aria-label="Volver al pedido" onClick={() => go("order")}>‹</button><h2>{step === "cash" ? "Efectivo" : "Tarjeta"}</h2></header>
+        <header><button type="button" className="volver" aria-label="Volver al carrito" onClick={() => go("order")}>‹</button><h2>{step === "cash" ? "Efectivo" : "Tarjeta"}</h2></header>
         <div className="cobro">
           <p className="muted">{step === "cash" ? "Total a pagar" : "Cobra en tu máquina de pago"}</p>
           <p className="grande">{money(total)}</p>
@@ -89,7 +89,7 @@ export default function Order({ state, left, step, setStep, paid, setPaid, onBac
     <div className="pedido">
       <header>
         <button type="button" className="volver solo-celular" aria-label="Volver a la carta" onClick={onBack}>‹</button>
-        <h2>Pedido</h2>
+        <h2>Carrito</h2>
         {cart.length ? <button type="button" className="enlace" onClick={() => { store.clear(); onBack(); }}>Vaciar</button> : null}
       </header>
       {cart.length ? (
@@ -105,7 +105,7 @@ export default function Order({ state, left, step, setStep, paid, setPaid, onBac
             </li>
           );
         })}</ul>
-      ) : <p className="nada muted">Toca un producto para empezar.</p>}
+      ) : <p className="nada muted">Toca + para agregar.</p>}
       <div className="pie">
         {cart.length ? <Segmented label="Propina" value={String(state.tip)} onChange={(v) => store.setTip(Number(v))} options={[["0", "Sin propina"], ["10", "10%"], ["15", "15%"]]} /> : null}
         <p className="total"><span>Total{tip ? <span className="muted small"><br />Incluye {money(tip)} de propina</span> : null}</span><b>{money(total)}</b></p>

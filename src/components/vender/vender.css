@@ -27,13 +27,17 @@
 /* El margen negativo deja lugar a la sombra de las tarjetas, que el recorte cortaría. */
 .vender .productos { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -4px -16px 0; padding: 10px 16px 24px; display: grid; align-content: start; gap: 22px; }
 .vender .productos h2 { margin-bottom: 12px; font-size: .9375rem; }
-.vender .mosaico { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(6.25rem, 27vw, 9.5rem), 1fr)); gap: 14px; }
-.vender .tile { position: relative; min-height: 104px; gap: 2px; font-size: clamp(.9375rem, 3.8vw, 1.0625rem); transition: transform .12s; }
-.vender .tile .tag { margin-bottom: auto; padding-right: 26px; }
-.vender .tile:active:not(:disabled) { transform: scale(.97); }
-.vender .tile.elegido { outline: 2px solid var(--ink); outline-offset: -2px; }
-.vender .cuenta { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 14px; background: var(--anc-accent); color: var(--anc-on-accent); font-size: .9375rem; font-weight: 700; }
-.vender .barra-cobrar { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 60px; margin-bottom: 16px; font-size: 1.125rem; }
+.vender .lista-productos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.vender .producto { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 4px; border-radius: 20px; box-shadow: var(--out); }
+.vender .producto.elegido { outline: 2px solid var(--ink); outline-offset: -2px; }
+.vender .producto .info { flex: 1; min-width: 0; min-height: 56px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 2px 10px; border-radius: 14px; text-align: left; line-height: 1.25; overflow-wrap: anywhere; }
+.vender .producto .info:disabled { opacity: .45; }
+.vender .producto .cuantos { flex: none; }
+.vender .mas:disabled { opacity: .4; }
+.vender .barra-cobrar { flex: none; display: flex; justify-content: center; align-items: center; gap: 14px; min-height: 60px; margin-bottom: 16px; font-size: 1.125rem; }
+
+.vender .bolsa { position: relative; display: inline-flex; }
+.vender .bolsa i { position: absolute; top: -9px; right: -12px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--anc-on-accent); color: var(--anc-accent); font-size: 12px; font-style: normal; font-weight: 700; line-height: 20px; text-align: center; }
 
 .vender aside { min-width: 0; min-height: 0; }
 .vender .pedido { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 20px 20px; }
@@ -85,7 +89,6 @@
   .vender .abierto .carta-venta { visibility: hidden; }
   .vender .pedido { width: 100%; max-width: 34rem; margin: 0 auto; }
 }
-@media (max-width: 420px) { .vender .mosaico { gap: 12px; } }
 
 /* Tablet y computador: carta y pedido a la vez */
 @media (min-width: 800px) and (min-height: 521px), (min-width: 800px) and (orientation: portrait) {
@@ -93,13 +96,10 @@
   .vender .carta-venta { padding: 22px 12px 0 26px; gap: 16px; }
   .vender .productos { margin: -4px -12px 0 -26px; padding: 10px 12px 30px 26px; }
   .vender .barra-cobrar, .vender .solo-celular { display: none; }
-  .vender .mosaico { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 16px; }
-  .vender .tile { min-height: 112px; padding: 13px; }
   .vender aside { padding: 18px 20px 18px 10px; }
   .vender .pedido { border-radius: 30px; box-shadow: var(--out); background: var(--lg-solid); }
   .vender .aviso { bottom: 26px; }
 }
-@media (min-width: 1400px) { .vender .mosaico { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); } .vender .tile { min-height: 128px; } }
 
 /* Celular acostado: lo que se vende a la izquierda, lo que se cobra a la derecha */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -108,8 +108,6 @@
   .vender .teclas button { min-height: 48px; }
   .vender .teclado-pie { grid-column: 1 / -1; }
   .vender .carta-venta { gap: 10px; padding-top: 10px; }
-  .vender .mosaico { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
-  .vender .tile { min-height: 84px; }
   .vender .barra-cobrar { min-height: 50px; margin-bottom: 10px; }
   .vender .pedido { max-width: 56rem; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 8px 28px; padding-block: 12px; }
   .vender .pedido > header { grid-column: 1 / -1; }
