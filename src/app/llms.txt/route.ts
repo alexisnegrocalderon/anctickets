@@ -23,7 +23,7 @@ export function GET() {
 - Disponibilidad: hoy opera en Chile.
 
 ## Páginas principales
-- [Para productoras](${absoluteUrl("/productores")}): qué incluye, precio y preguntas frecuentes.
+- [Para productoras](${absoluteUrl("/")}): qué incluye, precio y preguntas frecuentes.
 - [Próximos eventos](${absoluteUrl("/eventos")}): cartelera con los eventos publicados.
 ${SEO_PAGES.map((p) => `- [${p.label}](${absoluteUrl(p.path)}): ${p.summary}`).join("\n")}
 

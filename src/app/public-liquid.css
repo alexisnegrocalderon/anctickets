@@ -1,5 +1,5 @@
 /* =====================================================================
-   Páginas públicas (puertas de la raíz, /productores y /eventos) con el estilo
+   Páginas públicas (la portada y /eventos) con el estilo
    de relieve del panel, claro u oscuro según el dispositivo.
    Se activa con .anc-panel.anc-liquid en el <main> de cada página; aquí se pasan
    las clases propias de la portada (brand.css / neon.css) a las variables --anc-*.
@@ -22,12 +22,8 @@
 .anc-panel.anc-liquid .bg-black\/40 {
   background-color: var(--anc-fill);
 }
-.anc-panel.anc-liquid [class*="text-shadow"],
-.anc-panel.anc-liquid .doors-title {
+.anc-panel.anc-liquid [class*="text-shadow"] {
   text-shadow: none;
-}
-.anc-panel.anc-liquid {
-  --doors-yellow: var(--anc-at);
 }
 
 /* Cristal de la portada → relieve. */
@@ -89,124 +85,7 @@
   display: none;
 }
 
-/* Puertas de la raíz. */
-.anc-liquid .doors-enter {
-  color: var(--anc-text-2);
-}
-.anc-liquid .doors-enter:hover {
-  color: var(--anc-text);
-}
-.anc-liquid .door,
-.anc-liquid .door--events,
-.anc-liquid .door--producer {
-  border: 1px solid var(--anc-border);
-  background: var(--anc-surface);
-  -webkit-backdrop-filter: var(--lg-blur);
-  backdrop-filter: var(--lg-blur);
-  box-shadow: var(--anc-shadow);
-  color: var(--anc-text);
-  text-shadow: none;
-}
-.anc-liquid .door::before {
-  display: none;
-}
-.anc-liquid .door:focus-visible,
-.anc-liquid .path:focus-visible {
-  outline-color: var(--anc-accent);
-}
-.anc-liquid .door-title {
-  font-size: clamp(1.5rem, 6.5vw, 2rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-.anc-liquid .door-text {
-  color: var(--anc-muted-text);
-}
-.anc-liquid .door--events .door-foot,
-.anc-liquid .door--producer .door-foot {
-  color: var(--anc-text);
-}
-.anc-liquid .door--events .door-arrow,
-.anc-liquid .door--producer .door-arrow {
-  background: var(--anc-accent);
-  color: var(--anc-on-accent);
-  box-shadow: none;
-}
-.anc-liquid .door-chip {
-  border-color: transparent;
-  background: var(--anc-fill);
-  color: var(--anc-text-2);
-}
-.anc-liquid .doors-title {
-  font-size: clamp(2.3rem, 10.5vw, 4.4rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-
-/* Hoja "Soy productor". */
-.anc-liquid .doors-sheet {
-  background: var(--lg-bar);
-  -webkit-backdrop-filter: var(--lg-blur);
-  backdrop-filter: var(--lg-blur);
-  color: var(--anc-text);
-  border: 1px solid var(--anc-border);
-  box-shadow: var(--anc-shadow);
-}
-.anc-liquid .doors-sheet::backdrop {
-  background: rgba(0, 0, 0, 0.28);
-}
-.anc-liquid .doors-sheet-grip {
-  background: var(--lg-track);
-}
-.anc-liquid .doors-sheet-close {
-  background: var(--anc-fill);
-  color: var(--anc-text);
-}
-.anc-liquid .doors-sheet h2 {
-  font-size: 1.6rem;
-  font-weight: 800;
-}
-.anc-liquid .path {
-  border-color: var(--anc-border-dark);
-  background: var(--anc-fill-soft);
-  color: var(--anc-text);
-}
-.anc-liquid .path:hover {
-  background: var(--anc-fill);
-}
-.anc-liquid .path--fast {
-  border: 1px solid color-mix(in srgb, var(--anc-accent) 27%, transparent);
-  background: color-mix(in srgb, var(--anc-accent) 6%, transparent);
-  box-shadow: none;
-  color: var(--anc-text);
-  text-shadow: none;
-}
-.anc-liquid .path--fast::before {
-  display: none;
-}
-.anc-liquid .path-icon {
-  background: var(--anc-fill);
-}
-.anc-liquid .path-icon--fast {
-  background: var(--anc-accent);
-}
-.anc-liquid .path-text {
-  color: var(--anc-muted-text);
-}
-.anc-liquid .side-switch {
-  background: var(--anc-fill);
-  border-color: transparent;
-}
-.anc-liquid .side-switch-opt {
-  color: var(--anc-text-2);
-}
-.anc-liquid .side-switch-opt[data-on] {
-  background: var(--anc-accent);
-  color: var(--anc-on-accent);
-}
-
-/* /productores: beneficios, funciones, calculadora, barra de instalación. */
+/* Portada: beneficios, funciones, calculadora, barra de instalación. */
 .anc-liquid .benefit-num,
 .anc-liquid .benefit-title {
   color: var(--anc-text);

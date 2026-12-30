@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/dashboard/tickets", destination: "/mis-entradas", permanent: false },
       { source: "/dashboard/events/:id/scan", destination: "/scan/:id", permanent: false },
+      // La portada de productoras ahora es la raíz.
+      { source: "/productores", destination: "/", permanent: false },
       // /api y /auth se quedan: Mercado Pago avisa los pagos a la dirección con que nació cada compra.
       // Temporal a propósito: si la dirección nueva falla se puede volver atrás sin que el navegador la recuerde.
       ...(moved

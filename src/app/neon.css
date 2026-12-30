@@ -21,9 +21,7 @@
 }
 .neon:hover:not(:disabled) { background: var(--anc-accent-hover); }
 .neon:active:not(:disabled) { transform: scale(0.97); }
-.neon:focus-visible,
-.door:focus-visible,
-.path--fast:focus-visible { outline: 3px solid var(--anc-at); outline-offset: 3px; }
+.neon:focus-visible { outline: 3px solid var(--anc-at); outline-offset: 3px; }
 
 /* No disponible o enviando: más tenue. */
 .neon:disabled,

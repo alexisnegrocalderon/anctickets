@@ -1,14 +1,13 @@
 /**
  * La máquina con TIDO POS: cuerpo en CSS y una pantalla real de la app. De arriba
- * sale el voucher. La imagen cambia con el modo claro u oscuro del dispositivo.
+ * sale el voucher, igual al que imprime la app. La imagen cambia con el modo claro u oscuro del dispositivo.
  */
 export default function Till({ label }: { label: string }) {
   return (
     <div className="till" role="img" aria-label={label}>
       <div className="till-paper" aria-hidden="true">
-        <span>Pedido #0327</span>
-        <b>2 x Mojito</b>
-        <b>1 x Gin tonic</b>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/producto/voucher.webp" alt="" width={1160} height={1933} decoding="async" />
       </div>
       <div className="till-body" aria-hidden="true">
         <div className="till-head">

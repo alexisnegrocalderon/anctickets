@@ -55,7 +55,6 @@ export default function SeoPage({
           faqJsonLd(faqs),
           breadcrumbJsonLd([
             { name: "Inicio", path: "/" },
-            { name: "Productores", path: "/productores" },
             { name: breadcrumbName, path },
           ]),
         ]}
@@ -63,8 +62,6 @@ export default function SeoPage({
 
       <nav aria-label="Ruta" className="font-mono text-xs text-neutral-400">
         <Link href="/" className="hover:text-white">Inicio</Link>
-        {" / "}
-        <Link href="/productores" className="hover:text-white">Productores</Link>
       </nav>
 
       <div className="mt-6 flex items-end gap-3">
@@ -128,7 +125,7 @@ export default function SeoPage({
               </li>
             ))}
             <li>
-              <Link href="/productores" className="font-semibold text-white underline decoration-[var(--anc-accent)] decoration-2 underline-offset-4">
+              <Link href="/" className="font-semibold text-white underline decoration-[var(--anc-accent)] decoration-2 underline-offset-4">
                 Todo lo que incluye TIDO
               </Link>
             </li>

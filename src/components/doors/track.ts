@@ -2,7 +2,7 @@
 
 import type { EntryMetric } from "@/lib/entry-metrics";
 
-/** Suma un contador de las puertas sin esperar respuesta (sobrevive a la navegación). */
+/** Suma un contador de la portada sin esperar respuesta (sobrevive a la navegación). */
 export function track(metric: EntryMetric) {
   try {
     const body = JSON.stringify({ m: metric });

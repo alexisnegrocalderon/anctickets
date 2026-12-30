@@ -1,5 +1,5 @@
 /**
- * Preguntas frecuentes de TIDO. Una sola fuente: se muestran en /productores
+ * Preguntas frecuentes de TIDO. Una sola fuente: se muestran en la portada
  * (acordeón) y se declaran como datos estructurados (FAQPage) para Google y las IA.
  * Cada respuesta debe poder leerse sola, sin contexto.
  */

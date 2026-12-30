@@ -752,13 +752,27 @@ html {
 }
 .hdr-cta:hover { background: rgba(255, 255, 255, 0.16); border-color: #fff; }
 .hdr-cta:active { transform: scale(0.97); }
+.hdr-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 0.8rem;
+  border-radius: 18px;
+  color: var(--anc-text);
+  font-size: 0.875rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+@media (max-width: 379px) { .hdr-link { padding: 0 0.5rem; } }
+.hdr-link:hover { background: var(--anc-fill); }
+.hdr-link:focus-visible { outline: 3px solid var(--anc-at); outline-offset: 1px; }
 @media (min-width: 768px) {
   .hdr { padding: 6px 8px 6px 20px; }
   .hdr-cta { min-height: 44px; padding: 0 1.25rem; font-size: 0.875rem; }
 }
 
 /* ---------- Portada: el celular de las entradas y la máquina de la barra ---------- */
-.duo { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 300px; margin: 0 auto; padding-top: clamp(46px, 13vw, 84px); }
+.duo { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 300px; margin: 0 auto; padding-top: clamp(76px, 21vw, 128px); }
 .duo .ph-stage { margin-right: -34px; padding: 0; }
 .duo .ph-stage[data-mode="hero"] .ph { --pw: clamp(132px, 38vw, 200px); }
 .duo .ph-glow { display: none; }
@@ -769,11 +783,42 @@ html {
 .till-head svg { width: calc(var(--tw) * 0.1); }
 .till img { display: block; width: 100%; height: auto; border-radius: calc(var(--tw) * 0.05); }
 /* El voucher que sale por arriba: el borde de abajo queda dentro de la máquina. */
-.till-paper { position: absolute; left: 17%; right: 17%; bottom: calc(100% - var(--tw) * 0.05); display: flex; flex-direction: column; gap: 1px; padding: calc(var(--tw) * 0.06) calc(var(--tw) * 0.05) calc(var(--tw) * 0.09); background: #fbfbf9; color: #1c1d1b; font-size: calc(var(--tw) * 0.062); line-height: 1.3; clip-path: polygon(0 6%, 8% 0, 17% 6%, 25% 0, 33% 6%, 42% 0, 50% 6%, 58% 0, 67% 6%, 75% 0, 83% 6%, 92% 0, 100% 6%, 100% 100%, 0 100%); }
-.till-paper span { opacity: 0.7; font-size: 0.86em; }
+.till-paper { position: absolute; left: 17%; right: 17%; bottom: calc(100% - var(--tw) * 0.05); aspect-ratio: 1 / 0.8; overflow: hidden; background: #fff; clip-path: polygon(0 4%, 8% 0, 17% 4%, 25% 0, 33% 4%, 42% 0, 50% 4%, 58% 0, 67% 4%, 75% 0, 83% 4%, 92% 0, 100% 4%, 100% 100%, 0 100%); }
+.till .till-paper img { border-radius: 0; }
 @media (min-width: 640px) { .duo { min-height: 420px; } }
 @media (min-width: 1024px) { .duo .ph-stage { margin-right: -48px; } .duo .ph-stage[data-mode="hero"] .ph { --pw: 214px; } .till { --tw: 262px; } }
 @media (prefers-color-scheme: light) { .till-body { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 26px 40px -20px rgba(28, 29, 27, 0.55); } }
+
+/* ---------- TIDO POS: el recorrido de un pedido ---------- */
+.pos-show { display: grid; gap: 2.4rem; max-width: 74rem; margin: 0 auto; padding: 2.2rem 1.35rem 2.4rem; border-radius: 34px; background: #1a1b19; color: #f2f3ef; overflow: hidden; }
+.pos-copy h2 { max-width: 13ch; margin-top: 1.7rem; font-size: clamp(2.1rem, 8.6vw, 3.4rem); line-height: 1.02; letter-spacing: -0.03em; color: #f2f3ef; text-wrap: balance; }
+.pos-copy p { max-width: 42ch; margin-top: 1.1rem; color: #c9ccc4; line-height: 1.65; }
+.pos-copy ul { margin-top: 1.2rem; padding-left: 1.1rem; list-style: disc; color: #f2f3ef; line-height: 1.5; }
+.pos-copy li + li { margin-top: 0.4rem; }
+.pos-copy li::marker { color: var(--anc-at); }
+.pos-copy .pos-soon { margin-top: 1.5rem; font-weight: 800; color: var(--anc-at); }
+.pos-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 1.9rem 1.35rem; align-items: start; margin: 0; padding: 0; list-style: none; }
+.pos-steps span { display: block; margin-top: 0.7rem; font-size: 0.875rem; font-weight: 600; color: #a9aca4; }
+.pos-steps li:nth-child(2) { margin-top: 2.4rem; }
+.pos-screen { display: block; width: 100%; height: auto; border-radius: 9%/5.1%; box-shadow: 0 0 0 1px #3a3c37, 0 0 0 5px #232422, 0 0 0 6px #3a3c37, 0 28px 46px -22px #000; }
+.pos-print { grid-column: 1 / -1; justify-self: center; width: min(74%, 290px); }
+/* La ranura por donde sale el papel. */
+.pos-print::before { content: ""; position: relative; z-index: 1; display: block; height: 9px; margin: 0 -14px -5px; border-radius: 9px; background: #0b0c0a; box-shadow: 0 0 0 1px #3a3c37; }
+.pos-paper { overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% 98.6%, 96% 100%, 92% 98.6%, 88% 100%, 84% 98.6%, 80% 100%, 76% 98.6%, 72% 100%, 68% 98.6%, 64% 100%, 60% 98.6%, 56% 100%, 52% 98.6%, 48% 100%, 44% 98.6%, 40% 100%, 36% 98.6%, 32% 100%, 28% 98.6%, 24% 100%, 20% 98.6%, 16% 100%, 12% 98.6%, 8% 100%, 4% 98.6%, 0 100%); }
+.pos-paper img { display: block; width: 100%; height: auto; }
+/* Se imprime una vez, al llegar a la sección: avanza por renglones, como la máquina. */
+.motion-on .pos-show.reveal .pos-paper { transform: translateY(-101%); }
+.motion-on .pos-show.reveal .pos-print { clip-path: inset(0 -20px -40px); }
+.motion-on .pos-show.is-in .pos-paper { transform: none; transition: transform 1.5s steps(26, end) 0.5s; }
+@media (prefers-reduced-motion: reduce) { .motion-on .pos-show.reveal .pos-paper { transform: none; transition: none; } }
+@media (min-width: 700px) {
+  .pos-show { padding: 3rem 2.6rem 3.2rem; }
+  .pos-steps { grid-template-columns: repeat(3, 1fr); gap: 1.7rem; }
+  .pos-print { grid-column: auto; width: 100%; margin-top: 4.8rem; }
+}
+@media (min-width: 1024px) {
+  .pos-show { grid-template-columns: 0.66fr 1fr; gap: 3.2rem; align-items: center; padding: 3.8rem 3.6rem 4rem; border-radius: 44px; }
+}
 
 /* ---------- Fondo: grano y luces que reaccionan al scroll ---------- */
 .fx-grain {
@@ -1081,226 +1126,11 @@ html {
 .ibar-x { width: 40px; height: 40px; }
 
 /* =====================================================================
-   Puertas de la raíz (/): "Próximos eventos" o "Soy productor".
-   La animación de la portada queda de fondo, oscurecida. Amarillo = público
-   y "Crear evento"; vermilion = lado productor.
-   ===================================================================== */
-:root { --doors-yellow: var(--anc-at); }
-
-/* Oscurecido parejo + degradados arriba y abajo: el texto se lee en cualquier cuadro del video. */
-.doors-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(to bottom, rgba(22, 23, 21, 0.97) 0%, rgba(22, 23, 21, 0.9) 14%, rgba(22, 23, 21, 0.6) 30%, rgba(22, 23, 21, 0.62) 55%, rgba(22, 23, 21, 0.95) 100%),
-    rgba(22, 23, 21, 0.38);
-}
-
-.doors-logo {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0 0.9rem 0 0.7rem;
-}
-.doors-enter {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  padding: 0 0.7rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.85);
-}
-.doors-enter:hover { color: #fff; }
-/* "Crear evento" usa el botón neón (neon.css). */
-
-.doors-title {
-  font-size: clamp(2.6rem, 13vw, 5.4rem);
-  line-height: 0.92;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
-}
-
-.door {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.45rem;
-  width: 100%;
-  padding: 1.1rem 1.15rem 1rem;
-  border-radius: 24px;
-  text-align: left;
-  color: #fff;
-  cursor: pointer;
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-  transition: transform 0.2s var(--ease-out), box-shadow 0.25s;
-  -webkit-tap-highlight-color: transparent;
-}
-.door:hover { transform: translateY(-2px); }
-.door:active { transform: scale(0.985); }
-.door--events {
-  border: 1px solid color-mix(in srgb, var(--anc-accent) 33%, transparent);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--anc-accent) 14%, transparent), rgba(60, 52, 10, 0.55) 60%, rgba(30, 28, 12, 0.7));
-  box-shadow: 0 20px 50px -24px color-mix(in srgb, var(--anc-accent) 27%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-.door--producer {
-  border: 1px solid color-mix(in srgb, var(--anc-accent) 36%, transparent);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--anc-accent) 16%, transparent), rgba(70, 22, 8, 0.6) 60%, rgba(34, 16, 10, 0.72));
-  box-shadow: 0 20px 50px -24px color-mix(in srgb, var(--anc-accent) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-.door:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.door-title { font-size: clamp(1.9rem, 8.5vw, 2.6rem); line-height: 1; }
-.door-text { max-width: 40ch; font-size: 0.95rem; line-height: 1.4; color: rgba(255, 255, 255, 0.9); }
-.door-foot {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: auto;
-  padding-top: 0.25rem;
-  font-weight: 800;
-}
-.door--events .door-foot { color: var(--doors-yellow); }
-.door--producer .door-foot { color: var(--anc-at); }
-.door-arrow {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 9999px;
-  font-size: 1.1rem;
-  color: #1e1f1d;
-}
-.door--events .door-arrow { background: var(--doors-yellow); }
-.door--producer .door-arrow { background: var(--anc-accent); color: var(--anc-on-accent); }
-.door-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.7rem;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(0, 0, 0, 0.45);
-  font-family: var(--font-hanken), sans-serif;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-.door-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--anc-accent); box-shadow: 0 0 8px var(--anc-accent); }
-
-/* Hoja "Soy productor" (dialog nativo: foco atrapado y Esc para cerrar). */
-.doors-sheet {
-  margin: auto auto 0;
-  width: 100%;
-  max-width: 34rem;
-  max-height: 92dvh;
-  padding: 0;
-  border: 0;
-  border-radius: 28px 28px 0 0;
-  background: #222;
-  color: #fff;
-  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
-}
-.doors-sheet::backdrop { background: rgba(0, 0, 0, 0.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
-.doors-sheet[open] { animation: doors-sheet-in 0.32s var(--ease-out); }
-@keyframes doors-sheet-in { from { transform: translateY(40px); opacity: 0; } }
-@media (min-width: 640px) {
-  .doors-sheet { margin: auto; border-radius: 28px; }
-}
-.doors-sheet-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  padding: 0.75rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
-}
-.doors-sheet-grip { align-self: center; width: 40px; height: 5px; border-radius: 9999px; background: rgba(255, 255, 255, 0.25); }
-.doors-sheet-close {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
-  font-size: 1rem;
-}
-.path {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  width: 100%;
-  min-height: 72px;
-  padding: 0.9rem 1rem;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.05);
-  text-align: left;
-  color: #fff;
-  cursor: pointer;
-  transition: transform 0.18s var(--ease-out), background 0.2s;
-}
-.path:hover { background: rgba(255, 255, 255, 0.09); }
-.path:active { transform: scale(0.985); }
-.path:disabled { opacity: 0.7; cursor: progress; }
-.path:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.path--fast { border-color: color-mix(in srgb, var(--anc-accent) 45%, transparent); background: color-mix(in srgb, var(--anc-accent) 10%, transparent); }
-.path--fast:hover { background: color-mix(in srgb, var(--anc-accent) 14%, transparent); }
-.path-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 1.2rem;
-}
-.path-icon--fast { background: var(--anc-accent); }
-.path-title { display: block; font-size: 1.05rem; font-weight: 800; }
-.path-text { display: block; margin-top: 0.15rem; font-size: 0.85rem; line-height: 1.35; color: rgba(255, 255, 255, 0.75); }
-
-/* Interruptor de lado en /productores (solo para quien ya eligió una vez). */
-.side-switch {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 9999px;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-.side-switch-opt {
-  display: inline-flex;
-  min-height: 38px;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0 0.8rem;
-  border-radius: 9999px;
-  font-size: 0.8125rem;
-  font-weight: 800;
-  white-space: nowrap;
-  color: rgba(255, 255, 255, 0.8);
-}
-.side-switch-opt[data-on] { background: var(--anc-accent); color: var(--anc-on-accent); }
-a.side-switch-opt:hover { color: #fff; }
-/* Celular chico: el interruptor convive con "Ya tengo cuenta" sin montarse. */
-@media (max-width: 419px) {
-  .side-switch-opt { padding: 0 0.6rem; font-size: 0.75rem; }
-  .side-switch-opt > span { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .door, .doors-create, .path { transition: none; }
-  .door:hover { transform: none; }
-  .doors-sheet[open] { animation: none; }
-}
-
-/* =====================================================================
    La Cartelera (/eventos) — basada en prototipo.html.
    Pared vertical con scroll-snap; amarillo de cartelera como acción.
    ===================================================================== */
 .cw-app {
-  --cw-yel: var(--doors-yellow);
+  --cw-yel: var(--anc-at);
   --cw-mag: var(--anc-accent);
   --cw-tur: var(--anc-at);
   --cw-mut: #a8a8b3;
@@ -1531,9 +1361,3 @@ a.side-switch-opt:hover { color: #fff; }
 @media (prefers-reduced-motion: reduce) {
   .tido[data-motion], .tido[data-motion] .tido-eyes { animation: none !important; }
 }
-
-/* Tido en las puertas: responsive y sin empujar el contenido en pantallas bajas. */
-.doors-tido { width: clamp(92px, 27vw, 180px); height: auto; }
-@media (max-height: 700px) { .doors-tido { width: 84px; } }
-
-.door-ico { display: inline-block; width: 1.1em; height: 1.1em; margin-right: 0.35em; vertical-align: -0.18em; color: var(--anc-at); }

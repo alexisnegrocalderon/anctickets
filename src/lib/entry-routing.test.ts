@@ -1,69 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { CREATE_EVENT_PATH, decideEntry, parseSide } from "./entry-routing";
-import { safeNextPath } from "./safe-redirect";
+import { accountLink, ambassadorEntry } from "./entry-routing";
 import { isReservedSlug } from "./reserved-slugs";
 
-const anon = { loggedIn: false, isProducer: false, side: null } as const;
-
-describe("decideEntry (a dónde cae cada visita)", () => {
-  it("sin contexto muestra las puertas", () => {
-    expect(decideEntry({ ...anon })).toBeNull();
-  });
-
-  it("?para=productores va a la portada de productores, sin puertas", () => {
-    expect(decideEntry({ ...anon, para: "productores" })).toBe("/productores");
-    expect(decideEntry({ ...anon, para: "Productoras" })).toBe("/productores");
-  });
-
-  it("?para=productores gana aunque haya sesión o elección previa", () => {
-    expect(decideEntry({ loggedIn: true, isProducer: false, side: "eventos", para: "productores" })).toBe("/productores");
-  });
-
-  it("un valor desconocido de ?para no cambia nada", () => {
-    expect(decideEntry({ ...anon, para: "https://malo.com" })).toBeNull();
+describe("ambassadorEntry (lo único que saca de la portada)", () => {
+  it("sin código, la raíz es la portada", () => {
+    expect(ambassadorEntry(null)).toBeNull();
+    expect(ambassadorEntry(undefined)).toBeNull();
+    expect(ambassadorEntry("")).toBeNull();
   });
 
   it("enlace con código de embajador va a la cartelera y conserva el código", () => {
-    expect(decideEntry({ ...anon, ref: "ABC123" })).toBe("/eventos?ref=ABC123");
+    expect(ambassadorEntry("ABC123")).toBe("/eventos?ref=ABC123");
   });
 
-  it("un ?ref con formato inválido se ignora", () => {
-    expect(decideEntry({ ...anon, ref: "<script>" })).toBeNull();
-    expect(decideEntry({ ...anon, ref: "ab" })).toBeNull();
-  });
-
-  it("productora con sesión va a su panel", () => {
-    expect(decideEntry({ loggedIn: true, isProducer: true, side: null })).toBe("/dashboard");
-  });
-
-  it("público con sesión va a la cartelera", () => {
-    expect(decideEntry({ loggedIn: true, isProducer: false, side: null })).toBe("/eventos");
-  });
-
-  it("la sesión gana sobre la elección guardada", () => {
-    expect(decideEntry({ loggedIn: true, isProducer: true, side: "eventos" })).toBe("/dashboard");
-  });
-
-  it("segunda visita: entra directo al lado que eligió", () => {
-    expect(decideEntry({ ...anon, side: "eventos" })).toBe("/eventos");
-    expect(decideEntry({ ...anon, side: "productor" })).toBe("/productores");
+  it("un código con formato inválido se ignora", () => {
+    expect(ambassadorEntry("<script>")).toBeNull();
+    expect(ambassadorEntry("ab")).toBeNull();
   });
 });
 
-describe("parseSide", () => {
-  it("solo acepta los dos lados conocidos", () => {
-    expect(parseSide("eventos")).toBe("eventos");
-    expect(parseSide("productor")).toBe("productor");
-    expect(parseSide("admin")).toBeNull();
-    expect(parseSide(undefined)).toBeNull();
+describe("accountLink (el botón de cuenta de la portada)", () => {
+  const anon = { loggedIn: false, isProducer: false, hasCaja: false };
+
+  it("sin sesión ofrece entrar", () => {
+    expect(accountLink(anon)).toEqual({ href: "/login", label: "Ya tengo cuenta" });
+  });
+
+  it("productora y persona de caja van al panel", () => {
+    expect(accountLink({ ...anon, loggedIn: true, isProducer: true }).href).toBe("/dashboard");
+    expect(accountLink({ ...anon, loggedIn: true, hasCaja: true }).href).toBe("/dashboard");
+  });
+
+  it("quien solo compra va a sus entradas, no al alta de productora", () => {
+    expect(accountLink({ ...anon, loggedIn: true })).toEqual({ href: "/mis-entradas", label: "Mis entradas" });
   });
 });
 
 describe("rutas nuevas", () => {
-  it("el destino de 'Crear evento' pasa la regla de redirección segura", () => {
-    expect(safeNextPath(CREATE_EVENT_PATH)).toBe(CREATE_EVENT_PATH);
-  });
-
   it("productores, cartelera y acceso-equipo quedan reservadas como slug de evento", () => {
     for (const s of ["productores", "cartelera", "acceso-equipo", "eventos"]) {
       expect(isReservedSlug(s)).toBe(true);

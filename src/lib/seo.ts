@@ -45,7 +45,7 @@ export function softwareJsonLd(): Record<string, unknown> {
     "@type": "SoftwareApplication",
     "@id": absoluteUrl("/#software"),
     name: SITE_NAME,
-    url: absoluteUrl("/productores"),
+    url: absoluteUrl("/"),
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web, Android, iOS",
     inLanguage: "es-CL",

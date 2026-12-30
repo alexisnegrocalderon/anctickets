@@ -228,7 +228,7 @@ export default function EventPublicView({
             <span className="capitalize">{weekday}</span> {day} {month} · {time}
           </p>
           {event.venue ? <p className="mt-1 text-base text-white/85">{event.venue}</p> : null}
-          <Link href="/productores" className="anc-outro-tido">
+          <Link href="/" className="anc-outro-tido">
             <Tido mood="atento" width={30} motion="none" />
             Con TIDO. Crea tu evento gratis
           </Link>
