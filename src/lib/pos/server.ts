@@ -1,4 +1,5 @@
 import type { UserAppMetadata } from "@supabase/supabase-js";
+import { after } from "next/server";
 import { cache } from "react";
 import { getVerifiedUser } from "@/lib/auth";
 import { hasPaidPlan } from "@/lib/plan-access";
@@ -8,6 +9,7 @@ import { posEnabled, posQuery } from "./db";
 import { deviceRoutes } from "./device";
 import { sendInvitation } from "./invitation";
 import { claudeReader } from "./menu-scan";
+import { createReceipts, openFactura, type Receipts } from "./receipts";
 import { findAccess, panelRoutes, readData, type Person } from "./panel";
 
 type SessionUser = { id: string; email?: string; email_confirmed_at?: string | null; app_metadata?: UserAppMetadata } | null;
@@ -24,13 +26,20 @@ async function identify(): Promise<Person | null> {
 
 let handler: ((request: Request) => Promise<Response>) | null = null;
 
+let kept: Receipts | null = null;
+/** En las pruebas de la rama, OPENFACTURA_URL apunta a su ambiente de desarrollo: esas boletas no valen. */
+const receipts = () => (kept ??= createReceipts({ query: posQuery, secret: process.env.POS_SECRET!, issuer: openFactura(process.env.OPENFACTURA_URL) }));
+
+/** La boleta que alguien abre con el QR. Null si no existe. */
+export const readReceipt = async (code: string) => (posEnabled() ? receipts().view(code) : null);
+
 function routes(): Record<string, Route> {
   const secret = process.env.POS_SECRET!;
   const key = process.env.ANTHROPIC_API_KEY;
   const readMenu = key ? claudeReader(key) : null;
   return {
-    ...deviceRoutes({ query: posQuery, secret, readMenu }),
-    ...panelRoutes({ query: posQuery, secret, identify, invite: process.env.RESEND_API_KEY ? sendInvitation : null, readMenu }),
+    ...deviceRoutes({ query: posQuery, secret, readMenu, receipts: receipts(), later: after }),
+    ...panelRoutes({ query: posQuery, secret, identify, invite: process.env.RESEND_API_KEY ? sendInvitation : null, readMenu, receipts: receipts() }),
   };
 }
 

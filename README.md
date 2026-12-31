@@ -122,6 +122,10 @@ La barra vive en el mismo panel (`/dashboard/caja`) y en la misma base, en su pr
   Propone nombre, precio y categoría; compara con la carta y nada se guarda hasta que una persona lo revisa. Un precio que no se lee queda en blanco, no se inventa.
   La foto va a la API de Claude y no se guarda aquí. Solo puede quien maneja la carta, con un tope de 40 lecturas por hora por negocio. El código está en `src/lib/pos/menu-scan.ts`.
   Sin `ANTHROPIC_API_KEY` el botón no aparece.
+- **Boletas:** en Ajustes, el dueño conecta su cuenta de OpenFactura y elige qué ventas llevan boleta (solo efectivo, o también tarjeta). La máquina pregunta si la quieren en papel;
+  si no, queda en un QR que abre `/boleta/<código>`, una página propia hecha con lo guardado (OpenFactura a veces no logra generar su PDF). Se emite una sola vez por venta, sin la propina, y las que faltan salen solas. La llave se guarda cifrada con `POS_SECRET`:
+  si ese secreto cambia, cada negocio tiene que conectarla de nuevo. Anular una venta no anula su boleta: la nota de crédito se hace en OpenFactura. El código está en `src/lib/pos/receipts.ts`.
+  **Antes de publicar hay que aplicar la migración `0020_boletas.sql`.** Con `OPENFACTURA_URL=https://dev-api.haulmer.com` las boletas son de prueba.
 - Si la caja no responde, las páginas de entradas se muestran igual, sin ella.
 
 ```bash

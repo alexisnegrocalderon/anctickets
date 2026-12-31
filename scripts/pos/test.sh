@@ -11,6 +11,7 @@ trap '"${RUN[@]}" "$BIN/pg_ctl" -D "$DIR/data" -m immediate stop >/dev/null 2>&1
 sql() { psql -h "$DIR" -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
 sql -f scripts/pos/base-de-prueba.sql
 sql -f supabase/migrations/0019_caja.sql
+sql -f supabase/migrations/0020_boletas.sql
 sql -c 'alter role pos_server login'
 export POS_TEST_DIR="$DIR"
 if [ $# -gt 0 ]; then "$@"; exit; fi

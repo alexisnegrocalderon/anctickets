@@ -1,5 +1,6 @@
 import { errorCode, json, Problem, type Allow, type Body, type Query, type Route } from "./core";
 import { saveMenu, SCANS, scanMenu, type MenuReader } from "./menu-scan";
+import type { Receipts } from "./receipts";
 import { hash, hmac, newToken, pinKey } from "./security";
 import { id, isId, pin } from "./validate";
 
@@ -23,6 +24,8 @@ const MAX_VOIDS = 200;
 const REGISTER = `select json_build_object(
   'business', json_build_object('id', b.id, 'name', b.name, 'initials', b.initials, 'accent', b.accent),
   'checkVouchers', b.check_vouchers, 'demo', d.demo,
+  -- Una caja de demostración siempre muestra cómo es la boleta; la inventa ella y no se emite nada.
+  'receipts', case when d.demo then 'all' else (select case when c.card_since is not null then 'all' when c.cash_since is not null then 'cash' end from pos.receipt_settings c where c.business_id = b.id) end,
   'point', p.name, 'event', e.name,
   'categories', coalesce((select json_agg(json_build_object('id', c.id, 'name', c.name) order by c.position, c.name) from pos.categories c
     where c.business_id = b.id and c.archived_at is null
@@ -43,10 +46,10 @@ const isBadData = (error: unknown) => /^(P0001|22|23)/.test(errorCode(error) ?? 
 type Device = { id: string; business_id: string; web: boolean };
 const list = (value: unknown, max: number) => (Array.isArray(value) ? (value.slice(0, max) as (Body | null)[]) : []);
 
-export function deviceRoutes({ query, secret, readMenu }: { query: Query; secret: string; readMenu: MenuReader | null }): Record<string, Route> {
+export function deviceRoutes({ query, secret, readMenu, receipts, later }: { query: Query; secret: string; readMenu: MenuReader | null; receipts: Receipts; /** Trabajo que sigue después de responder. */ later: (work: () => Promise<unknown>) => unknown }): Record<string, Route> {
   async function register(device: Device) {
     const [row] = await query<{ register: Record<string, unknown> }>(REGISTER, [device.id]);
-    const data = { ...row.register, scanMenu: readMenu !== null };
+    const data = { ...row.register, receipts: row.register.receipts ?? "none", scanMenu: readMenu !== null };
     if (!device.web) return { ...data, pinKey: pinKey(secret, device.business_id) };
     const cashiers = row.register.cashiers as { name: string; manager: boolean }[];
     return { ...data, cashiers: cashiers.map(({ name, manager }) => ({ name, manager })) };
@@ -104,6 +107,9 @@ export function deviceRoutes({ query, secret, readMenu }: { query: Query; secret
     return saved;
   }
 
+  const recordSale = (device: Device, sale: Body) =>
+    query("select pos.record_sale($1, $2::jsonb)", [device.id, JSON.stringify({ ...sale, createdAt: pastTime(sale.createdAt) })]);
+
   return {
     "POST device/pair": async ({ body, ip, allow, url }) => {
       await allow(`pair:${ip}`, 30, 15); // todos los equipos de un evento salen por el mismo wifi
@@ -124,11 +130,9 @@ export function deviceRoutes({ query, secret, readMenu }: { query: Query; secret
       return web ? json(answer, 200, cookie(token, url)) : json({ token, ...answer });
     },
 
-    "POST device/sync": async ({ request, body }) => {
+    "POST device/sync": async ({ request, body, url }) => {
       const device = await known(request, body);
-      const saved = await saveEach(list(body.sales, MAX_SALES), "id", "Venta", (sale) =>
-        query("select pos.record_sale($1, $2::jsonb)", [device.id, JSON.stringify({ ...sale, createdAt: pastTime(sale.createdAt) })]),
-      );
+      const saved = await saveEach(list(body.sales, MAX_SALES), "id", "Venta", (sale) => recordSale(device, sale));
       // La máquina ya revisó el PIN de quien anuló. En un navegador se anula con device/void, que lo pide.
       const savedVoids = await saveEach(device.web ? [] : list(body.voids, MAX_VOIDS), "saleId", "Anulación", (item) =>
         query("select pos.void_sale($1, $2, $3, $4)", [device.business_id, item.saleId, String(item.by ?? "").slice(0, 60), pastDate(item.at)]),
@@ -143,7 +147,20 @@ export function deviceRoutes({ query, secret, readMenu }: { query: Query; secret
          from pos.voids v join pos.sales s on s.id = v.sale_id where s.device_id = $1 and v.received_at > now() - interval '3 days'`,
         [device.id],
       );
+      await later(() => receipts.issueMissing(device.business_id, url.origin, 5));
       return json({ saved, savedPickups, savedVoids, voided, register: await register(device) });
+    },
+
+    // La persona está esperando: la venta se guarda aquí mismo, sin esperar la próxima subida.
+    "POST device/receipt": async ({ request, body, url }) => {
+      const device = await known(request, body);
+      const sale = body.sale as Body | null;
+      const saleId = id(sale?.id);
+      try { await recordSale(device, sale!); } catch (error) {
+        if (!isBadData(error)) throw error;
+        throw new Problem(400, "No se entendió la venta.", "receipt");
+      }
+      return json(await receipts.issue(device.business_id, saleId, url.origin));
     },
 
     "POST device/pin": async ({ request, body, allow }) => json(await whoIs(await known(request, body), body.pin, allow)),

@@ -23,6 +23,8 @@ export type PosData = {
   promos: Promo[];
   points: Point[];
   devices: Device[];
+  /** Boletas electrónicas. Null si nunca se conectaron, o si quien mira no es dueño. */
+  receipts: { mode: "none" | "cash" | "all"; company: string | null; rut: string | null; missing: number; problem: string | null } | null;
   /** Se puede leer una lista con la cámara. */
   scanMenu: boolean;
 };
@@ -45,7 +47,7 @@ export type PosReport = {
   cashiers: Total[];
   low: { name: string; stock: number }[];
   voided: { count: number; total: number };
-  refunds: { id: string; number: number; point: string; total: number; payment: "CARD" | "CASH"; reference: string | null; last4: string | null; soldAt: string; voidedAt: string; voidedBy: string }[];
+  refunds: { id: string; number: number; point: string; total: number; payment: "CARD" | "CASH"; reference: string | null; last4: string | null; folio: number | null; soldAt: string; voidedAt: string; voidedBy: string }[];
   promos: { name: string; quantity: number; discount: number }[];
   picked: number;
   repeated: { number: number; point: string; firstAt: string; firstPlace: string; secondAt: string; secondPlace: string }[];
