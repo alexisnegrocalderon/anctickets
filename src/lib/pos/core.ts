@@ -22,12 +22,14 @@ export const json = (body: unknown, status = 200, headers: Record<string, string
   Response.json(body, { status, headers: { "cache-control": "no-store", ...headers } });
 
 const MAX_BODY = 512 * 1024;
+/** Una foto ya achicada. Vercel corta en 4,5 MB. */
+const MAX_PHOTO = 4 * 1024 * 1024;
 
-async function readBody(request: Request): Promise<Body> {
+async function readBody(request: Request, max: number): Promise<Body> {
   if (request.method === "GET") return {};
   if (!request.headers.get("content-type")?.startsWith("application/json")) throw new Problem(415, "Falta el contenido");
   const text = await request.text();
-  if (text.length > MAX_BODY) throw new Problem(413, "Demasiados datos de una vez");
+  if (text.length > max) throw new Problem(413, "Demasiados datos de una vez");
   try {
     const body: unknown = JSON.parse(text);
     if (body && typeof body === "object" && !Array.isArray(body)) return body as Body;
@@ -53,7 +55,7 @@ export function createHandler(query: Query, routes: Record<string, Route>) {
       const route = routes[`${request.method} ${path}`];
       if (!route) throw new Problem(404, "No existe");
       const ip = request.headers.get("x-real-ip") ?? "local";
-      return await route({ request, url, ip, allow, body: await readBody(request) });
+      return await route({ request, url, ip, allow, body: await readBody(request, path.endsWith("/menu/read") ? MAX_PHOTO : MAX_BODY) });
     } catch (error) {
       if (error instanceof Problem) return json({ error: error.code ?? "problem", message: error.message }, error.status);
       console.error(`${request.method} ${path}:`, pg(error).code ?? pg(error).name, pg(error).constraint ?? "");

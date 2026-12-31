@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import type { Category, Product } from "@/lib/pos/types";
+import { MenuScan } from "./menu-scan";
 import { PromoEditor, Promos } from "./promos";
 import { useCaja } from "./shell";
 import { Dialog, Field, Form, messageOf, money, Remove, Segmented, useMedia } from "./ui";
@@ -91,7 +92,7 @@ function CategoryEditor({ category, pick, close }: { category?: Category; pick: 
 }
 
 /** Lo que se está editando. Sin id, es algo nuevo. */
-type Editing = { what: "product" | "category" | "promo"; id: string | null } | null;
+type Editing = { what: "product" | "category" | "promo" | "scan"; id: string | null } | null;
 
 /** Los productos se editan sobre la misma grilla que ve quien vende. */
 export default function Menu() {
@@ -120,13 +121,18 @@ export default function Menu() {
     title = promo ? "Editar promoción" : "Nueva promoción";
     editor = <PromoEditor key={editing.id ?? "nueva-promo"} promo={promo} close={close} />;
   }
+  if (editing?.what === "scan") {
+    title = "Escanear lista";
+    editor = <MenuScan close={close} />;
+  }
+  const scan = data.scanMenu ? <button type="button" className="boton" onClick={() => setEditing({ what: "scan", id: null })}>Escanear lista</button> : null;
   const promos = <Promos onEdit={(id) => setEditing({ what: "promo", id })} />;
 
   return (
     <>
       <div className="head">
         <div><h1>Carta</h1><p className="muted small mt-1">Así se ve en la máquina. Toca un producto para cambiarlo.</p></div>
-        <button type="button" className="boton" onClick={() => setEditing({ what: "category", id: null })}>Nueva categoría</button>
+        <div className="line">{scan}<button type="button" className="boton" onClick={() => setEditing({ what: "category", id: null })}>Nueva categoría</button></div>
       </div>
       <div className="carta">
         <div className="maquina">
@@ -144,7 +150,7 @@ export default function Menu() {
               </div>
             </>
           ) : (
-            <div className="vacio"><p>La carta está vacía. Parte por una categoría, por ejemplo Tragos.</p>
+            <div className="vacio"><p>La carta está vacía. {scan ? "Sácale una foto a tu lista de precios, o parte por una categoría." : "Parte por una categoría, por ejemplo Tragos."}</p>{scan}
               <button type="button" className="boton" onClick={() => setEditing({ what: "category", id: null })}>Crear la primera categoría</button></div>
           )}
         </div>

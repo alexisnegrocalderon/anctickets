@@ -1,4 +1,5 @@
 import { errorCode, json, Problem, type Allow, type Body, type Query, type Route } from "./core";
+import { saveMenu, SCANS, scanMenu, type MenuReader } from "./menu-scan";
 import { hash, hmac, newToken, pinKey } from "./security";
 import { id, isId, pin } from "./validate";
 
@@ -42,12 +43,13 @@ const isBadData = (error: unknown) => /^(P0001|22|23)/.test(errorCode(error) ?? 
 type Device = { id: string; business_id: string; web: boolean };
 const list = (value: unknown, max: number) => (Array.isArray(value) ? (value.slice(0, max) as (Body | null)[]) : []);
 
-export function deviceRoutes({ query, secret }: { query: Query; secret: string }): Record<string, Route> {
+export function deviceRoutes({ query, secret, readMenu }: { query: Query; secret: string; readMenu: MenuReader | null }): Record<string, Route> {
   async function register(device: Device) {
     const [row] = await query<{ register: Record<string, unknown> }>(REGISTER, [device.id]);
-    if (!device.web) return { ...row.register, pinKey: pinKey(secret, device.business_id) };
+    const data = { ...row.register, scanMenu: readMenu !== null };
+    if (!device.web) return { ...data, pinKey: pinKey(secret, device.business_id) };
     const cashiers = row.register.cashiers as { name: string; manager: boolean }[];
-    return { ...row.register, cashiers: cashiers.map(({ name, manager }) => ({ name, manager })) };
+    return { ...data, cashiers: cashiers.map(({ name, manager }) => ({ name, manager })) };
   }
 
   const version = (body: Body) => String(body.version ?? "").slice(0, 40);
@@ -71,6 +73,14 @@ export function deviceRoutes({ query, secret }: { query: Query; secret: string }
     );
     if (!person) throw new Problem(403, "Ese PIN no es de tu equipo", "pin");
     return person;
+  }
+
+  /** La carta la cambia quien también puede anular ventas. */
+  async function menuManager(request: Request, body: Body, allow: Allow) {
+    const device = await known(request, body);
+    const person = await whoIs(device, body.pin, allow);
+    if (!person.manager) throw new Problem(403, `${person.name} no puede cambiar la carta. Se activa en el panel, en Equipo.`, "pin");
+    return device;
   }
 
   /** Un reloj adelantado no puede dejar nada en el futuro. */
@@ -148,6 +158,20 @@ export function deviceRoutes({ query, secret }: { query: Query; secret: string }
       const [done] = await query<{ by: string; at: number }>(
         `select voided_by "by", (extract(epoch from voided_at) * 1000)::float8 at from pos.voids where sale_id = $1`, [sale.id]);
       return json(done);
+    },
+
+    // Agregar productos con una foto: primero se lee y la persona revisa, después se guarda.
+    "POST device/menu/read": async ({ request, body, allow }) => {
+      if (!readMenu) throw new Problem(404, "No existe");
+      const device = await menuManager(request, body, allow);
+      await allow(`scan:${device.business_id}`, SCANS, 60);
+      return json({ items: await scanMenu(query, readMenu, device.business_id, body.image) });
+    },
+
+    "POST device/menu/save": async ({ request, body, allow }) => {
+      const device = await menuManager(request, body, allow);
+      const done = await saveMenu(query, device.business_id, body.items);
+      return json({ ...done, register: await register(device) });
     },
 
     // La barra pregunta antes de entregar.

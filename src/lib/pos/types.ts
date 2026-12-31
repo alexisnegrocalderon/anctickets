@@ -1,4 +1,4 @@
-/** Lo que viaja entre el servidor de la caja y el panel. */
+/** Lo que viaja entre el servidor de la caja, el panel y la máquina. */
 
 export type PosRole = "owner" | "manager" | "viewer";
 export type Category = { id: string; name: string };
@@ -23,7 +23,12 @@ export type PosData = {
   promos: Promo[];
   points: Point[];
   devices: Device[];
+  /** Se puede leer una lista con la cámara. */
+  scanMenu: boolean;
 };
+
+/** Un producto leído de una foto. Con [id] ya está en la carta, a [was]. Sin [price], no se leyó y hay que escribirlo. */
+export type ScannedItem = { id: string | null; name: string; category: string; price: number | null; was: number | null };
 
 type Total = { name: string; count: number; total: number; tips: number };
 export type PosSale = {
