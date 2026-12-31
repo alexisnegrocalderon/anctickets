@@ -1,5 +1,6 @@
 import { errorCode, json, Problem, type Context, type Query, type Route } from "./core";
 import { saveMenu, SCANS, scanMenu, type MenuReader } from "./menu-scan";
+import { RECEIPT_STATUS, type Receipts } from "./receipts";
 import { hmac, newCode, pinKey } from "./security";
 import type { PosData, PosReport, PosRole } from "./types";
 import * as v from "./validate";
@@ -20,6 +21,7 @@ const DATA = `select json_build_object(
   'canCreate', $5 and exists (select 1 from pos.producers o where o.id = $1 and o.organizer_name is not null),
   'people', case when $3 = 'owner' then coalesce((select json_agg(json_build_object('email', y.email, 'role', y.role, 'you', y.email = $2) order by y.email) from pos.members y where y.business_id = b.id), '[]') else '[]' end,
   'business', json_build_object('id', b.id, 'name', b.name, 'initials', b.initials, 'accent', b.accent, 'checkVouchers', b.check_vouchers),
+  'receipts', case when $3 = 'owner' then ${RECEIPT_STATUS} end,
   'events', coalesce((select json_agg(json_build_object('id', e.id, 'name', e.name) order by e.event_date desc) from pos.events e where e.organizer_id = b.owner_id and e.status <> 'cancelled'), '[]'),
   'categories', coalesce((select json_agg(json_build_object('id', id, 'name', name) order by position, name) from pos.categories where business_id = b.id and archived_at is null), '[]'),
   'products', coalesce((select json_agg(json_build_object('id', id, 'name', name, 'categoryId', category_id, 'price', price, 'stock', stock) order by position, name) from pos.products where business_id = b.id and archived_at is null), '[]'),
@@ -45,7 +47,7 @@ select json_build_object(
   'cashiers', coalesce((select json_agg(q) from (select cashier "name", count(*)::int "count", sum(subtotal) total, sum(tip) tips from s group by 1 order by 3 desc) q), '[]'),
   'low', coalesce((select json_agg(json_build_object('name', name, 'stock', stock) order by stock, name) from pos.products where business_id = $1 and archived_at is null and stock <= 10), '[]'),
   'voided', (select json_build_object('count', count(*), 'total', coalesce(sum(total), 0)) from every where voided_at is not null),
-  'refunds', coalesce((select json_agg(q) from (select s.id, s.number, p.name point, s.total, s.payment, s.mp_reference reference, s.card_last4 "last4", s.sold_at "soldAt", v.voided_at "voidedAt", v.voided_by "voidedBy"
+  'refunds', coalesce((select json_agg(q) from (select s.id, s.number, p.name point, s.total, s.payment, s.mp_reference reference, s.card_last4 "last4", (select folio from pos.receipts x where x.sale_id = s.id) folio, s.sold_at "soldAt", v.voided_at "voidedAt", v.voided_by "voidedBy"
       from pos.voids v join pos.sales s on s.id = v.sale_id join pos.points p on p.id = s.point_id join pos.devices d on d.id = s.device_id
       where v.business_id = $1 and v.refunded_at is null and d.demo = $4 order by v.voided_at desc limit 100) q), '[]'),
   'promos', coalesce((select json_agg(q) from (select promo "name", sum(quantity)::int quantity, sum(quantity * (list_price - unit_price)::bigint) discount from l where promo is not null group by 1 order by 3 desc) q), '[]'),
@@ -100,12 +102,14 @@ export function panelRoutes({
   identify,
   invite,
   readMenu,
+  receipts,
 }: {
   query: Query;
   secret: string;
   identify: (request: Request) => Promise<Person | null>;
   invite: ((mail: Invitation) => Promise<void>) | null;
   readMenu: MenuReader | null;
+  receipts: Receipts;
 }): Record<string, Route> {
   /** Solo este sitio puede mandar cambios. */
   function sameSite({ request, url }: Context) {
@@ -209,6 +213,18 @@ export function panelRoutes({
       if (!/^#[0-9a-f]{6}$/i.test(accent)) throw new Problem(400, "Revisa el color");
       return query("update pos.businesses set name = $2, initials = $3, accent = $4, check_vouchers = $5 where id = $1 returning id",
         [business, v.text(body.name, "el nombre", 60), v.text(body.initials, "las iniciales", 3).toUpperCase(), accent, body.checkVouchers === true]);
+    }),
+
+    "POST caja/receipts": change(async ({ body, business, allow }) => {
+      const mode = body.mode;
+      if (mode !== "none" && mode !== "cash" && mode !== "all") throw new Problem(400, "Elige qué ventas llevan boleta");
+      await allow(`receipts:${business}`, 20, 60);
+      await receipts.configure(business, mode, body.key ? v.text(body.key, "la llave", 200) : null);
+    }),
+
+    "POST caja/receipts/issue": change(async ({ business, url, allow }) => {
+      await allow(`receipts-issue:${business}`, 30, 10);
+      await receipts.issueMissing(business, url.origin, 10, true);
     }),
 
     // El acceso queda dado al guardar. El correo solo avisa: si no llega, la persona entra igual con su cuenta de Google.

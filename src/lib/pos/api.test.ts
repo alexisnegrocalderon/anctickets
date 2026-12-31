@@ -6,7 +6,9 @@ import { createHandler, type Query } from "./core";
 import { deviceRoutes } from "./device";
 import type { MenuReader, ReadItem } from "./menu-scan";
 import { panelRoutes, type Invitation, type Person } from "./panel";
-import { hmac } from "./security";
+import { createReceipts, IssueError, type Draft, type Issuer } from "./receipts";
+import { receiptPage } from "./receipt-page";
+import { hmac, open, seal } from "./security";
 import { eventBar, eventTotals, recentHours } from "./totals";
 
 /** Contra un Postgres de verdad, con los permisos del servidor. Corre con `npm run test:pos`; en `npm test` se salta. */
@@ -22,13 +24,31 @@ const signed = new Map<string, Person>();
 /** Hace de IA: devuelve lo que la prueba le deje aquí. */
 let reading: ReadItem[] = [];
 const readMenu: MenuReader = async () => reading;
+/** Hace de OpenFactura: cuenta las boletas que emite y falla como se le pida. */
+const factura = { issued: [] as { id: string; draft: Draft }[], fail: null as IssueError | null, wait: 0 };
+const issuer: Issuer = {
+  company: async (key) => {
+    if (key !== "llave-buena") throw new IssueError("OpenFactura no aceptó esa llave. Cópiala de nuevo.", false);
+    return { rut: "76795561-8", name: "Bar Uno SpA", activity: "Bar", address: "Prat 527", city: "Curicó", branch: "1", resolution: "80 de 22-08-2014" };
+  },
+  issue: async (key, id, _company, draft) => {
+    assert.equal(key, "llave-buena");
+    if (factura.wait) await new Promise((done) => setTimeout(done, factura.wait));
+    if (factura.fail) throw factura.fail;
+    const before = factura.issued.findIndex((x) => x.id === id);
+    if (before < 0) factura.issued.push({ id, draft });
+    const folio = before < 0 ? factura.issued.length : before + 1;
+    return { folio, token: `t${folio}`, resolution: "80 de 22-08-2014" };
+  },
+};
+const receipts = createReceipts({ query: server, secret: "prueba", issuer });
 const api = createHandler(server, {
-  ...deviceRoutes({ query: server, secret: "prueba", readMenu }),
+  ...deviceRoutes({ query: server, secret: "prueba", readMenu, receipts, later: (work) => work() }),
   ...panelRoutes({
     query: server, secret: "prueba",
     identify: async (request) => signed.get(request.headers.get("x-prueba") ?? "") ?? null,
     invite: async (mail) => { inbox.push(mail); },
-    readMenu,
+    readMenu, receipts,
   }),
 });
 afterAll(() => Promise.all([ownerPool.end(), serverPool.end()]));
@@ -78,6 +98,7 @@ async function device(call: Call, pointId: string, extra: Fields = {}) {
   return {
     code, deviceId, register: paired.register,
     sync: (sales: Fields[] = [], pickups: Fields[] = [], voids: Fields[] = []) => machine("POST", "device/sync", { version: "0.1", sales, pickups, voids }, { authorization }),
+    receipt: (sale: Fields) => machine("POST", "device/receipt", { version: "0.1", sale }, { authorization }),
     pickup: (saleId: string, id: string = randomUUID()) => machine("POST", "device/pickup", { version: "0.1", id, saleId, at: Date.now() }, { authorization }),
   };
 }
@@ -487,7 +508,7 @@ test('la máquina recibe el cambio de precio, evento y marca', async () => {
 })
 
 test('si la base falla no se cuentan detalles', async () => {
-  const broken = createHandler(async () => { throw new Error('postgresql://user:clave@host') }, deviceRoutes({ secret: 'x', readMenu: null, query: async () => { throw new Error('postgresql://user:clave@host') } }))
+  const broken = createHandler(async () => { throw new Error('postgresql://user:clave@host') }, deviceRoutes({ secret: 'x', readMenu: null, receipts, later: (work) => work(), query: async () => { throw new Error('postgresql://user:clave@host') } }))
   const res = await broken(new Request('https://caja.test/api/device/sync', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }))
   assert.equal(res.status, 503)
   assert.doesNotMatch(await res.text(), /clave/)
@@ -640,4 +661,136 @@ test("escanear la carta tiene un tope por hora", async () => {
   let status = 0;
   for (let i = 0; i <= 40; i++) status = (await call("POST", "caja/menu/read", { image: PHOTO })).status;
   expect(status).toBe(429);
+});
+
+// ─── Boletas ───
+
+async function withReceipts(name: string, mode: "cash" | "all" = "cash") {
+  factura.fail = null; factura.wait = 0;
+  const { call, data } = await account(name);
+  const connected = await call("POST", "caja/receipts", { mode, key: "llave-buena" });
+  expect(connected.status).toBe(200);
+  return { call, data: connected, machine: await device(call, data.points[0].id) };
+}
+const cash = (fields: Fields = {}) => sale({ createdAt: Date.now(), payment: "CASH", reference: null, cardLast4: null, ...fields });
+const issuedFor = (id: string) => factura.issued.filter((x) => x.id === id);
+/** Hace como que la venta llegó hace rato y ya se puede reintentar. */
+const age = (id: string, time = "1 hour") => Promise.all([
+  owner(`update pos.sales set received_at = received_at - interval '${time}' where id = $1`, [id]),
+  owner(`update pos.receipts set tried_at = tried_at - interval '${time}', first_at = first_at - interval '${time}' where sale_id = $1`, [id]),
+]);
+
+test("la boleta sale en el momento, sin la propina, y repetir el pedido devuelve la misma", async () => {
+  const { machine, data } = await withReceipts("boleta-uno");
+  expect(data.receipts).toEqual({ mode: "cash", company: "Bar Uno SpA", rut: "76795561-8", missing: 0, problem: null });
+  expect(machine.register.receipts).toBe("cash");
+  const s = cash({ total: 10_500, lines: [{ productId: "x", name: "Piscola", unitPrice: 5_000, quantity: 2 }, { productId: "x", name: "Piscola", unitPrice: 0, quantity: 1, listPrice: 5_000, promo: "2x1" }] });
+  const first = await machine.receipt(s);
+  expect(first).toMatchObject({ status: 200, rut: "76.795.561-8", name: "Bar Uno SpA", address: "Prat 527, Curicó", net: 8_403, tax: 1_597, resolution: "80 de 22-08-2014" });
+  expect(first.url).toMatch(/^https:\/\/caja\.test\/boleta\/[\w-]{22}$/);
+  expect(await machine.receipt(s)).toEqual(first);
+  expect((await machine.sync([s])).saved).toEqual([s.id]);
+  const [doc] = issuedFor(s.id as string);
+  expect([issuedFor(s.id as string).length, doc.draft.total, doc.draft.lines]).toEqual([1, 10_000, [{ name: "Piscola", price: 5_000, quantity: 2 }]]);
+  const code = first.url.split("/").pop();
+  const view = (await receipts.view(code))!;
+  expect(view).toMatchObject({ folio: first.folio, tip: 500, lines: [{ name: "Piscola", price: 5_000, quantity: 2 }] });
+  const html = receiptPage({ ...view, name: "Bar <b>Uno</b>" });
+  for (const text of [`N° ${first.folio}`, "$10.000", "$8.403", "$1.597", "Propina aparte: $500", "Bar &lt;b&gt;Uno"]) expect(html).toContain(text);
+  expect(await receipts.view("inventado")).toBeNull();
+});
+
+test("dos pedidos a la vez emiten una sola boleta", async () => {
+  const { machine } = await withReceipts("boleta-dos");
+  const s = cash();
+  factura.wait = 60;
+  const answers = await Promise.all([machine.receipt(s), machine.receipt(s), machine.receipt(s)]);
+  factura.wait = 0;
+  expect(answers.filter((x) => x.status === 200).length).toBe(1);
+  expect(answers.filter((x) => x.status === 409).length).toBe(2);
+  expect(issuedFor(s.id).length).toBe(1);
+});
+
+test("en solo efectivo la tarjeta no lleva boleta, y en ambas sí", async () => {
+  const { call, machine } = await withReceipts("boleta-tres");
+  const card = sale({ createdAt: Date.now() });
+  expect((await machine.receipt(card)).status).toBe(409);
+  await age(card.id);
+  await machine.sync();
+  expect(issuedFor(card.id).length).toBe(0);
+  const all = await call("POST", "caja/receipts", { mode: "all" });
+  expect([all.receipts.mode, all.receipts.missing]).toEqual(["all", 0]); // la de antes no cuenta
+  expect((await machine.receipt(sale({ number: 2, createdAt: Date.now() }))).status).toBe(200);
+});
+
+test("si OpenFactura se cae, la venta queda guardada y la boleta sale sola después", async () => {
+  const { call, machine } = await withReceipts("boleta-cuatro");
+  const s = cash();
+  factura.fail = new IssueError("OpenFactura no respondió.", true);
+  expect(await machine.receipt(s)).toMatchObject({ status: 502, message: "OpenFactura no respondió." });
+  expect((await call("GET", "caja/data")).receipts).toMatchObject({ missing: 1, problem: "OpenFactura no respondió." });
+  expect((await call("GET", "caja/sales")).count).toBe(1);
+  factura.fail = null;
+  await machine.sync();
+  expect(issuedFor(s.id).length).toBe(0); // recién se intentó: espera un poco
+  await age(s.id);
+  await machine.sync();
+  expect(issuedFor(s.id).length).toBe(1);
+  expect((await call("GET", "caja/data")).receipts).toMatchObject({ missing: 0, problem: null });
+});
+
+test("el efectivo vendido sin internet recibe su boleta al llegar, y el panel puede apurarla", async () => {
+  const { call, machine } = await withReceipts("boleta-cinco");
+  const [one, two] = [cash(), cash({ number: 2 })];
+  await machine.sync([one, two]);
+  expect((await call("GET", "caja/data")).receipts.missing).toBe(2);
+  await age(one.id);
+  await machine.sync();
+  expect([issuedFor(one.id).length, issuedFor(two.id).length]).toEqual([1, 0]);
+  expect((await call("POST", "caja/receipts/issue", {})).receipts.missing).toBe(0);
+  expect(issuedFor(two.id).length).toBe(1);
+});
+
+test("un envío sin respuesta de hace más de un día no se repite, para no emitir dos veces", async () => {
+  const { call, machine } = await withReceipts("boleta-seis");
+  const s = cash();
+  factura.fail = new IssueError("OpenFactura no respondió.", true);
+  await machine.receipt(s);
+  factura.fail = null;
+  await age(s.id, "25 hours");
+  expect((await machine.receipt(s)).status).toBe(409);
+  expect((await call("POST", "caja/receipts/issue", {})).receipts.missing).toBe(1);
+  expect(issuedFor(s.id).length).toBe(0);
+});
+
+test("la demostración, lo anulado y lo gratis nunca emiten", async () => {
+  const { call, data, machine } = await withReceipts("boleta-siete", "all");
+  const demo = await device(call, data.points[0].id, { demo: true });
+  expect(demo.register.receipts).toBe("all"); // muestra la pregunta, con una boleta de ejemplo
+  const tried = cash();
+  expect((await demo.receipt(tried)).status).toBe(409);
+  const free = cash({ number: 3, tip: 0, total: 0, lines: [{ productId: "x", name: "Cortesía", unitPrice: 0, quantity: 1 }] });
+  expect((await machine.receipt(free)).status).toBe(409);
+  const gone = cash({ number: 4 });
+  await machine.sync([gone], [], [{ saleId: gone.id, at: Date.now(), by: "Ana" }]);
+  expect((await machine.receipt(gone)).status).toBe(409);
+  await Promise.all([tried, free, gone].map((x) => age(x.id as string)));
+  await machine.sync();
+  expect([tried, free, gone].flatMap((x) => issuedFor(x.id as string))).toEqual([]);
+});
+
+test("solo el dueño conecta la llave, que no vuelve a salir ni queda legible en la base", async () => {
+  const { call, machine } = await withReceipts("boleta-ocho");
+  const helper = await person("boleta-ayuda", false);
+  await call("POST", "caja/people/invite", { email: helper.email, role: "manager" });
+  expect((await helper.call("POST", "caja/receipts", { mode: "none" })).status).toBe(403);
+  expect((await helper.call("GET", "caja/data")).receipts).toBeNull();
+  expect((await call("POST", "caja/receipts", { mode: "all", key: "mala" })).message).toMatch(/no aceptó/);
+  expect(JSON.stringify(await call("GET", "caja/data"))).not.toContain("llave-buena");
+  expect(JSON.stringify(await owner("select * from pos.receipt_settings"))).not.toContain("llave-buena");
+  const off = await call("POST", "caja/receipts", { mode: "none" });
+  expect(off.receipts.mode).toBe("none");
+  expect((await machine.receipt(cash())).status).toBe(409);
+  expect(open("a", seal("a", "ñandú"))).toBe("ñandú");
+  expect(() => open("b", seal("a", "ñandú"))).toThrow();
 });

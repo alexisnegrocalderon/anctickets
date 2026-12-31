@@ -218,11 +218,11 @@ export default function Sales() {
             {report.refunds.length > 0 ? (
               <section>
                 <h2>Falta devolver el dinero</h2>
-                <p className="muted small mb-3">Son ventas anuladas de cualquier día. Devuelve cada una, en Mercado Pago o en efectivo, y después márcala aquí.</p>
+                <p className="muted small mb-3">Son ventas anuladas de cualquier día. Devuelve cada una donde se cobró (la app de tu máquina o la caja) y después márcala aquí.</p>
                 <ul className="lista">{report.refunds.map((r) => (
                   <li key={r.id}>
                     <span className="grow"><b>{money(r.total)}</b>, pedido {r.number} de {r.point}<br />
-                      <span className="muted small">{shortDay(r.soldAt)} a las {clockTime(r.soldAt)}{r.payment === "CASH" ? ", en efectivo" : `, tarjeta ${r.last4 ?? "sin dato"}`}{r.reference ? `, operación ${r.reference}` : ""}. Anuló {r.voidedBy}.</span></span>
+                      <span className="muted small">{shortDay(r.soldAt)} a las {clockTime(r.soldAt)}{r.payment === "CASH" ? ", en efectivo" : `, tarjeta${r.last4 ? ` ${r.last4}` : ""}`}{r.reference ? `, operación ${r.reference}` : ""}. Anuló {r.voidedBy}.{r.folio ? ` Falta anular la boleta ${r.folio} con una nota de crédito en OpenFactura.` : ""}</span></span>
                     {canEdit ? <Remove label="Ya la devolví" confirm="Confirmar" plain onConfirm={() => act("sale/refunded", r.id)} /> : null}
                   </li>
                 ))}</ul>
