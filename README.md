@@ -108,6 +108,7 @@ cp .env.example .env.local
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | Correos con las entradas |
 | `CRON_SECRET` | Protege `/api/cron/daily` (Vercel lo manda como `Authorization: Bearer`) |
 | `POS_DATABASE_URL`, `POS_SECRET`, `POS_DATABASE_CA` | La caja. Sin las dos primeras no aparece en el menú ni responde (ver «La caja») |
+| `ANTHROPIC_API_KEY` | Opcional. Escanear una lista de productos con la cámara. Sale de [platform.claude.com](https://platform.claude.com) y se cobra por uso |
 
 ## La caja (TIDO POS)
 
@@ -117,6 +118,10 @@ La barra vive en el mismo panel (`/dashboard/caja`) y en la misma base, en su pr
 - **Evento:** cada punto de venta puede apuntar a un evento; sus ventas se suman a las entradas en Inicio y en el evento.
 - **Máquina:** la app (`anc-smart-app-point`) habla con `/api/device/*`. El panel usa `/api/caja/*`. El código está en `src/lib/pos`.
 - **Permisos:** el servidor entra con `pos_server`, que no ve las tablas de entradas ni puede borrar ventas. El esquema no se expone en la API de Supabase.
+- **Escanear lista:** en Carta (y en la máquina, si tiene cámara) se saca una foto a una lista de precios y la IA la convierte en productos.
+  Propone nombre, precio y categoría; compara con la carta y nada se guarda hasta que una persona lo revisa. Un precio que no se lee queda en blanco, no se inventa.
+  La foto va a la API de Claude y no se guarda aquí. Solo puede quien maneja la carta, con un tope de 40 lecturas por hora por negocio. El código está en `src/lib/pos/menu-scan.ts`.
+  Sin `ANTHROPIC_API_KEY` el botón no aparece.
 - Si la caja no responde, las páginas de entradas se muestran igual, sin ella.
 
 ```bash

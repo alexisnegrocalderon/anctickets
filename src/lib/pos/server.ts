@@ -7,6 +7,7 @@ import { createHandler, type Query, type Route } from "./core";
 import { posEnabled, posQuery } from "./db";
 import { deviceRoutes } from "./device";
 import { sendInvitation } from "./invitation";
+import { claudeReader } from "./menu-scan";
 import { findAccess, panelRoutes, readData, type Person } from "./panel";
 
 type SessionUser = { id: string; email?: string; email_confirmed_at?: string | null; app_metadata?: UserAppMetadata } | null;
@@ -23,15 +24,20 @@ async function identify(): Promise<Person | null> {
 
 let handler: ((request: Request) => Promise<Response>) | null = null;
 
+function routes(): Record<string, Route> {
+  const secret = process.env.POS_SECRET!;
+  const key = process.env.ANTHROPIC_API_KEY;
+  const readMenu = key ? claudeReader(key) : null;
+  return {
+    ...deviceRoutes({ query: posQuery, secret, readMenu }),
+    ...panelRoutes({ query: posQuery, secret, identify, invite: process.env.RESEND_API_KEY ? sendInvitation : null, readMenu }),
+  };
+}
+
 /** Atiende /api/device/* (la máquina) y /api/caja/* (el panel). */
 export function handlePos(request: Request): Promise<Response> {
   if (!posEnabled()) return Promise.resolve(Response.json({ error: "problem", message: "No existe" }, { status: 404 }));
-  const secret = process.env.POS_SECRET!;
-  const routes: Record<string, Route> = {
-    ...deviceRoutes({ query: posQuery, secret }),
-    ...panelRoutes({ query: posQuery, secret, identify, invite: process.env.RESEND_API_KEY ? sendInvitation : null }),
-  };
-  handler ??= createHandler(posQuery, routes);
+  handler ??= createHandler(posQuery, routes());
   return handler(request);
 }
 
@@ -57,5 +63,5 @@ export const getPosAccess = cache(async (wanted: string | null = null) => {
 
 export async function getPosData(wanted: string | null) {
   const access = await getPosAccess(wanted);
-  return access && readData(posQuery, access.person, access);
+  return access && readData(posQuery, access.person, access, Boolean(process.env.ANTHROPIC_API_KEY));
 }

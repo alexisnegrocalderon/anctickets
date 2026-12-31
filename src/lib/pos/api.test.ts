@@ -4,6 +4,7 @@ import { Pool } from "pg";
 import { afterAll, beforeAll, expect, test as vitest } from "vitest";
 import { createHandler, type Query } from "./core";
 import { deviceRoutes } from "./device";
+import type { MenuReader, ReadItem } from "./menu-scan";
 import { panelRoutes, type Invitation, type Person } from "./panel";
 import { hmac } from "./security";
 import { eventBar, eventTotals, recentHours } from "./totals";
@@ -18,12 +19,16 @@ const [owner, server] = [on(ownerPool), on(serverPool)];
 
 const inbox: Invitation[] = [];
 const signed = new Map<string, Person>();
+/** Hace de IA: devuelve lo que la prueba le deje aquí. */
+let reading: ReadItem[] = [];
+const readMenu: MenuReader = async () => reading;
 const api = createHandler(server, {
-  ...deviceRoutes({ query: server, secret: "prueba" }),
+  ...deviceRoutes({ query: server, secret: "prueba", readMenu }),
   ...panelRoutes({
     query: server, secret: "prueba",
     identify: async (request) => signed.get(request.headers.get("x-prueba") ?? "") ?? null,
     invite: async (mail) => { inbox.push(mail); },
+    readMenu,
   }),
 });
 afterAll(() => Promise.all([ownerPool.end(), serverPool.end()]));
@@ -482,7 +487,7 @@ test('la máquina recibe el cambio de precio, evento y marca', async () => {
 })
 
 test('si la base falla no se cuentan detalles', async () => {
-  const broken = createHandler(async () => { throw new Error('postgresql://user:clave@host') }, deviceRoutes({ secret: 'x', query: async () => { throw new Error('postgresql://user:clave@host') } }))
+  const broken = createHandler(async () => { throw new Error('postgresql://user:clave@host') }, deviceRoutes({ secret: 'x', readMenu: null, query: async () => { throw new Error('postgresql://user:clave@host') } }))
   const res = await broken(new Request('https://caja.test/api/device/sync', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }))
   assert.equal(res.status, 503)
   assert.doesNotMatch(await res.text(), /clave/)
@@ -563,4 +568,76 @@ test("la máquina y el navegador llevan una sola cuenta del evento y un solo sto
   expect((await machine.sync()).register.products[0].stock).toBe(5);
   expect(await eventTotals(server, id, [event])).toEqual([{ eventId: event, count: 2, total: 25_000, tips: 0 }]);
   expect(await call("GET", "caja/sales")).toMatchObject({ count: 2, subtotal: 25_000, cash: 10_000 });
+});
+
+const PHOTO = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD";
+const line = (name: string, price: number | null, category: string): ReadItem => ({ name, price, category });
+
+test("escanear la carta: propone, compara con lo que hay y solo guarda lo revisado", async () => {
+  const { call } = await account("escaner");
+  let d = await call("POST", "caja/category", { name: "Tragos" });
+  d = await call("POST", "caja/product", { categoryId: d.categories[0].id, name: "Piscola", price: 5000, stock: 7 });
+  const piscola = d.products[0].id;
+  expect(d.scanMenu).toBe(true);
+
+  reading = [line("PISCOLA ", 6000, "tragos"), line("Terremoto", null, "Tragos"), line("Schop  500 ml", 4000, "Cervezas"), line("schop 500 ml", 4500, "cervezas"), line(" ", 1000, "Tragos")];
+  const { items } = await call("POST", "caja/menu/read", { image: PHOTO });
+  expect(items).toEqual([
+    { id: piscola, name: "Piscola", category: "Tragos", price: 6000, was: 5000 },
+    { id: null, name: "Terremoto", category: "Tragos", price: null, was: null },
+    { id: null, name: "Schop 500 ml", category: "Cervezas", price: 4000, was: null },
+  ]);
+  expect((await call("GET", "caja/data")).products).toHaveLength(1); // leer no cambia nada
+
+  expect((await call("POST", "caja/menu/save", { items })).status).toBe(400); // falta el precio del terremoto
+  items[1].price = 5500;
+  for (let i = 0; i < 2; i++) d = await call("POST", "caja/menu/save", { items }); // repetir el envío no duplica
+  expect(d.categories.map((c: Any) => c.name)).toEqual(["Tragos", "Cervezas"]);
+  expect(d.products.map((p: Any) => [p.name, p.price, p.stock]).sort()).toEqual([["Piscola", 6000, 7], ["Schop 500 ml", 4000, null], ["Terremoto", 5500, null]]);
+});
+
+test("escanear la carta: lo que no es una foto, la foto vacía y los productos ajenos", async () => {
+  const { call } = await account("escaner2");
+  for (const image of [undefined, "", "hola", "/9j/<script>", 5]) expect((await call("POST", "caja/menu/read", { image })).status).toBe(400);
+  reading = [];
+  expect(await call("POST", "caja/menu/read", { image: PHOTO })).toMatchObject({ status: 422, error: "photo" });
+  expect((await call("POST", "caja/menu/save", { items: [] })).status).toBe(400);
+  const theirs = await b.call("POST", "caja/category", { name: "De beta" });
+  const product = (await b.call("POST", "caja/product", { categoryId: theirs.categories.at(-1).id, name: "Ajeno", price: 100 })).products.find((p: Any) => p.name === "Ajeno");
+  const d = await call("POST", "caja/menu/save", { items: [{ id: product.id, name: "Ajeno", category: "Tragos", price: 1 }] });
+  expect([d.products, d.categories]).toEqual([[], []]);
+  expect((await b.call("GET", "caja/data")).products.find((p: Any) => p.name === "Ajeno").price).toBe(100);
+  // Una foto pesa más que cualquier otra solicitud, y solo ahí se acepta.
+  reading = [line("Agua", 1500, "Bebidas")];
+  expect((await call("POST", "caja/menu/read", { image: PHOTO + "A".repeat(1_000_000) })).status).toBe(200);
+  expect((await call("POST", "caja/menu/read", { image: PHOTO + "A".repeat(4_500_000) })).status).toBe(413);
+  expect((await call("POST", "caja/menu/save", { items: "A".repeat(1_000_000) })).status).toBe(413);
+});
+
+test("escanear la carta desde la máquina: solo con el PIN de quien tiene permiso", async () => {
+  const { call, data } = await account("escaner3");
+  await call("POST", "caja/cashier", { name: "Ana", pin: "1111", manager: false });
+  await call("POST", "caja/cashier", { name: "Jefa", pin: "2222", manager: true });
+  const { code } = await call("POST", "caja/device/code", { pointId: data.points[0].id, name: "Máquina" });
+  const machine = browser();
+  const paired = await machine("POST", "device/pair", { code, version: "0.1" });
+  expect(paired.register.scanMenu).toBe(true);
+  const headers = { authorization: `Bearer ${paired.token}` };
+  reading = [line("Agua", 1500, "Bebidas")];
+  const read = (pin: string) => machine("POST", "device/menu/read", { version: "0.1", pin, image: PHOTO }, headers);
+  expect((await machine("POST", "device/menu/read", { version: "0.1", pin: "2222", image: PHOTO })).status).toBe(401);
+  expect(await read("9999")).toMatchObject({ status: 403, error: "pin" });
+  expect((await read("1111")).message).toMatch(/Ana no puede/);
+  const { items } = await read("2222");
+  expect((await machine("POST", "device/menu/save", { version: "0.1", pin: "1111", items }, headers)).status).toBe(403);
+  const saved = await machine("POST", "device/menu/save", { version: "0.1", pin: "2222", items }, headers);
+  expect([saved.added, saved.changed, saved.register.products[0].name, saved.register.categories[0].name]).toEqual([1, 0, "Agua", "Bebidas"]);
+});
+
+test("escanear la carta tiene un tope por hora", async () => {
+  const { call } = await account("escaner4");
+  reading = [line("Agua", 1500, "Bebidas")];
+  let status = 0;
+  for (let i = 0; i <= 40; i++) status = (await call("POST", "caja/menu/read", { image: PHOTO })).status;
+  expect(status).toBe(429);
 });

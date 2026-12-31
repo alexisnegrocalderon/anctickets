@@ -124,6 +124,19 @@
 .caja .tile.nuevo { align-items: center; justify-content: center; text-align: center; color: var(--ink); font-weight: 700; box-shadow: var(--in); }
 .caja .editor { position: sticky; top: 90px; display: grid; gap: 20px; }
 
+/* Escanear una lista con la cámara */
+.caja .escaner { display: grid; gap: 18px; }
+.caja .escaner .lista { padding: 2px 14px; max-height: min(52dvh, 460px); overflow-y: auto; }
+.caja .escaner .lista > li { gap: 12px; }
+.caja .escaner .lista > li.fuera { opacity: .5; }
+.caja .escaner input[type=checkbox] { flex: none; width: 26px; height: 26px; accent-color: var(--anc-accent); }
+.caja .escaner small { display: block; font-size: .8125rem; }
+.caja .escaner .nombre { width: 100%; min-height: 34px; padding: 0; border: 0; border-bottom: 1px dashed var(--line); border-radius: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; font-weight: 700; font-size: 1rem; }
+.caja .escaner .precio { flex: none; width: 6.2rem; min-height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; box-shadow: var(--in); color: inherit; font-size: 1rem; font-weight: 700; text-align: right; }
+.caja .escaner .precio[aria-invalid=true] { outline: 2px solid var(--anc-warn); }
+.caja .leyendo { font-weight: 700; color: var(--ink); animation: caja-late 1.4s ease-in-out infinite alternate; }
+@keyframes caja-late { to { opacity: .45; } }
+
 /* Ventanas */
 .caja dialog { margin: auto; width: min(460px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow-y: auto; border: 0; border-radius: 30px; padding: 26px; background: var(--lg-solid); color: var(--anc-text); }
 .caja dialog::backdrop { background: rgb(8 9 7 / .55); }

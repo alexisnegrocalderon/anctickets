@@ -1,4 +1,5 @@
 import { errorCode, json, Problem, type Context, type Query, type Route } from "./core";
+import { saveMenu, SCANS, scanMenu, type MenuReader } from "./menu-scan";
 import { hmac, newCode, pinKey } from "./security";
 import type { PosData, PosReport, PosRole } from "./types";
 import * as v from "./validate";
@@ -86,9 +87,9 @@ export async function findAccess(query: Query, person: Person, wanted: string | 
   return row ?? null;
 }
 
-export async function readData(query: Query, person: Person, access: Access): Promise<PosData> {
-  const [row] = await query<{ data: PosData }>(DATA, [person.id, person.email, access.role, access.business, person.paid]);
-  return row.data;
+export async function readData(query: Query, person: Person, access: Access, scanMenu: boolean): Promise<PosData> {
+  const [row] = await query<{ data: Omit<PosData, "scanMenu"> }>(DATA, [person.id, person.email, access.role, access.business, person.paid]);
+  return { ...row.data, scanMenu };
 }
 
 export type Invitation = { to: string; from: string; business: string; can: string; link: string };
@@ -98,11 +99,13 @@ export function panelRoutes({
   secret,
   identify,
   invite,
+  readMenu,
 }: {
   query: Query;
   secret: string;
   identify: (request: Request) => Promise<Person | null>;
   invite: ((mail: Invitation) => Promise<void>) | null;
+  readMenu: MenuReader | null;
 }): Record<string, Route> {
   /** Solo este sitio puede mandar cambios. */
   function sameSite({ request, url }: Context) {
@@ -138,7 +141,8 @@ export function panelRoutes({
       return work({ ...ctx, ...access });
     });
 
-  const data = ({ person, business, role }: Inside) => readData(query, person, { business, role });
+  const dataFor = (person: Person, access: Access) => readData(query, person, access, readMenu !== null);
+  const data = ({ person, business, role }: Inside) => dataFor(person, { business, role });
 
   /** Guarda y devuelve todo de nuevo: la pantalla siempre muestra lo que quedó en la base. */
   const change = (work: (ctx: Inside) => Promise<unknown[] | void>, level?: PosRole) =>
@@ -190,14 +194,14 @@ export function panelRoutes({
         `with b as (insert into pos.businesses (owner_id, name, initials) values ($1, $2, $3) returning id),
          p as (insert into pos.points (business_id, name) select id, 'Barra 1' from b)
          select id from b`, [person.id, name, initials]);
-      return json(await readData(query, person, { business: row.id, role: "owner" }), 200, remember(row.id, ctx));
+      return json(await dataFor(person, { business: row.id, role: "owner" }), 200, remember(row.id, ctx));
     }),
 
     "POST caja/switch": known(async (ctx) => {
       const target = v.id(ctx.body.id);
       const access = await findAccess(query, ctx.person, target);
       if (access?.business !== target) throw new Problem(404, "No tienes acceso a ese negocio");
-      return json(await readData(query, ctx.person, access), 200, remember(target, ctx));
+      return json(await dataFor(ctx.person, access), 200, remember(target, ctx));
     }),
 
     "POST caja/business": change(({ body, business }) => {
@@ -272,6 +276,15 @@ export function panelRoutes({
 
     "POST caja/product/remove": manage(({ body, business }) =>
       query("update pos.products set archived_at = now() where business_id = $1 and id = $2 returning id", [business, v.id(body.id)])),
+
+    // Agregar productos con una foto: primero se lee y la persona revisa, después se guarda.
+    "POST caja/menu/read": inside(async ({ body, business, allow }) => {
+      if (!readMenu) throw new Problem(404, "No existe");
+      await allow(`scan:${business}`, SCANS, 60);
+      return json({ items: await scanMenu(query, readMenu, business, body.image) });
+    }, "manager"),
+
+    "POST caja/menu/save": manage(async ({ body, business }) => { await saveMenu(query, business, body.items); }),
 
     "POST caja/order": manage(({ body, business }) => {
       const table = body.kind === "categories" ? "pos.categories" : body.kind === "products" ? "pos.products" : null;
